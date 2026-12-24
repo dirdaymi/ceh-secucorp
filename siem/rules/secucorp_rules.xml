@@ -1,0 +1,237 @@
+<?xml version="1.0"?>
+<!--
+  secucorp_rules.xml — Règles de détection Wazuh — SecuCorp SIEM Forensique
+  Plage : 100100-100199 (règles détection) + 100200-100299 (règles IoC)
+  Mapping MITRE ATT&CK inclus sur chaque règle.
+  Aucun secret, mot de passe ou clé privée dans ce fichier.
+-->
+<group name="secucorp,">
+
+  <!-- ========================================================================
+       Briques niveau 5 (pas d'alerte seule, sert de corrélation)
+       ======================================================================== -->
+  <rule id="100120" level="5">
+    <if_sid>61001</if_sid>
+    <description>Échec d'authentification Windows (brique brute force)</description>
+    <mitre_technique>T1110</mitre_technique>
+    <group>brute_force_windows,t1110,</group>
+  </rule>
+  <rule id="100122" level="5">
+    <if_sid>5710</if_sid>
+    <description>Échec d'authentification SSH (brique brute force)</description>
+    <mitre_technique>T1110.001</mitre_technique>
+    <group>brute_force_ssh,t1110.001,</group>
+  </rule>
+
+  <!-- D1 : Brute force SSH (T1110.001) -->
+  <rule id="100101" level="10">
+    <if_matched_sid>100122</if_matched_sid>
+    <same_source_ip />
+    <timeframe>120</timeframe>
+    <frequency>8</frequency>
+    <description>Brute force SSH : >= 8 échecs en 120 s, même IP source</description>
+    <mitre_technique>T1110.001</mitre_technique>
+    <group>brute_force_ssh,t1110.001,</group>
+  </rule>
+
+  <!-- D2 : Brute force / pulvérisation Windows-AD (T1110.001, T1110.003) -->
+  <rule id="100102" level="10">
+    <if_matched_sid>100120</if_matched_sid>
+    <same_source_ip />
+    <timeframe>120</timeframe>
+    <frequency>8</frequency>
+    <description>Brute force Windows-AD : >= 8 échecs (4625/4771/4776) en 120 s</description>
+    <mitre_technique>T1110.001</mitre_technique>
+    <mitre_technique>T1110.003</mitre_technique>
+    <group>brute_force_windows,t1110.001,t1110.003,</group>
+  </rule>
+
+  <!-- D3 : Connexion réussie après brute force (T1110, T1078) -->
+  <rule id="100103" level="13">
+    <if_matched_sid>100101</if_matched_sid>
+    <if_matched_sid>100102</if_matched_sid>
+    <same_source_ip />
+    <timeframe>300</timeframe>
+    <description>Connexion réussie après campagne de brute force (SSH/Windows)</description>
+    <mitre_technique>T1110</mitre_technique>
+    <mitre_technique>T1078</mitre_technique>
+    <group>success_after_failure,t1078,</group>
+  </rule>
+  <rule id="100130" level="13">
+    <if_sid>61204</if_sid>
+    <same_source_ip />
+    <timeframe>300</timeframe>
+    <description>Connexion Windows réussie (4624) après échecs répétés</description>
+    <mitre_technique>T1078</mitre_technique>
+    <group>success_after_failure,t1078,</group>
+  </rule>
+
+  <!-- D4 : Création de compte (T1136.002, T1136.001) -->
+  <rule id="100104" level="8">
+    <if_sid>61465</if_sid>
+    <description>Création de compte utilisateur Windows (4720)</description>
+    <mitre_technique>T1136.002</mitre_technique>
+    <group>account_creation,t1136.002,</group>
+  </rule>
+  <rule id="100131" level="8">
+    <if_sid>5732</if_sid>
+    <description>Création de compte Linux (useradd)</description>
+    <mitre_technique>T1136.001</mitre_technique>
+    <group>account_creation,t1136.001,</group>
+  </rule>
+
+  <!-- D5 : Ajout à groupe privilégié (T1098) -->
+  <rule id="100105" level="12">
+    <if_sid>61471</if_sid>
+    <description>Ajout à groupe privilégié Windows (4728/4732/4756)</description>
+    <mitre_technique>T1098</mitre_technique>
+    <group>privileged_group,t1098,</group>
+  </rule>
+
+  <!-- D6 : PowerShell encodé / caché / téléchargement en mémoire (T1059.001, T1027) -->
+  <rule id="100106" level="12">
+    <if_sid>61671</if_sid>
+    <field name="win.eventdata.scriptBlockText">(?i)(-enc|-encodedcommand|frombase64string|IEX|Invoke-Expression|DownloadString|New-Object Net.WebClient)</field>
+    <description>PowerShell suspect (encodé, IEX, téléchargement mémoire)</description>
+    <mitre_technique>T1059.001</mitre_technique>
+    <mitre_technique>T1027</mitre_technique>
+    <group>powershell_encoded,t1059.001,t1027,</group>
+  </rule>
+  <rule id="100132" level="12">
+    <if_sid>61671</if_sid>
+    <field name="win.eventdata.scriptBlockText">(?i)(whoami|net user|net localgroup|net group|net share|net view)</field>
+    <description>Commande de reconnaissance PowerShell (whoami/net user)</description>
+    <mitre_technique>T1059.001</mitre_technique>
+    <mitre_technique>T1033</mitre_technique>
+    <group>powershell_recon,t1033,</group>
+  </rule>
+
+  <!-- D7 : Rafale de commandes reconnaissance (T1033, T1087.002, T1069.002) -->
+  <rule id="100107" level="6">
+    <if_matched_sid>100132</if_matched_sid>
+    <timeframe>60</timeframe>
+    <frequency>4</frequency>
+    <description>Rafale reconnaissance (>= 4 commandes en 60 s)</description>
+    <mitre_technique>T1033</mitre_technique>
+    <mitre_technique>T1087.002</mitre_technique>
+    <mitre_technique>T1069.002</mitre_technique>
+    <group>recon_burst,t1033,</group>
+  </rule>
+  <rule id="100108" level="10">
+    <if_sid>1</if_sid>
+    <field name="win.eventdata.image">.*\\whoami.exe</field>
+    <description>Exécution de whoami (reconnaissance système)</description>
+    <mitre_technique>T1033</mitre_technique>
+    <group>whoami,sysmon,t1033,</group>
+  </rule>
+
+  <!-- D8 : Service, tâche planifiée, cron, clé SSH (T1543.003, T1053.005, T1053.003, T1098.004) -->
+  <rule id="100109" level="10">
+    <if_sid>61475</if_sid>
+    <description>Installation service Windows (7045)</description>
+    <mitre_technique>T1543.003</mitre_technique>
+    <group>service_install,t1543.003,</group>
+  </rule>
+  <rule id="100133" level="10">
+    <if_sid>61476</if_sid>
+    <description>Création tâche planifiée Windows</description>
+    <mitre_technique>T1053.005</mitre_technique>
+    <group>scheduled_task,t1053.005,</group>
+  </rule>
+  <rule id="100134" level="10">
+    <if_sid>5733</if_sid>
+    <description>Modification crontab Linux</description>
+    <mitre_technique>T1053.003</mitre_technique>
+    <group>cron,t1053.003,</group>
+  </rule>
+  <rule id="100136" level="11">
+    <if_sid>5734</if_sid>
+    <description>Modification authorized_keys SSH</description>
+    <mitre_technique>T1098.004</mitre_technique>
+    <group>ssh_keys,t1098.004,</group>
+  </rule>
+
+  <!-- D9 : Requête web suspecte (SQLi, traversée, commande) (T1190) -->
+  <rule id="100110" level="8">
+    <if_sid>31108</if_sid>
+    <field name="data.url">(?i)(\%27|'\s*(or|and)|union\s+select|select\s+.*\s+from|\.\.\/|\.\.\\|exec\s*\(|cmd\.exe|/bin/sh)</field>
+    <description>Requête web suspecte (SQLi, traversée de chemin, exécution commande)</description>
+    <mitre_technique>T1190</mitre_technique>
+    <group>web_sqli,t1190,</group>
+  </rule>
+
+  <!-- D10 : Fichier PHP dans racine web / www-data lance programme (T1505.003) -->
+  <rule id="100111" level="13">
+    <if_sid>553</if_sid>
+    <field name="file.path">/var/www/html/.*\.php$</field>
+    <description>Nouveau fichier PHP dans la racine web (webshell suspect)</description>
+    <mitre_technique>T1505.003</mitre_technique>
+    <group>webshell_php,t1505.003,</group>
+  </rule>
+  <rule id="100135" level="13">
+    <if_sid>1</if_sid>
+    <field name="win.eventdata.user">www-data</field>
+    <description>Compte www-data lance un programme (compromission web)</description>
+    <mitre_technique>T1505.003</mitre_technique>
+    <group>wwwdata_exec,t1505.003,</group>
+  </rule>
+
+  <!-- D11 : Effacement de journaux (T1070.001) -->
+  <rule id="100112" level="14">
+    <if_sid>61513</if_sid>
+    <description>Effacement journal sécurité Windows (1102)</description>
+    <mitre_technique>T1070.001</mitre_technique>
+    <group>log_clearing,t1070.001,</group>
+  </rule>
+  <rule id="100137" level="14">
+    <if_sid>5735</if_sid>
+    <description>Effacement/troncature journaux Linux</description>
+    <mitre_technique>T1070.001</mitre_technique>
+    <group>log_clearing_linux,t1070.001,</group>
+  </rule>
+
+  <!-- D12 : Volume sortant anormal (T1048, T1041) -->
+  <rule id="100113" level="12">
+    <if_sid>86601</if_sid>
+    <field name="connection.orig_bytes">>10485760</field>
+    <description>Volume sortant anormal (>= 10 Mo, exfiltration suspecte)</description>
+    <mitre_technique>T1048</mitre_technique>
+    <mitre_technique>T1041</mitre_technique>
+    <group>exfiltration_volume,t1048,</group>
+  </rule>
+
+  <!-- ========================================================================
+       Règles IoC (plage 100200-100299) — à compléter après l'investigation
+       ======================================================================== -->
+  <rule id="100201" level="12">
+    <if_sid>86601</if_sid>
+    <list field="connection.resp_ip">secucorp-ioc-ip</list>
+    <description>Connexion vers IP dans liste IoC (CDB)</description>
+    <mitre_technique>T1048</mitre_technique>
+    <mitre_technique>T1071</mitre_technique>
+    <group>ioc_ip,cdb,</group>
+  </rule>
+  <rule id="100202" level="13">
+    <if_sid>553</if_sid>
+    <list field="file.md5">secucorp-ioc-hash</list>
+    <description>Fichier correspondant à un hash IoC (CDB)</description>
+    <mitre_technique>T1505.003</mitre_technique>
+    <group>ioc_hash,cdb,</group>
+  </rule>
+  <rule id="100203" level="14">
+    <if_sid>553</if_sid>
+    <field name="file.path">/var/www/html/(cmd|shell|upload|backup|admin|test|wso|c99|r57)\.php$</field>
+    <description>Webshell potentiel (nom fichier IoC)</description>
+    <mitre_technique>T1505.003</mitre_technique>
+    <group>ioc_webshell,</group>
+  </rule>
+  <rule id="100204" level="12">
+    <if_sid>1</if_sid>
+    <field name="win.eventdata.commandLine">(?i)(schtasks|at\.exe|reg add|copy.*\\startup)</field>
+    <description>Commande persistance associée IoC (tâche/registre/startup)</description>
+    <mitre_technique>T1053.005</mitre_technique>
+    <mitre_technique>T1547.001</mitre_technique>
+    <group>ioc_persistence,t1053.005,</group>
+  </rule>
+
+</group>

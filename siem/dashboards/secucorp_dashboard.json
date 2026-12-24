@@ -1,0 +1,75 @@
+{
+  "title": "Tableau de bord SOC — SecuCorp INC-2026-001",
+  "description": "Export Wazuh Dashboard (L3). Visualisations : authentifications, gravité, top IP sources, événements par machine, couverture MITRE, MTTD. Horodatages en UTC.",
+  "created": "2026-12-15T00:00:00Z",
+  "panels": [
+    {
+      "id": "viz-01",
+      "type": "histogram",
+      "title": "Authentifications par heure (réussites / échecs)",
+      "index_pattern": "wazuh-alerts-*",
+      "time_field": "@timestamp",
+      "query": "rule.groups:(authentication OR success_after_failure OR brute_force)",
+      "y_axis": "count",
+      "x_axis": "date_histogram (1h, UTC)",
+      "mitre": ["T1110.001", "T1078"]
+    },
+    {
+      "id": "viz-02",
+      "type": "pie",
+      "title": "Répartition alertes par gravité (niveau Wazuh)",
+      "index_pattern": "wazuh-alerts-*",
+      "query": "*",
+      "group_by": "rule.level",
+      "mitre": []
+    },
+    {
+      "id": "viz-03",
+      "type": "table",
+      "title": "Top 10 IP sources d'alertes",
+      "index_pattern": "wazuh-alerts-*",
+      "query": "*",
+      "group_by": "source.ip",
+      "metric": "count",
+      "size": 10,
+      "mitre": ["T1110.001", "T1190"]
+    },
+    {
+      "id": "viz-04",
+      "type": "histogram",
+      "title": "Événements par machine (host.name)",
+      "index_pattern": "wazuh-alerts-*",
+      "query": "*",
+      "group_by": "host.name",
+      "time_field": "@timestamp",
+      "x_axis": "date_histogram (1h, UTC)",
+      "mitre": []
+    },
+    {
+      "id": "viz-05",
+      "type": "table",
+      "title": "Couverture MITRE ATT&CK — techniques détectées",
+      "index_pattern": "wazuh-alerts-*",
+      "query": "rule.mitre_technique:*",
+      "group_by": "rule.mitre_technique",
+      "metric": "count",
+      "mitre": [
+        "T1110.001","T1110.003","T1078","T1136.002","T1136.001",
+        "T1098","T1059.001","T1027","T1033","T1087.002","T1069.002",
+        "T1543.003","T1053.005","T1053.003","T1098.004","T1190",
+        "T1505.003","T1070.001","T1048","T1041"
+      ]
+    },
+    {
+      "id": "viz-06",
+      "type": "single",
+      "title": "MTTD — délai de détection",
+      "index_pattern": "wazuh-alerts-*",
+      "query": "rule.level:>=10",
+      "metric": "min(@timestamp)",
+      "mitre": []
+    }
+  ],
+  "proof_reference": "captures/PA4/PA4-*-01_siem_*.png",
+  "note": "[A_COMPLETER_APRES_CAPTURE] Exporter ce JSON depuis Wazuh Dashboard après configuration réelle."
+}

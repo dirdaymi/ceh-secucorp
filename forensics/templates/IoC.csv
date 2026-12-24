@@ -1,0 +1,13 @@
+# IoC.csv — Modèle tableau des Indicateurs de Compromission (L5)
+# Colonnes exigées par le sujet : Type, Valeur, Source de la preuve, Contexte
+# Compléments : id, preuve_ev, première_vue_utc, dernière_vue_utc, mitre, confiance, action_siem
+# TOUTES LES HEURES EN UTC. Lignes d'exemple à remplacer par les preuves réelles.
+id,type,valeur,source_preuve,preuve_ev,contexte,première_vue_utc,dernière_vue_utc,mitre,confiance,action_siem
+IOC-01,ipv4,10.10.10.66,Réseau (Zeek conn.log),EV-020,IP attaquante Kali,2026-12-14T08:00:00Z,2026-12-14T14:00:00Z,T1110.001;T1048,haute,Liste CDB secucorp-ioc-ip + règle 100201
+IOC-02,sha256,[A_COMPLETER_APRES_CAPTURE],Disque (syscheck FIM),EV-009,Webshell cmd.php dans /var/www/html,2026-12-14T09:45:00Z,2026-12-14T09:45:00Z,T1505.003,haute,Liste CDB secucorp-ioc-hash + règle 100202
+IOC-03,fichier,/var/www/html/cmd.php,Disque (syscheck FIM),EV-009,Webshell PHP racine web DVWA,2026-12-14T09:45:00Z,2026-12-14T09:45:00Z,T1505.003,haute,Règle Wazuh 100111 (syscheck .php)
+IOC-04,compte,SECUCORP\\sec-backup,Active Directory (Security 4720),EV-015,Compte créé puis promu par l'attaquant,2026-12-14T12:00:00Z,2026-12-14T12:15:00Z,T1136.002;T1098,moyenne,Surveillance création compte (règle 100104)
+IOC-05,registre,HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run,Disque (Registre),EV-017,Clé de persistance démarrage,2026-12-14T12:30:00Z,2026-12-14T12:30:00Z,T1053.005;T1547.001,moyenne,Règle Sysmon event 13
+IOC-06,tache,sec-backup-task,Disque (Tâches planifiées),EV-017,Tâche planifiée démarrage pc-user,2026-12-14T12:30:00Z,2026-12-14T12:30:00Z,T1053.005,moyenne,Règle Wazuh 100133
+IOC-07,sha256,[A_COMPLETER_APRES_CAPTURE],Mémoire (Volatility 3),EV-018,Outil vol credentials LSASS,2026-12-14T13:00:00Z,2026-12-14T13:00:00Z,T1003,moyenne,Recherche réputation (par hash uniquement)
+IOC-08,url,http://10.10.10.20/dvwa,Web (Apache access.log),EV-008,Application vulnérable DVWA (point d'entrée),2026-12-14T09:15:00Z,2026-12-14T09:15:00Z,T1190,moyenne,Règle Wazuh 100110 (SQLi)

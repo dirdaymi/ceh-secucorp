@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!--
+  agent.conf — Configuration centrale Wazuh par groupe — SecuCorp
+  Poussée par le manager vers les agents. Versionnée dans le dépôt.
+  Aucun secret dans ce fichier.
+-->
+<agent_config>
+  <!-- Groupe windows : srv-ad, pc-user -->
+  <localfile>
+    <location>Security</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>System</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-PowerShell/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-Sysmon/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+
+  <!-- Groupe dc : srv-ad (répertoire actif) -->
+  <localfile>
+    <location>Directory Service</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+
+  <!-- Groupe linux-web : srv-web -->
+  <localfile>
+    <location>/var/log/auth.log</location>
+    <log_format>syslog</log_format>
+  </localfile>
+  <localfile>
+    <location>/var/log/syslog</location>
+    <log_format>syslog</log_format>
+  </localfile>
+  <localfile>
+    <location>/var/log/audit/audit.log</location>
+    <log_format>audit</log_format>
+  </localfile>
+  <localfile>
+    <location>/var/log/apache2/access.log</location>
+    <log_format>apache</log_format>
+  </localfile>
+  <localfile>
+    <location>/var/log/apache2/error.log</location>
+    <log_format>apache</log_format>
+  </localfile>
+
+  <!-- FIM sur racine web -->
+  <syscheck>
+    <directories check_all="yes">/var/www/html</directories>
+    <ignore>/var/www/html/dvwa</ignore>
+  </syscheck>
+</agent_config>

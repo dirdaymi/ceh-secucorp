@@ -1,0 +1,59 @@
+# Config locale OpenCode (ne jamais committer)
+.env.local
+
+# Preuves et images lourdes (jamais dans Git)
+*.vmdk
+*.vmem
+*.vmss
+*.vmsn
+*.nvram
+*.raw
+*.E01
+*.e01
+*.ex01
+*.dd
+*.img
+*.pcap
+*.pcapng
+*.vbox
+*.vbox-prev
+
+# Preuves forensiques (hashes seulement dans Git)
+forensique/evidence/
+forensique/*.raw
+forensique/*.vmem
+
+# Secrets et mots de passe (jamais dans Git)
+*.kdbx
+*.kdbx.*
+*VAULT*
+*secret*
+*password*
+*passwd*
+authd.pass
+wazuh-passwords.txt
+wazuh-install-files.tar
+
+# Webshells / scripts malveillants récupérés (hash + extrait neutralisé uniquement)
+**/webshell*
+**/malware*
+**/exploit*
+
+# Environnements et build
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Brouillons et exports temporaires
+*.tmp
+*.log
+**/export-*/
+**/__tmp__/

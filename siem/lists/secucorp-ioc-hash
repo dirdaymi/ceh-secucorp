@@ -1,0 +1,6 @@
+# secucorp-ioc-hash — Liste CDB d'empreintes SHA-256 indicateurs de compromission (L5 / C5)
+# Format Wazuh CDB : clé\tvaleur
+# A REMPLIR après l'investigation avec les hashs réels de fichiers malveillants.
+# Exemple :
+# d41d8cd98f00b204e9800998ecf8427e\twebshell_dvwa_EV-023
+# a3f5...c1\tmimikatz_exe_EV-027

@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!--
+  secucorp_ioc_rules.xml — Règles de détection issues des IoC — Partie C5
+  Plage d'identifiants : 100200-100299 (voir 01-Architecture/Valeurs-de-reference#8)
+  À compléter après l'investigation avec les IoC réels (IP, hash, fichiers).
+  Aucune valeur réelle de preuve n'est commise ici : liste d'exemple à remplacer.
+-->
+<group name="secucorp_ioc,">
+
+  <!-- Détection par liste d'IP IoC (CDB secucorp-ioc-ip) -->
+  <rule id="100201" level="12">
+    <if_sid>86601</if_sid> <!-- Zeek conn.log -->
+    <list field="connection.resp_ip">secucorp-ioc-ip</list>
+    <description>Connexion vers une IP indiquee dans les IoC (CDB)</description>
+    <mitre_technique>T1048</mitre_technique>
+    <mitre_technique>T1071</mitre_technique>
+    <group>ioc,ip,cdb,</group>
+  </rule>
+
+  <!-- Détection par liste de hashs IoC (CDB secucorp-ioc-hash) via syscheck -->
+  <rule id="100202" level="13">
+    <if_sid>553</if_sid> <!-- file integrity -->
+    <list field="file.md5">secucorp-ioc-hash</list>
+    <description>Fichier correspondant a un hash d'IoC (CDB)</description>
+    <mitre_technique>T1505.003</mitre_technique>
+    <group>ioc,hash,cdb,</group>
+  </rule>
+
+  <!-- Détection d'un webshell connu (nom de fichier IoC) -->
+  <rule id="100203" level="14">
+    <if_sid>553</if_sid>
+    <field name="file.path">/var/www/html/(cmd|shell|upload|backup|admin|test|wso|c99|r57)\.php$</field>
+    <description>Webshell potentiel depose dans la racine web (nom IoC)</description>
+    <mitre_technique>T1505.003</mitre_technique>
+    <group>ioc,webshell,php,</group>
+  </rule>
+
+  <!-- Détection d'une cle registre ou tache planifiee IoC (Sysmon event 13 / 1) -->
+  <rule id="100204" level="12">
+    <if_sid>1</if_sid> <!-- Sysmon process create -->
+    <field name="win.eventdata.commandLine">(?i)(schtasks|at\.exe|reg add|copy.*\\startup)</field>
+    <description>Commande de persistence associee a un IoC (tache/registre/startup)</description>
+    <mitre_technique>T1053.005</mitre_technique>
+    <mitre_technique>T1547.001</mitre_technique>
+    <group>ioc,persistence,t1053.005,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+  secucorp_decoders.xml — Décodeurs locaux Wazuh — SecuCorp
+  Aucun secret dans ce fichier.
+-->
+<decoder name="secucorp-web-attack">
+  <program_name>apache|httpd</program_name>
+  <prematch>^</prematch>
+  <regex>^(?P<srcip>\d+\.\d+\.\d+\.\d+) .* "(?P<method>\w+) (?P<url>[^"]*)"</regex>
+  <order>1</order>
+</decoder>
+
+<decoder name="secucorp-powershell">
+  <program_name>PowerShell|powershell</program_name>
+  <prematch>^</prematch>
+  <regex>^(?P<eventid>\d+)\s+(?P<scriptblock>.*)$</regex>
+  <order>1</order>
+</decoder>
