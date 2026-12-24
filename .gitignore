@@ -57,3 +57,9 @@ desktop.ini
 *.log
 **/export-*/
 **/__tmp__/
+*.aux
+*.out
+*.toc
+*.log
+*.blg
+*.bbl
