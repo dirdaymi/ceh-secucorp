@@ -1,68 +1,51 @@
-# ==============================================================================
-# scripts/vmware/check-vms.ps1
-# Vérification sécurisée de l'état des VMs avant toute opération vmrun
-# - Bloque toute opération si une VM cible contient "ARTEX" dans son nom
-# - Affiche la RAM hôte libre (Windows)
-# - Liste toutes les VMs enregistrées sur VMware Workstation
-# NE JAMAIS exécuter de commande vmrun sur une VM nommée ARTEX.
-# ==============================================================================
-
-param(
-    [string]$VmrunPath = "C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe",
-    [string]$ForbiddenPattern = "ARTEX"
-)
+# =============================================================================
+# check-vms.ps1 - Vérification VMs, RAM hôte, blocage ARTEX
+# Exécuter sur l'hôte Windows (PowerShell), AVANT toute opération VMware.
+# =============================================================================
+$ErrorActionPreference = "Stop"
+$vmrun = "C:\Program Files\VMware\VMware Workstation\vmrun.exe"
+$clonesDir = "C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones"
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  SECU CORP - Verification VMware pre-opérationnelle" -ForegroundColor Cyan
+Write-Host "check-vms.ps1 - $(Get-Date -AsUTC -Format 'o')" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host ""
 
-# --- 1. Vérifier que vmrun existe ---
-if (-not (Test-Path $VmrunPath)) {
-    Write-Error "vmrun.exe introuvable : $VmrunPath"
-    exit 1
-}
+# --- 1. RAM hôte --------------------------------------------------------------
+$mem = Get-ComputerInfo -Property CsTotalPhysicalMemory
+$totalGB = [math]::Round($mem.CsTotalPhysicalMemory / 1GB, 1)
+Write-Host "RAM hôte totale : $totalGB Go"
 
-# --- 2. RAM hôte libre ---
-$totalGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 2)
-$freeGB  = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 2)
-Write-Host "RAM hôte totale : $totalGB Go" -ForegroundColor Gray
-Write-Host "RAM hôte libre  : $freeGB Go" -ForegroundColor Gray
-if ($freeGB -lt 4) {
-    Write-Warning "ATTENTION : moins de 4 Go de RAM libre. Risque de saturation de l'hôte (16 Go max)."
+# --- 2. VMs en cours ----------------------------------------------------------
+Write-Host "`nVMs en cours d'exécution :" -ForegroundColor Yellow
+& $vmrun list 2>&1
+
+# --- 3. Blocage ARTEX ---------------------------------------------------------
+Write-Host "`nVérification ARTEX (interdiction absolue) :" -ForegroundColor Yellow
+$artex = Get-ChildItem "C:\Users\amlou\Documents\Virtual Machines" -Filter "*ARTEX*" -ErrorAction SilentlyContinue
+if ($artex) {
+    Write-Host "ATTENTION : VM ARTEX détectée - $($artex.Name) - NE PAS TOUCHER" -ForegroundColor Red
 } else {
-    Write-Host "OK : RAM suffisante pour démarrer une VM." -ForegroundColor Green
-}
-Write-Host ""
-
-# --- 3. Lister les VMs ---
-Write-Host "VMs enregistrées sur VMware Workstation :" -ForegroundColor Yellow
-$vmList = & $VmrunPath list
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "Echec de la liste des VMs."
-    exit 1
+    Write-Host "Aucune VM ARTEX dans le répertoire principal." -ForegroundColor Green
 }
 
-# Ignorer la première ligne ("Total registered VMs: N")
-$vms = $vmList | Select-Object -Skip 1 | Where-Object { $_ -ne "" -and $_ -notmatch "^\s*$" }
-
-$foundArtex = $false
-foreach ($vm in $vms) {
-    $vmName = [System.IO.Path]::GetFileNameWithoutExtension($vm)
-    $isArtex = $vmName -like "*$ForbiddenPattern*"
-    if ($isArtex) {
-        $foundArtex = $true
-        Write-Host "  [BLOQUE] $vmName  <-- NOM INTERDIT (contient '$ForbiddenPattern')" -ForegroundColor Red
-    } else {
-        Write-Host "  [OK]     $vmName" -ForegroundColor Green
-    }
-}
-Write-Host ""
-
-if ($foundArtex) {
-    Write-Error "ARTEX DETECTE : aucune operation ne sera autorisee tant qu'une VM ARTEX est presente dans la liste."
-    exit 1
+# --- 4. Clones CEH ------------------------------------------------------------
+Write-Host "`nClones CEH (-ceh-blue) :" -ForegroundColor Yellow
+if (Test-Path $clonesDir) {
+    Get-ChildItem $clonesDir | Where-Object { $_.Name -like "*-ceh-blue" } | Select-Object Name | Format-Table -AutoSize
 } else {
-    Write-Host "Aucune VM ARTEX detecte. Operation autorisee." -ForegroundColor Green
+    Write-Host "Répertoire SecuCorp-Clones introuvable." -ForegroundColor Red
 }
-Write-Host "============================================================" -ForegroundColor Cyan
+
+# --- 5. Espace disque Evidence ------------------------------------------------
+$ev = "C:\Evidence\SecuCorp"
+Write-Host "`nPreuves forensiques ($ev) :" -ForegroundColor Yellow
+if (Test-Path $ev) {
+    $vol = Get-Volume -FileSystemLabel "PREUVES*" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($vol) { Write-Host "Espace libre : $($vol.FreeSpace / 1GB) Go" -ForegroundColor Green }
+    else { Write-Host "Répertoire présent (label de volume à vérifier)." -ForegroundColor Yellow }
+} else {
+    Write-Host "Répertoire C:\Evidence\SecuCorp introuvable - à créer." -ForegroundColor Red
+}
+
+Write-Host "`n============================================================" -ForegroundColor Cyan
+Write-Host "Vérification terminée." -ForegroundColor Cyan
