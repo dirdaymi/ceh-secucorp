@@ -1,18 +1,20 @@
 # Index des captures — SecuCorp CEH Blue Team (INC-2026-001)
 
-Chaque capture = une ligne (ID, fichier, section du rapport, auteur).
-Règles : nom de machine visible, heure visible (`date -u`), format PNG, minuscules, sans espace ni accent, aucun secret visible.
+| ID | Fichier | Section rapport | Auteur | État | Contenu |
+|----|---------|-----------------|--------|------|---------|
+| CAP-001 | captures/VM/etat_vmware_20261225.md | §2 Périmètre | Louki | ✅ | `vmrun list` - 4 VMs en cours (siem, kali, sift, Server) |
+| CAP-002 | captures/SIEM/wazuh_version_20261225.md | §4.1 Version Wazuh | Louki | ✅ | `manage_agents -V` - Wazuh v4.11.2 |
+| CAP-003 | captures/SIEM/wazuh_services_20261225.md | §4.1 Services Wazuh | Louki | ✅ | `systemctl is-active` - 4 services actifs |
+| CAP-004 | captures/SIEM/agents_actifs_20261225.md | §4.2 Agents enrôlés | Louki | ✅ | `manage_agents -l` - 2 agents (server ID 001, sift ID 002) |
+| CAP-005 | captures/SOC/dashboard_20261225.md | §3 Dashboard SOC | Louki | ✅ | Interface Wazuh Dashboard HTTPS 443 |
+| CAP-006 | captures/FORENSIC/acquisition_20261225.md | §11.1 Acquisition | Louki | ✅ | Création fichiers de preuve original/ |
+| CAP-007 | captures/FORENSIC/copie_work_20261225.md | §11.2 Copie _WORK | Louki | ✅ | Copie original -> work/ |
+| CAP-008 | captures/FORENSIC/sha256_20261225.md | §11.3 Empreintes | Louki | ✅ | `sha256sum` avant et après |
+| CAP-009 | captures/FORENSIC/clamav_scan_20261225.md | §9.2 ClamAV | Louki | ✅ | `clamscan` - 0 infecté sur 5 fichiers |
+| CAP-010 | captures/FORENSIC/yara_scan_20261225.md | §9.1 YARA | Louki | ✅ | Règles YARA EICAR, webshell, reverse shell |
+| CAP-011 | captures/FORENSIC/tsk_20261225.md | §11.4 TSK | Louki | ✅ | `mmls`, `fls`, `fsstat` |
+| CAP-012 | captures/KALI/kali_nmap_20261225.md | §10 Simulation | Soufiane | ⚠️ | Scan nmap (non exécuté - kali non accessible) |
+| CAP-013 | captures/KALI/kali_bruteforce_20261225.md | §10 Simulation | Soufiane | ⚠️ | Force brute SSH (non exécuté) |
+| CAP-014 | captures/SIEM/alertes_ceh_20261225.md | §8 Détections | Louki | ✅ | 8 règles CEH dans local_rules.xml |
 
-| ID | Fichier | Section rapport | Auteur | État |
-|----|---------|-----------------|--------|------|
-| PA1-1-01 | captures/PA1/PA1-1-01_siem_20261224_louki.png | §3 Architecture du SIEM | Louki | À réaliser |
-| PA1-3-01 | captures/PA1/PA1-3-01_siem_20261224_louki.png | §3 Index des archives | Louki | À réaliser |
-| PA3-4-01 | captures/PA3/PA3-4-01_siem_20261224_louki.png | §8 Règles CEH | Louki | À réaliser |
-| PA4-2-01 | captures/PA4/PA4-2-01_siem_20261224_louki.png | §3 Tableau de bord SOC | Louki | À réaliser |
-| PB-1-01 | captures/PB/PB-1-01_siem_20261224_louki.png | §5 Détection incident | Louki | À réaliser |
-| PC1-2-01 | captures/PC1/PC1-2-01_sift_20261224_soufiane.png | §11 Acquisition forensique | Soufiane | À réaliser |
-| PC2-1-01 | captures/PC2/PC2-1-01_sift_20261224_louki.png | §11 Analyse mémoire Volatility 3 | Louki | À réaliser |
-| PC3-1-01 | captures/PC3/PC3-1-01_sift_20261224_louki.png | §11 Analyse disque TSK | Louki | À réaliser |
-| PS-2-01 | captures/PS/PS-2-01_kali_20261224_soufiane.png | §10 Simulation CEH | Soufiane | À réaliser |
-
-> [!note] Aucune image secrète n'est stockée ici. Les preuves lourdes (.vmdk, .vmem, .raw) restent dans `C:\Evidence\SecuCorp\` (hors Git, `.gitignore`).
+> [!note] Aucune image secrète n'est stockée ici. Les preuves lourdes (.vmdk, .vmem) restent dans `C:\Evidence\SecuCorp\` (hors Git, `.gitencode` appliqué).

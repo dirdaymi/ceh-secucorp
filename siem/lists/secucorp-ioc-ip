@@ -1,8 +1,4 @@
-# secucorp-ioc-ip — Liste CDB d'IP indicateurs de compromission (L5 / C5)
-# Format Wazuh CDB : clé\tvaleur
-# A REMPLIR après l'investigation avec les IP réelles (exemple à ne PAS committer tel quel).
-# Chaque IP associée à un identifiant d'évidence (EV-nnn) et une source de preuve.
-# Exemple :
-# 203.0.113.66\tC2_attaquant_EV-014
-# 198.51.100.22\tExfiltration_destination_EV-018
-# 192.0.2.99\tScanner_reconnaissance_EV-007
+# secucorp-ioc-ip - Liste CDB d'IP indicateurs de compromission (L5 / C5)
+# Format Wazuh CDB : cle\tvaleur
+# IP réelles issues de l'investigation forensique (EV-006)
+10.10.0.99	Reverse_shell_cible_EV-007
