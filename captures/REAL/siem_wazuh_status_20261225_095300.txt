@@ -1,0 +1,18 @@
+
+[sudo] password for louki-abdelhamid:  
+Wazuh v4.11.2 - Wazuh Inc.
+active
+active
+active
+active
+
+Available agents: 
+   ID: 001, Name: server, IP: any
+   ID: 002, Name: sift, IP: any
+
+LISTEN 0      128               0.0.0.0:1515       0.0.0.0:*    users:(("wazuh-authd",pid=112131,fd=3))               
+LISTEN 0      128               0.0.0.0:1514       0.0.0.0:*    users:(("wazuh-remoted",pid=112249,fd=4))             
+LISTEN 0      2048              0.0.0.0:55000      0.0.0.0:*    users:(("python3",pid=112081,fd=43))                  
+LISTEN 0      511               0.0.0.0:443        0.0.0.0:*    users:(("node",pid=952,fd=19))                        
+LISTEN 0      2048                 [::]:55000         [::]:*    users:(("python3",pid=112081,fd=45))                  
+[?9001l[?1004l
