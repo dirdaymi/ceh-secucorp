@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <!--
   secucorp_decoders.xml - Decodeur local Wazuh 4.11.2 - SecuCorp
   Role : mettre en forme la ligne emise dans syslog par l'Active Response YARA

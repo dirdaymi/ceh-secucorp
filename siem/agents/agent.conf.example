@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <!--
   agent.conf - Configuration centralisee Wazuh pour le groupe "linux-web"
   Cible : Wazuh Manager 4.11.2 (fichier a deposer sur le manager dans
