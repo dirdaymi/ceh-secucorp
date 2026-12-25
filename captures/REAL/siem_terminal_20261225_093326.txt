@@ -1,0 +1,22 @@
+
+root
+siem
+Fri Dec 25 09:33:26 UTC 2026
+[sudo] password for louki-abdelhamid:  
+Wazuh v4.11.2 - Wazuh Inc.
+ 
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License (version 2) as 
+published by the Free Software Foundation. For more details, go to 
+https://www.gnu.org/licenses/gpl.html
+
+active
+active
+active
+active
+
+Available agents: 
+   ID: 001, Name: server, IP: any
+   ID: 002, Name: sift, IP: any
+
+[?9001l[?1004l

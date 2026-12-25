@@ -36,7 +36,7 @@
 % Listings de code
 \lstset{
   language=bash,
-  basicstyle=\ttfamily\small,
+  basicstyle=\ttfamily\footnotesize,
   frame=single,
   breaklines=true,
   backgroundcolor=\color{gray!5},
@@ -190,7 +190,7 @@ Uniquement les VM de la liste suivante :
 \section{Statut des services (observé le 2026-12-25)}
 Toutes les commandes ont été exécutées sur `siem-secucorp-ceh-blue` (\texttt{10.10.0.10}) via SSH :
 
-\begin{lstlisting}[caption=Statut des services Wazuh observés]
+\begin{lstlisting}[caption=Statut des services Wazuh observés sur le clone SIEM]
 $ systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard filebeat
 active
 active
@@ -209,6 +209,16 @@ wazuh-db is running...
 wazuh-authd is running...
 wazuh-apid is running...
 \end{lstlisting}
+
+\section{Capture d'écran du SIEM}
+La figure~\ref{fig:siem} montre le clone SIEM Wazuh en cours d'exécution sur VMware Workstation.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{captures/REAL/siem_20261225_093105.png}
+\caption{Clone SIEM Wazuh v4.11.2 en cours d'exécution sur VMware Workstation (capture réelle du 2026-12-25)}
+\label{fig:siem}
+\end{figure}
 
 \section{Groupes d'agents}
 \begin{itemize}[leftmargin=*]
@@ -285,6 +295,16 @@ Available agents:
    ID: 001, Name: server, IP: any
    ID: 002, Name: sift, IP: any
 \end{lstlisting}
+
+\section{Capture d'écran du clone Kali}
+La figure~\ref{fig:kali} montre le clone Kali utilisé pour l'attaque contrôlée (équipe rouge).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{captures/REAL/kali_20261225_093105.png}
+\caption{Clone Kali en cours d'exécution sur VMware Workstation (capture réelle du 2026-12-25)}
+\label{fig:kali}
+\end{figure}
 
 \section{Procédure d'enrôlement (Linux)}
 \begin{lstlisting}[caption=Enrôlement agent Linux (enroll-agent-linux.sh)]
@@ -412,7 +432,7 @@ Snapshots \texttt{J0-reference}, export des disques, dumps mémoire et logs vers
 Calculées et consignées avant et après analyse sur la station forensique SIFT (\texttt{10.10.0.11}) :
 
 \subsection*{Avant analyse (original/)}
-\begin{lstlisting}[caption=Empreintes SHA-256 avant analyse]
+\begin{lstlisting}[caption=Empreintes SHA-256 avant analyse (observées sur SIFT)]
 fe42dcc3454c3193434b4ee6029c9b898d8f48765b3fc547ac38c009b91a3b8a  EICAR_test.com
 9a16d17beaba38a952c684c9619331c758a31c4e791bec5bdae754b190631fe3  authorized_keys_test.txt
 a4b1c786973417ffc15d1bcdc939016c1162f1b50358a1e8def8b9dee764312a  cron_test.txt
@@ -421,7 +441,7 @@ a4b1c786973417ffc15d1bcdc939016c1162f1b50358a1e8def8b9dee764312a  cron_test.txt
 \end{lstlisting}
 
 \subsection*{Après analyse (work/)}
-\begin{lstlisting}[caption=Empreintes SHA-256 après analyse]
+\begin{lstlisting}[caption=Empreintes SHA-256 après analyse (observées sur SIFT)]
 fe42dcc3454c3193434b4ee6029c9b898d8f48765b3fc547ac38c009b91a3b8a  EICAR_test.com
 9a16d17beaba38a952c684c9619331c758a31c4e791bec5bdae754b190631fe3  authorized_keys_test.txt
 a4b1c786973417ffc15d1bcdc939016c1162f1b50358a1e8def8b9dee764312a  cron_test.txt
@@ -436,7 +456,7 @@ Les empreintes SHA-256 sont \textbf{identiques} avant et après analyse pour tou
 Volatility 3, Plaso (\texttt{log2timeline}), The Sleuth Kit, YARA, ClamAV.
 
 \subsection*{Scan ClamAV}
-\begin{lstlisting}[caption=Résultat du scan ClamAV sur SIFT]
+\begin{lstlisting}[caption=Résultat du scan ClamAV sur SIFT (observé le 2026-12-25)]
 Known viruses: 3627837
 Engine version: 1.4.3
 Scanned directories: 1
@@ -477,6 +497,20 @@ End Date:   2026-12-25 09:22:20
 \chapter{Captures et preuves}
 
 Les captures réelles (terminaux, états des agents Wazuh, dashboard SOC, alertes FIM/YARA/ClamAV/CEH, sorties \texttt{sha256sum}, Volatility 3, TSK) sont référencées dans \texttt{captures/} et intégrées au rapport.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{l l X l}
+\toprule
+\textbf{ID} & \textbf{Fichier} & \textbf{Contenu} & \textbf{État} \\
+\midrule
+CAP-001 & captures/REAL/siem\_20261225\_093105.png & Clone SIEM Wazuh en cours d'exécution & VRAIE \\
+CAP-002 & captures/REAL/kali\_20261225\_093105.png & Clone Kali (attaque contrôlée) & VRAIE \\
+CAP-003 & captures/REAL/siem\_terminal\*.txt & Sortie terminal SIEM (version, services, agents) & VRAIE \\
+CAP-004 & captures/REAL/sift\_terminal\*.txt & Sortie terminal SIFT (SHA-256, ClamAV) & VRAIE \\
+CAP-005 & captures/REAL/server\_terminal\*.txt & Sortie terminal Server (agent Wazuh) & VRAIE \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 Index des captures : \texttt{captures/INDEX.md}.
 
