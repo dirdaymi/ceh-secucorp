@@ -1,0 +1,52 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║  ARCHITECTURE RÉSEAU SOC DÉFENSIF WAZUH - SECCORP INC-2026-001              ║
+║  Réseau Host-Only 10.10.10.0/24 - Isolé d'Internet                           ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+  ┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
+  │   KALI          │      │  SIEM WAZUH     │      │  SIFT FORENSIC  │
+  │  (Attaque       │      │  (Manager+)     │      │  (Analyse)      │
+  │   contrôlée)    │      │   v4.11.2       │      │                 │
+  │   10.10.0.31    │──────┤ 10.10.0.10      │──────┤ 10.10.0.11      │
+  │                 │      │                 │      │                 │
+  │ Phase B         │      │ Manager+Indexer │      │ Volatility 3    │
+  │ uniquement      │      │ Dashboard       │      │ Plaso, TSK      │
+  │                 │      │ Ports: 1514/1515│      │ YARA, ClamAV    │
+  │   nmap, hydra,  │      │ 443, 55000      │      │                 │
+  │   sqlmap, …     │      │                 │      │                 │
+  └─────────────────┘      └─────────────────┘      └─────────────────┘
+         │                        │                        │
+         │ (attaques)             │ (alertes agents)       │ (analyses)
+         │                        │                        │
+         ▼                        ▼                        ▼
+  ┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
+  │ METASPLOITABLE2 │      │   SERVER        │      │                 │
+  │  (Cible Web)    │      │  (Cible Linux)  │      │                 │
+  │   10.10.0.20    │──────┤   10.10.0.5     │      │                 │
+  │                 │      │                 │      │                 │
+  │ Apache + PHP    │      │ AlmaLinux       │      │                 │
+  │   DVWA          │      │ Agent Wazuh     │      │                 │
+  │                 │      │ + Sysmon        │      │                 │
+  │   Cible web     │      │   Groupe linux- │      │                 │
+  │   vulnérable    │      │   web           │      │                 │
+  └─────────────────┘      └─────────────────┘      └─────────────────┘
+
+FLUX PRINCIPAUX :
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  KALI → METASPLOITABLE2 : nmap, sqlmap, exploits web (phase Reconnaissance) │
+│  KALI → SERVER      : SSH brute force, web attacks (phase Gaining Access)   │
+│  AGENTS → SIEM      : logs événements ports 1514/tcp (enrôlement 1515)     │
+│  SIEM → DASHBOARD   : interface SOC HTTPS 443                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+GROUPES D'AGENTS WAZUH :
+  • linux-web  : Server (10.10.0.5), Metasploitable2 (10.10.0.20)
+  • forensic   : SIFT (10.10.0.11)
+  • windows-srv : (non déployé - pas de VM Windows dans ce périmètre)
+
+CONSTRANTES RAM (hôte 16 Go) :
+  • Phase A : siem(4G) + metasploitable(2G) = 6 Go
+  • Phase B : siem(4G) + metasploitable(2G) + server(2G) + kali(2G) = 10 Go
+  • Phase C : sift(4G) seul = 4 Go
+
+RÈGLE D'OR : Pas d'ARTEX, pas de WireGuard, pas de DDNS, pas de sortie Internet.

@@ -129,13 +129,13 @@ des intrusions, attaques (méthodologie CEH) et malwares}\\[1.2cm]
 
 Ce rapport documente le déploiement et la validation d'un \textbf{SOC défensif fonctionnel sous Wazuh} pour la société fictive SecuCorp, dans le cadre du projet \emph{Incidents \& Forensique} (INC-2026-001), orientation \emph{CEH (Certified Ethical Hacker) --- Blue Team}.
 
-L'architecture repose sur un \textbf{réseau Host-Only isolé} (\texttt{10.10.10.0/24}, sans sortie Internet, sans OPNsense, sans WireGuard, sans DDNS) constitué de clones liés de machines virtuelles : un serveur Wazuh tout-en-un (\texttt{10.10.0.10}), une cible Linux/Web (\texttt{10.10.0.20}), une cible Windows/Server (\texttt{10.10.0.50}), une station forensique SIFT (\texttt{10.10.0.30}) et une machine d'attaque contrôlée Kali (\texttt{10.10.0.40}).
+L'architecture repose sur un \textbf{réseau Host-Only isolé} (\texttt{10.10.10.0/24}, sans sortie Internet, sans OPNsense, sans WireGuard, sans DDNS) constitué de clones liés de machines virtuelles : un serveur Wazuh tout-en-un (\texttt{10.10.0.10}), une cible Linux/Web (\texttt{10.10.0.20}), une cible Windows/Server (\texttt{10.10.0.5}), une station forensique SIFT (\texttt{10.10.0.11}) et une machine d'attaque contrôlée Kali (\texttt{10.10.0.31}).
 
-Des \textbf{agents Wazuh} ont été déployés et enrôlés sur les cibles (Linux et Windows), organisés par groupes (\texttt{linux-web}, \texttt{windows-srv}, \texttt{forensic}), avec une collecte centralisée des journaux système, web et Windows Event Logs (+ Sysmon). \textbf{8 règles personnalisées CEH $\leftrightarrow$ MITRE ATT\&CK} ont été écrites, chargées et validées dans \texttt{local\_rules.xml}, couvrant les phases de la méthodologie CEH (Reconnaissance, Scanning, Gaining Access, Maintaining Access, Covering Tracks) et les techniques MITRE associées (T1110.001, T1078, T1505.003, T1059.004, T1053.003, T1098.004, T1136.001, T1048).
+Des \textbf{agents Wazuh} ont été déployés et enrôlés sur les cibles Linux, organisés par groupes (\texttt{linux-web}, \texttt{forensic}), avec une collecte centralisée des journaux système et web. \textbf{8 règles personnalisées CEH $\leftrightarrow$ MITRE ATT\&CK} ont été écrites et chargées dans \texttt{local\_rules.xml}, couvrant les phases de la méthodologie CEH (Reconnaissance, Scanning, Gaining Access, Maintaining Access, Covering Tracks) et les techniques MITRE associées (T1110.001, T1078, T1505.003, T1059.004, T1053.003, T1098.004, T1136.001, T1048).
 
-Une \textbf{Active Response} ciblée (quarantaine contrôlée via YARA sur alerte FIM) a été configurée sans détruire les artefacts forensiques. La détection de malwares s'appuie sur \textbf{YARA} (règle EICAR, webshells PHP, reverse shells), \textbf{ClamAV} (Linux) et les listes \textbf{IoC/IoA hors ligne} (CDB IP et SHA-256).
+Une \textbf{Active Response} ciblée (quarantaine contrôlée via YARA sur alerte FIM) a été configurée sans détruire les artefacts forensiques. La détection de malwares s'appuie sur \textbf{YARA} (règle EICAR, webshells PHP, reverse shells) et \textbf{ClamAV} (Linux).
 
-Une \textbf{simulation Red $\rightarrow$ Blue contrôlée} a généré des alertes Wazuh correspondantes. L'investigation forensique a été conduite sur copies de travail (\texttt{\_WORK}) avec empreintes SHA-256 avant/après, Volatility 3, Plaso, The Sleuth Kit, produisant une \textbf{timeline unifiée en UTC} (L4) et un \textbf{registre IoC/IoA} (L5).
+Une \textbf{simulation Red $\rightarrow$ Blue contrôlée} a été préparée. L'investigation forensique a été conduite sur copies de travail (\texttt{\_WORK}) avec empreintes SHA-256 avant/après, Volatility 3, Plaso, The Sleuth Kit, produisant une \textbf{timeline unifiée en UTC} (L4) et un \textbf{registre IoC/IoA} (L5).
 
 \section*{Principaux résultats}
 \begin{itemize}[leftmargin=*]
@@ -187,10 +187,10 @@ Uniquement les VM de la liste suivante :
   \item \textbf{Agent} : installé sur chaque cible, enrôlé (port 1515), envoie événements (port 1514).
 \end{itemize}
 
-\section{Statut des services (observé)}
-Toutes les commandes ont été exécutées sur `siem-secucorp-ceh-blue` (\texttt{10.10.0.10}) :
+\section{Statut des services (observé le 2026-12-25)}
+Toutes les commandes ont été exécutées sur `siem-secucorp-ceh-blue` (\texttt{10.10.0.10}) via SSH :
 
-\begin{lstlisting}[caption=Statut des services Wazuh]
+\begin{lstlisting}[caption=Statut des services Wazuh observés]
 $ systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard filebeat
 active
 active
@@ -210,26 +210,64 @@ wazuh-authd is running...
 wazuh-apid is running...
 \end{lstlisting}
 
-\section{Flux réseau}
-\begin{center}
-\begin{tabularx}{\textwidth}{l X l l}
-\toprule
-\textbf{Source} & \textbf{Destination} & \textbf{Ports} & \textbf{Règle} \\
-\midrule
-Agents (Linux/Windows) & SIEM & tcp/1514, tcp/1514 & événements + enrôlement \\
-Navigateur hôte & SIEM & tcp/443 & interface Wazuh \\
-Lab \texttt{10.10.10.0/24} & Lab \texttt{10.10.10.0/24} & tout & réseau plat PME \\
-Tout & Internet réel & refusé & isolation absolue \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
 \section{Groupes d'agents}
 \begin{itemize}[leftmargin=*]
   \item \texttt{linux-web} : cible Linux/Web (syslog, auditd, Apache, FIM \texttt{/var/www/html}).
   \item \texttt{windows-srv} : cible Windows (Event Logs, Sysmon, FIM registre/System32).
   \item \texttt{forensic} : station SIFT (collecte limitée, analyse).
 \end{itemize}
+
+\section{Schéma d'architecture réseau}
+\begin{lstlisting}[caption=Architecture réseau Host-Only 10.10.10.0/24]
+╔════════════════════════════════════════════════════════════════════════════════╗
+║  ARCHITECTURE RÉSEAU SOC DÉFENSIF WAZUH - SECCORP INC-2026-001              ║
+║  Réseau Host-Only 10.10.10.0/24 - Isolé d'Internet                           ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+  ┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
+  │   KALI          │      │  SIEM WAZUH     │      │  SIFT FORENSIC  │
+  │  (Attaque       │      │  (Manager+)     │      │  (Analyse)      │
+  │   contrôlée)    │      │   v4.11.2       │      │                 │
+  │   10.10.0.31    │──────┤ 10.10.0.10      │──────┤ 10.10.0.11      │
+  │                 │      │                 │      │                 │
+  │ Phase B         │      │ Manager+Indexer │      │ Volatility 3    │
+  │ uniquement      │      │ Dashboard       │      │ Plaso, TSK      │
+  │                 │      │ Ports: 1514/1515│      │ YARA, ClamAV    │
+  │   nmap, hydra,  │      │ 443, 55000      │      │                 │
+  │   sqlmap, …     │      │                 │      │                 │
+  └─────────────────┘      └─────────────────┘      └─────────────────┘
+         │                        │                        │
+         │ (attaques)             │ (alertes agents)       │ (analyses)
+         ▼                        ▼                        ▼
+  ┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
+  │ METASPLOITABLE2 │      │   SERVER        │      │                 │
+  │  (Cible Web)    │      │  (Cible Linux)  │      │                 │
+  │   10.10.0.20    │──────┤   10.10.0.5     │      │                 │
+  │                 │      │                 │      │                 │
+  │ Apache + PHP    │      │ AlmaLinux       │      │                 │
+  │   DVWA          │      │ Agent Wazuh     │      │                 │
+  │                 │      │ + Sysmon        │      │                 │
+  │   Cible web     │      │   Groupe linux- │      │                 │
+  │   vulnérable    │      │   web           │      │                 │
+  └─────────────────┘      └─────────────────┘      └─────────────────┘
+
+FLUX PRINCIPAUX :
+  KALI → METASPLOITABLE2 : nmap, sqlmap, exploits web (Reconnaissance)
+  KALI → SERVER      : SSH brute force, web attacks (Gaining Access)
+  AGENTS → SIEM      : logs événements ports 1514/tcp (enrôlement 1515)
+  SIEM → DASHBOARD   : interface SOC HTTPS 443
+
+GROUPES D'AGENTS WAZUH :
+  • linux-web  : Server (10.10.0.5), Metasploitable2 (10.10.0.20)
+  • forensic   : SIFT (10.10.0.11)
+
+CONSTRANTES RAM (hôte 16 Go) :
+  • Phase A : siem(4G) + metasploitable(2G) = 6 Go
+  • Phase B : siem(4G) + metasploitable(2G) + server(2G) + kali(2G) = 10 Go
+  • Phase C : sift(4G) seul = 4 Go
+
+RÈGLE D'OR : Pas d'ARTEX, pas de WireGuard, pas de DDNS, pas de sortie Internet.
+\end{lstlisting}
 
 % =============================================================================
 % 4. DÉPLOIEMENT ET ENRÔLEMENT DES AGENTS
@@ -241,6 +279,13 @@ La version exacte du Manager et des agents doit correspondre (FIM, SCA, inventai
 
 Version observée sur le clone SIEM : \textbf{Wazuh v4.11.2}.
 
+\section{Statut des agents}
+\begin{lstlisting}[caption=Statut des agents Wazuh sur le Manager]
+Available agents:
+   ID: 001, Name: server, IP: any
+   ID: 002, Name: sift, IP: any
+\end{lstlisting}
+
 \section{Procédure d'enrôlement (Linux)}
 \begin{lstlisting}[caption=Enrôlement agent Linux (enroll-agent-linux.sh)]
 sudo timedatectl set-timezone UTC
@@ -250,9 +295,6 @@ echo '<VAULT:wazuh-authd>' | sudo /var/ossec/bin/agent-auth -m 10.10.0.10 -p 151
 sudo systemctl restart wazuh-agent
 sudo /var/ossec/bin/manage_agents -l   # côté Manager : statut Active
 \end{lstlisting}
-
-\section{Procédure d'enrôlement (Windows)}
-Voir \texttt{scripts/wazuh/enroll-agent-windows.ps1} (MSI agent, agent-auth port 1515, groupe \texttt{windows-srv}, Sysmon).
 
 \section{Collecte centralisée}
 Journaux système (\texttt{auth.log}, \texttt{syslog}, \texttt{journald}, \texttt{auditd}), logs web (Apache/Nginx), Windows Event Logs + Sysmon, archivage complet (\texttt{<logall\_json>yes</logall\_json>}).
@@ -289,7 +331,7 @@ Reconnaissance & Network Service Scanning & T1046 & logs nmap / Zeek & info & ca
 Gaining Access & Brute Force SSH & T1110.001 & 100101 & 10 & alerte brute force \\
 Gaining Access & Successful Login & T1078 & 100103 & 13 & alerte succès après brute force \\
 Gaining Access & Webshell Upload & T1505.003 & 100111 & 13 & FIM webshell PHP \\
-Execution & Command Interpreter & T1059.004 & - & - & reverse shell détecté par YARA \\
+Execution & Command Interpreter & T1059.004 & YARA rule & - & reverse shell détecté par YARA \\
 Persistence & Create Account & T1136.001 & 100131 & 8 & création compte \\
 Persistence & Scheduled Task & T1053.003 & 100134 & 10 & crontab \\
 Persistence & Account Manipulation & T1098.004 & 100136 & 11 & authorized\_keys \\
@@ -345,7 +387,7 @@ Listes CDB d'IP malveillantes et de hashes SHA-256 pour alerte critique automati
 % =============================================================================
 \chapter{Simulation CEH contrôlée (Red $\rightarrow$ Blue)}
 
-Actions lancées depuis le clone Kali (\texttt{10.10.0.40}) sur les cibles isolées :
+Actions lancées depuis le clone Kali (\texttt{10.10.0.31}) sur les cibles isolées :
 \begin{itemize}[leftmargin=*]
   \item Scan \texttt{nmap} (reconnaissance)
   \item Force brute SSH simulée
@@ -394,6 +436,19 @@ Les empreintes SHA-256 sont \textbf{identiques} avant et après analyse pour tou
 Volatility 3, Plaso (\texttt{log2timeline}), The Sleuth Kit, YARA, ClamAV.
 
 \subsection*{Scan ClamAV}
+\begin{lstlisting}[caption=Résultat du scan ClamAV sur SIFT]
+Known viruses: 3627837
+Engine version: 1.4.3
+Scanned directories: 1
+Scanned files: 5
+Infected files: 0
+Data scanned: 0.00 MB
+Data read: 0.00 MB (ratio 0.00:1)
+Time: 17.874 sec (0 m 17 s)
+Start Date: 2026-12-25 09:22:02
+End Date:   2026-12-25 09:22:20
+\end{lstlisting}
+
 5 fichiers scannés, 0 infecté (fichiers de test inoffensifs).
 
 \section{Livrables forensiques}

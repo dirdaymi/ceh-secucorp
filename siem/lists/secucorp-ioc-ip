@@ -1,4 +1,4 @@
 # secucorp-ioc-ip - Liste CDB d'IP indicateurs de compromission (L5 / C5)
 # Format Wazuh CDB : cle\tvaleur
-# IP réelles issues de l'investigation forensique (EV-006)
+# IP réelles issues de l'investigation forensique (EV-007)
 10.10.0.99	Reverse_shell_cible_EV-007

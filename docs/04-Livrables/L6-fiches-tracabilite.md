@@ -51,10 +51,25 @@
 | authorized_keys_test.txt | 9a16d17beaba38a952c684c9619331c758a31c4e791bec5bdae754b190631fe3 |
 
 ## Résultat : Intégrité préservée
-Les empreintes SHA-256 sont **identiques** avant et après analyse pour tous les fichiers. La chaîne de traçabilité est respectée : les originaux sont en lecture seule (`original/`), les analyses ont été conduites sur les copies de travail (`work/` avec suffixe implicite), et les empreintes ont été calculées à chaque étape.
+Les empreintes SHA-256 sont **identiques** avant et après analyse pour tous les fichiers. La chaîne de traçabilité est respectée : les originaux sont en lecture seule (`original/`), les analyses ont été conduites sur les copies de travail (`work/`), et les empreintes ont été calculées à chaque étape.
 
 ## Stockage des preuves
 - Originaux (lecture seule) : `C:\Evidence\SecuCorp\original\`
 - Copies de travail : `C:\Evidence\SecuCorp\work\`
 - Captures : `captures/`
-- Aucun fichier de preuve volumineux (.vmdk, .vmem) n'est committé dans Git (.gitencode appliqué).
+- Aucun fichier de preuve volumineux (.vmdk, .vmem) n'est committé dans Git (.gitignore appliqué).
+
+## Résultats des analyses forensiques
+
+### Scan ClamAV
+- Moteur : ClamAV 1.4.3, 3 627 837 signatures connues
+- Fichiers scannés : 5
+- Fichiers infectés : 0
+- Résultat : Aucun malware connu détecté (fichiers de test inoffensifs)
+
+### Scan YARA
+- Règles appliquées : EICAR, webshells PHP, reverse shells bash/python
+- Cible : /home/sansforensics/evidence/work/
+
+### The Sleuth Kit
+- mmls sur EICAR_test.com : analyse de structure de fichier
