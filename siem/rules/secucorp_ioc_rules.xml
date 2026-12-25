@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  secucorp_ioc_rules.xml - Regles IoC SecuCorp (plage 100200-100299)
+  Cible : Wazuh Manager 4.11.2
+  Les listes CDB associees doivent etre declarees dans <ruleset> de ossec.conf :
+    <list>etc/lists/secucorp-ioc-ip</list>
+    <list>etc/lists/secucorp-ioc-hash</list>
+
+  ATTENTION - Les listes actuellement versionnees contiennent uniquement des
+  indicateurs de FICHIERS DE TEST (EICAR, webshell et scripts de test generes
+  sur SIFT, adresse 10.10.0.99). Elles ne constituent pas des IoC d'incident.
+  Apres la simulation reelle, remplacer les listes par les IoC observes.
+-->
+<group name="secucorp,secucorp_ioc,">
+
+  <!-- Activite SSH/web provenant d'une IP de la liste IoC.
+       Champs srcip issus des decodeurs sshd (5700) et web (31100). -->
+  <rule id="100201" level="12">
+    <if_sid>5700, 31100</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/secucorp-ioc-ip</list>
+    <description>SecuCorp IoC - Activite SSH ou web depuis une IP de la liste IoC ($(srcip))</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>secucorp_ioc,secucorp_ioc_ip,</group>
+  </rule>
+
+  <!-- Fichier dont le SHA-256 figure dans la liste IoC (FIM 554 nouveau fichier / 550 modifie).
+       En Wazuh 4.11.2 le champ dynamique du decodeur syscheck est "sha256". -->
+  <rule id="100202" level="13">
+    <if_sid>554, 550</if_sid>
+    <list field="sha256" lookup="match_key">etc/lists/secucorp-ioc-hash</list>
+    <description>SecuCorp IoC - FIM : le SHA-256 du fichier correspond a un hash de la liste IoC ($(file))</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>secucorp_ioc,secucorp_ioc_hash,</group>
+  </rule>
+
+  <!-- Nom de fichier webshell connu depose dans la racine web (FIM 554). -->
+  <rule id="100203" level="13">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)^/var/www/html/(.*/)?(cmd|shell|upload|backup|admin|test|wso|c99|r57)\.php$</field>
+    <description>SecuCorp IoC - Depot d'un fichier dont le nom correspond a un webshell connu ($(file))</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>secucorp_ioc,secucorp_webshell,</group>
+  </rule>
+
+  <!-- Commande de persistance Windows via Sysmon 1 (Windows non deploye). -->
+  <rule id="100204" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(schtasks|at\.exe|reg add|copy.*\\startup)</field>
+    <description>SecuCorp IoC - Commande de persistance Windows associee a un IoC (Windows non deploye)</description>
+    <mitre>
+      <id>T1053.005</id>
+      <id>T1547.001</id>
+    </mitre>
+    <group>secucorp_ioc,secucorp_persistence,secucorp_windows,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,13 @@
+# Tableau des Indicateurs de Compromission (IoC) INC-2026-001 — SecuCorp (L5)
+# Colonnes exigees par le sujet : Type, Valeur, Source de la preuve, Contexte
+# + complementes : id, preuve_ev, premiere_vue_utc, derniere_vue_utc, mitre, confiance, action_siem
+# TOUTES LES HEURES EN UTC. Ces lignes sont des EXEMPLES a remplacer par les evidences reelles.
+id,type,valeur,source_preuve,preuve_ev,contexte,premiere_vue_utc,derniere_vue_utc,mitre,confiance,action_siem
+IOC-01,ipv4,10.10.10.66,Reseau (Zeek conn.log),EV-020,IP attaquante Kali (zone EXT),2026-12-14T08:00:00Z,2026-12-14T14:00:00Z,T1110.001;T1048,haute,Liste CDB secucorp-ioc-ip + regle 100201
+IOC-02,sha256,REMPLIR_SHA256_webshell,Disque (syscheck),EV-009,Webshell depose dans /var/www/html/cmd.php,2026-12-14T09:45:00Z,2026-12-14T09:45:00Z,T1505.003,haute,Liste CDB secucorp-ioc-hash + regle 100202
+IOC-03,fichier,/var/www/html/cmd.php,Disque (syscheck FIM),EV-009,Webshell PHP dans la racine web DVWA,2026-12-14T09:45:00Z,2026-12-14T09:45:00Z,T1505.003,haute,Regle Wazuh 100111 (syscheck .php)
+IOC-04,compte,SECUCORP\\sec-backup,Active Directory (Security 4720),EV-015,Compte creer par l'attaquant puis promouvoir,2026-12-14T12:00:00Z,2026-12-14T12:15:00Z,T1136.002;T1098,moyenne,Surveillance creation compte (regle 100104)
+IOC-05,registre,HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run,Disque (Registre),EV-017,Cle de persistance au demarrage (tache planifiee),2026-12-14T12:30:00Z,2026-12-14T12:30:00Z,T1053.005;T1547.001,moyenne,Regle Sysmon event 13
+IOC-06,tache,sec-backup-task,Disque (Taches planifiees),EV-017,Tache planifiee lancee au demarrage de pc-user,2026-12-14T12:30:00Z,2026-12-14T12:30:00Z,T1053.005,moyenne,Regle Wazuh 100133
+IOC-07,sha256,REMPLIR_SHA256_mimikatz,Memoire (Volatility 3),EV-018,Outil de vol de credentials (LSASS),2026-12-14T13:00:00Z,2026-12-14T13:00:00Z,T1003,moyenne,Hash recherche reputation (par hash uniquement)
+IOC-08,url,http://10.10.10.20/dvwa,Web (Apache access.log),EV-008,Application vulnérable DVWA (point d'entree),2026-12-14T09:15:00Z,2026-12-14T09:15:00Z,T1190,moyenne,Regle Wazuh 100110 (SQLi)

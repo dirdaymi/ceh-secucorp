@@ -1,0 +1,21 @@
+# Timeline de l'attaque INC-2026-001 — SecuCorp (L4)
+# Colonnes exigees par le sujet : id, horodatage_utc, fuseau_origine_source, source, machine,
+# compte, phase, description, mitre, preuve_ev, artefact_ou_requete, reference, confiance
+# TOUTES LES HEURES EN UTC. Fuseau d'origine des sources indique pour chaque ligne.
+# Cette ligne d'en-tete + exemples doivent etre REMPLACES par les evidences reelles (captures, logs, hashs).
+id,horodatage_utc,fuseau_origine_source,source,machine,compte,phase,description,mitre,preuve_ev,artefact_ou_requete,reference,confiance
+TL-001,2026-12-14T08:00:00Z,UTC (FIM Wazuh),Reseau,attacker-secucorp,,Reconnaissance,Scan des ports sur srv-web (Nmap, ports 80/22),T1190,EV-007,Zeek conn.log + nmap sortie,captures/PC4/TL-001,haute
+TL-002,2026-12-14T09:15:00Z,UTC (Apache access.log),Web,srv-web-secucorp,www-data,Acces initial,Injection SQL sur page login DVWA (union select),T1190,EV-008,Apache access.log requete suspecte,captures/PC4/TL-002,haute
+TL-003,2026-12-14T09:45:00Z,UTC (syscheck FIM),Disque,srv-web-secucorp,www-data,Execution,Depot de fichier webshell cmd.php dans /var/www/html,donnees/TL-003,EV-009,syscheck alerte + fichier cmd.php,captures/PC4/TL-003,haute
+TL-004,2026-12-14T10:00:00Z,UTC (Sysmon event 1),Disque,pc-user-secucorp,SECUCORP\\a.benali,Execution,Reverse shell via webshell, execution cmd.exe,T1505.003,EV-010,Sysmon event 1 (process create),captures/PC4/TL-004,haute
+TL-005,2026-12-14T10:30:00Z,UTC (SSH auth.log),Reseau,srv-web-secucorp,,Acces initial,Brute force SSH (8 echecs en 120s) depuis 10.10.10.66,T1110.001,EV-011,auth.log echecs + alerte Wazuh 100101,captures/PC4/TL-005,haute
+TL-006,2026-12-14T11:00:00Z,UTC (SSH auth.log),Reseau,srv-web-secucorp,root,Acces initial,Connexion SSH reussie apres brute force (root),T1078,EV-012,auth.log succes + alerte 100103,captures/PC4/TL-006,haute
+TL-007,2026-12-14T11:15:00Z,UTC (Sysmon event 1),Mémoire,pc-user-secucorp,SECUCORP\\a.benali,Reconnaissance,whoami + net user + net group (reconnaissance systeme),T1033,EV-013,Sysmon event 1 + Powershell 4104,captures/PC4/TL-007,moyenne
+TL-008,2026-12-14T11:30:00Z,UTC (PowerShell 4104),Mémoire,pc-user-secucorp,SECUCORP\\a.benali,Escalade,Commande PowerShell encodee (-enc) / IEX / DownloadString,T1059.001;T1027,EV-014,Powershell script block 4104,captures/PC4/TL-008,haute
+TL-009,2026-12-14T12:00:00Z,UTC (Security 4720),Disque,srv-ad-secucorp,SECUCORP\\adm.soufiane,Persistance,Creation de compte utilisateur "sec-backup" (4720),T1136.002,EV-015,Security log 4720 + AD,captures/PC4/TL-009,haute
+TL-010,2026-12-14T12:15:00Z,UTC (Security 4728),Disque,srv-ad-secucorp,SECUCORP\\adm.soufiane,Escalade,Ajout de sec-backup au groupe Domain Admins (4728),T1098,EV-016,Security log 4728,captures/PC4/TL-010,haute
+TL-011,2026-12-14T12:30:00Z,UTC (Sysmon event 1),Disque,pc-user-secucorp,SECUCORP\\sec-backup,Persistance,Tache planifiee lancee au démarrage (schtasks),T1053.005,EV-017,Sysmon event 1 + Registre Run,captures/PC4/TL-011,haute
+TL-012,2026-12-14T13:00:00Z,UTC (Sysmon event 10),Mémoire,pc-user-secucorp,SECUCORP\\sec-backup,Acces identifiants,Ouverture de processus LSASS (vol de credentials),T1003,EV-018,Sysmon event 10 (OpenProcess lsass),captures/PC4/TL-012,haute
+TL-013,2026-12-14T13:30:00Z,UTC (Security 1102),Disque,srv-ad-secucorp,SECUCORP\\sec-backup,Impact,Effacement du journal de securite Windows (1102),T1070.001,EV-019,Security log 1102 + alerte 100112,captures/PC4/TL-013,haute
+TL-014,2026-12-14T14:00:00Z,UTC (Zeek conn.log),Reseau,attacker-secucorp,,Exfiltration,Volume sortant anormal >= 10 Mo vers IP externe,T1048,EV-020,Zeek conn.log orig_bytes,captures/PC4/TL-014,haute
+TL-015,2026-12-14T14:30:00Z,UTC (SHA-256),Disque,pc-user-secucorp,SECUCORP\\sec-backup,Impact,Hash SHA-256 du fichier malveillant recupere,T1505.003,EV-023,fichier malveillant (hash dans ioc.csv),captures/PC4/TL-015,haute

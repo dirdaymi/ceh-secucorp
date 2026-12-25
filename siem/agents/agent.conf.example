@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  agent.conf - Configuration centralisee Wazuh pour le groupe "linux-web"
+  Cible : Wazuh Manager 4.11.2 (fichier a deposer sur le manager dans
+          /var/ossec/etc/shared/linux-web/agent.conf)
+  S'applique aux agents du groupe linux-web : Server (AlmaLinux) et
+  Metasploitable2 (Linux). Le groupe forensic n'utilise que la configuration
+  par defaut (pas de configuration specifique necessaire).
+
+  Ce fichier est un exemple valide pour un seul groupe. Wazuh ne gere pas de
+  blocs <agent_config> imbriques par groupe dans un meme fichier.
+-->
+<agent_config>
+
+  <!-- Surveillance d'integrite (FIM) -->
+  <syscheck>
+    <disabled>no</disabled>
+    <frequency>300</frequency>
+    <scan_on_start>yes</scan_on_start>
+    <alert_new_files>yes</alert_new_files>
+    <directories check_all="yes" report_changes="yes" realtime="yes">/var/www/html</directories>
+    <directories check_all="yes" report_changes="yes" realtime="yes">/var/spool/cron</directories>
+    <directories check_all="yes" report_changes="yes" realtime="yes">/root/.ssh</directories>
+    <directories check_all="yes" report_changes="yes">/var/log</directories>
+    <ignore>/var/log/lastlog</ignore>
+    <ignore>/var/log/faillog</ignore>
+    <ignore>/var/log/wtmp</ignore>
+    <ignore>/var/log/btmp</ignore>
+    <ignore type="sregex">^/var/log/(syslog|auth\.log|kern\.log|dpkg\.log)$</ignore>
+  </syscheck>
+
+  <!-- Journaux collectes (les fichiers absents sont ignores par l'agent) -->
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/auth.log</location>
+  </localfile>
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/secure</location>
+  </localfile>
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/syslog</location>
+  </localfile>
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/messages</location>
+  </localfile>
+  <localfile>
+    <log_format>apache</log_format>
+    <location>/var/log/apache2/access.log</location>
+  </localfile>
+  <localfile>
+    <log_format>apache</log_format>
+    <location>/var/log/httpd/access_log</location>
+  </localfile>
+
+</agent_config>

@@ -1,0 +1,17 @@
+# Timeline-UTC.csv — Modèle de timeline unifiée (L4)
+# Colonnes exigées par le sujet : id, horodatage_utc, fuseau_origine_source, source, machine,
+# compte, phase, description, mitre, preuve_ev, artefact_ou_requete, reference, confiance
+# TOUTES LES HEURES EN UTC. Lignes d'exemple à remplacer par les preuves réelles.
+id,horodatage_utc,fuseau_origine_source,source,machine,compte,phase,description,mitre,preuve_ev,artefact_ou_requete,reference,confiance
+TL-001,2026-12-14T08:00:00Z,UTC (Wazuh),Réseau,attacker-secucorp,,Reconnaissance,Scan ports srv-web (Nmap 80/22),T1190,EV-007,Zeek conn.log,captures/PA4/TL-001,haute
+TL-002,2026-12-14T09:15:00Z,UTC (Apache),Web,srv-web-secucorp,www-data,Accès initial,Injection SQL DVWA (union select),T1190,EV-008,Apache access.log,captures/PA4/TL-002,haute
+TL-003,2026-12-14T09:45:00Z,UTC (syscheck FIM),Disque,srv-web-secucorp,www-data,Exécution,Dépôt webshell cmd.php dans /var/www/html,T1505.003,EV-009,syscheck + fichier cmd.php,captures/PA4/TL-003,haute
+TL-004,2026-12-14T10:30:00Z,UTC (auth.log),Réseau,srv-web-secucorp,,Accès initial,Brute force SSH (8 échecs/120s) depuis 10.10.10.66,T1110.001,EV-011,auth.log + alerte 100101,captures/PA4/TL-004,haute
+TL-005,2026-12-14T11:00:00Z,UTC (auth.log),Réseau,srv-web-secucorp,root,Accès initial,Connexion root réussie après brute force,T1078,EV-012,auth.log + alerte 100103,captures/PA4/TL-005,haute
+TL-006,2026-12-14T11:30:00Z,UTC (PowerShell 4104),Mémoire,pc-user-secucorp,SECUCORP\\a.benali,Escalade,PowerShell encodé (-enc / IEX),T1059.001;T1027,EV-014,script block 4104,captures/PA4/TL-006,haute
+TL-007,2026-12-14T12:00:00Z,UTC (Security 4720),Disque,srv-ad-secucorp,SECUCORP\\adm.soufiane,Persistance,Création compte sec-backup (4720),T1136.002,EV-015,Security log 4720,captures/PA4/TL-007,haute
+TL-008,2026-12-14T12:15:00Z,UTC (Security 4728),Disque,srv-ad-secucorp,SECUCORP\\adm.soufiane,Escalade,Ajout sec-backup Domain Admins (4728),T1098,EV-016,Security log 4728,captures/PA4/TL-008,haute
+TL-009,2026-12-14T12:30:00Z,UTC (Sysmon 1),Disque,pc-user-secucorp,SECUCORP\\sec-backup,Persistance,Tâche planifiée au démarrage,T1053.005,EV-017,Sysmon event 1,captures/PA4/TL-009,haute
+TL-010,2026-12-14T13:00:00Z,UTC (Sysmon 10),Mémoire,pc-user-secucorp,SECUCORP\\sec-backup,Accès identifiants,Ouverture LSASS (vol credentials),T1003,EV-018,Sysmon event 10,captures/PA4/TL-010,haute
+TL-011,2026-12-14T13:30:00Z,UTC (Security 1102),Disque,srv-ad-secucorp,SECUCORP\\sec-backup,Impact,Effacement journal sécurité (1102),T1070.001,EV-019,Security log 1102 + alerte 100112,captures/PA4/TL-011,haute
+TL-012,2026-12-14T14:00:00Z,UTC (Zeek),Réseau,attacker-secucorp,,Exfiltration,Volume sortant >= 10 Mo,T1048,EV-020,Zeek conn.log orig_bytes,captures/PA4/TL-012,haute

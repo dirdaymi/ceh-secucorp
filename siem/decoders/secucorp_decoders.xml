@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  secucorp_decoders.xml - Decodeur local Wazuh 4.11.2 - SecuCorp
+  Role : mettre en forme la ligne emise dans syslog par l'Active Response YARA
+  (scripts/wazuh/active-response-yara.sh, tag syslog "yara-ar").
+
+  Ligne attendue (corps du message syslog) :
+    YARA_MATCH file=<chemin> sha256=<64 hex> rule=<nom de regle YARA>
+  Champs extraits : file, sha256 (utilises par la regle 100140).
+
+  Aucun decodeur n'est necessaire pour Apache/SSH : les decodeurs natifs
+  Wazuh 4.11.2 (web-log, sshd) sont utilises par les regles 100110/100201.
+-->
+<decoder name="secucorp-yara-ar">
+  <program_name type="pcre2">^yara-ar$</program_name>
+  <prematch type="pcre2">^YARA_MATCH </prematch>
+  <regex type="pcre2">^YARA_MATCH file=(\S+) sha256=([0-9a-f]{64})\b.*$</regex>
+  <order>file, sha256</order>
+</decoder>

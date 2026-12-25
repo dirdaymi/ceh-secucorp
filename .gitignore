@@ -1,0 +1,71 @@
+# Config locale OpenCode (ne jamais committer)
+.env.local
+
+# Images disque / memoire / snapshots VMware (jamais dans Git)
+*.vmdk
+*.vmem
+*.vmss
+*.vmsn
+*.nvram
+*.vbox
+*.vbox-prev
+*.raw
+*.E01
+*.e01
+*.ex01
+*.dd
+*.img
+*.pcap
+*.pcapng
+
+# Preuves forensiques : les copies brutes ne vont jamais dans Git.
+# (Les registres forensics/evidence/*.csv et README.md restent versionnes.)
+forensics/evidence/agent_keys.csv
+forensics/evidence/client.keys
+forensics/evidence/SHA256_*.txt
+forensics/quarantine/
+forensics/*.raw
+forensics/*.vmem
+forensics/*.vmdk
+
+# Secrets et mots de passe (jamais dans Git)
+*.kdbx
+*.kdbx.*
+*.pass
+authd.pass
+wazuh-passwords.txt
+wazuh-install-files.tar
+*secret*
+*password*
+*passwd*
+*VAULT*.txt
+*.key
+
+# Webshells / scripts malveillants recuperes (hash + extrait neutralise uniquement)
+**/webshell*
+**/malware*
+**/exploit*
+
+# Environnements et build
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Brouillons et exports temporaires
+*.tmp
+*.log
+**/export-*/
+**/__tmp__/
+*.aux
+*.out
+*.toc
+*.blg
+*.bbl

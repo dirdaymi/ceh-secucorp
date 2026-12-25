@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  secucorp_rules.xml - Regles de detection SecuCorp (plage 100100-100199)
+  Cible : Wazuh Manager 4.11.2
+  Reference de syntaxe : ruleset officiel Wazuh v4.11.2
+    - blocs MITRE : <mitre><id>Txxxx</id></mitre> (plusieurs <id> possibles)
+    - champs FIM du decodeur syscheck 4.11 : file, md5, sha1, sha256 (noms sans prefixe)
+    - correlation : if_matched_sid + frequency + timeframe + same_srcip
+  Perimetre reellement deploye : Linux uniquement (SIEM/SIFT Ubuntu, Server AlmaLinux,
+  Metasploitable2). Les regles Windows/Sysmon restent presentes pour une extension
+  future mais ne peuvent pas se declencher dans le lab actuel (aucune VM Windows).
+  Aucune regle IoC ici : voir secucorp_ioc_rules.xml (100200-100299).
+-->
+<group name="secucorp,">
+
+  <!-- ======================================================================
+       Briques d'echec d'authentification (niveau 5, servent a la correlation)
+       ====================================================================== -->
+  <rule id="100120" level="5">
+    <if_sid>5710, 5716</if_sid>
+    <description>SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>secucorp_brute_force,brique_auth_ssh,</group>
+  </rule>
+
+  <rule id="100121" level="5">
+    <if_sid>60105</if_sid>
+    <description>SecuCorp - Echec d'authentification Windows 4625 (Windows non deploye)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>secucorp_brute_force,brique_auth_windows,secucorp_windows,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D1/D2 - Brute force (8 echecs en 120 s depuis la meme IP source)
+       ====================================================================== -->
+  <rule id="100101" level="10" frequency="8" timeframe="120">
+    <if_matched_sid>100120</if_matched_sid>
+    <same_srcip />
+    <description>SecuCorp - Brute force SSH : 8 echecs ou plus en 120 s depuis $(srcip)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>secucorp_brute_force,secucorp_ssh,</group>
+  </rule>
+
+  <rule id="100102" level="10" frequency="8" timeframe="120">
+    <if_matched_sid>100121</if_matched_sid>
+    <same_srcip />
+    <description>SecuCorp - Brute force Windows : 8 echecs ou plus en 120 s (Windows non deploye)</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1110.003</id>
+    </mitre>
+    <group>secucorp_brute_force,secucorp_windows,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D3 - Authentification reussie apres un brute force
+       ====================================================================== -->
+  <rule id="100103" level="13">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>100101</if_matched_sid>
+    <description>SecuCorp - Connexion SSH reussie apres un brute force (compte possiblement compromis)</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078</id>
+    </mitre>
+    <group>secucorp_auth,secucorp_success_after_failure,</group>
+  </rule>
+
+  <rule id="100130" level="13">
+    <if_sid>60106</if_sid>
+    <if_matched_sid>100102</if_matched_sid>
+    <description>SecuCorp - Connexion Windows reussie apres un brute force (Windows non deploye)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>secucorp_auth,secucorp_success_after_failure,secucorp_windows,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D4 - Creation de compte
+       ====================================================================== -->
+  <rule id="100131" level="8">
+    <if_sid>5902</if_sid>
+    <description>SecuCorp - Creation d'un compte utilisateur Linux</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>secucorp_account,</group>
+  </rule>
+
+  <rule id="100104" level="8">
+    <if_sid>60109</if_sid>
+    <description>SecuCorp - Creation ou activation d'un compte Windows (Windows non deploye)</description>
+    <mitre>
+      <id>T1136.002</id>
+    </mitre>
+    <group>secucorp_account,secucorp_windows,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D5 - Ajout a un groupe (dont sudo)
+       ====================================================================== -->
+  <rule id="100139" level="12">
+    <if_sid>2960, 2961</if_sid>
+    <description>SecuCorp - Ajout d'un utilisateur Linux a un groupe (dont sudo)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>secucorp_account,</group>
+  </rule>
+
+  <rule id="100105" level="12">
+    <if_sid>60113</if_sid>
+    <description>SecuCorp - Modification de groupe Windows (Windows non deploye)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>secucorp_account,secucorp_windows,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D6/D7 - PowerShell suspect et reconnaissance (Windows non deploye)
+       ====================================================================== -->
+  <rule id="100106" level="12">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(-enc|-encodedcommand|frombase64string|\bIEX\b|Invoke-Expression|DownloadString|New-Object Net\.WebClient)</field>
+    <description>SecuCorp - PowerShell suspect : commande encodee, IEX ou telechargement en memoire (Windows non deploye)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
+    </mitre>
+    <group>secucorp_powershell,secucorp_windows,</group>
+  </rule>
+
+  <rule id="100132" level="10">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(\bwhoami\b|\bnet user\b|\bnet localgroup\b|\bnet group\b|\bnet share\b|\bnet view\b)</field>
+    <description>SecuCorp - Commande de reconnaissance PowerShell (whoami, net user/group/share/view) (Windows non deploye)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1033</id>
+    </mitre>
+    <group>secucorp_powershell,secucorp_recon,secucorp_windows,</group>
+  </rule>
+
+  <rule id="100107" level="6" frequency="4" timeframe="60">
+    <if_matched_sid>100132</if_matched_sid>
+    <description>SecuCorp - Rafale de commandes de reconnaissance PowerShell : 4 en 60 s (Windows non deploye)</description>
+    <mitre>
+      <id>T1033</id>
+      <id>T1087.002</id>
+      <id>T1069.002</id>
+    </mitre>
+    <group>secucorp_recon,secucorp_windows,</group>
+  </rule>
+
+  <rule id="100108" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i).*\\whoami\.exe$</field>
+    <description>SecuCorp - Execution de whoami.exe (Sysmon 1, reconnaissance) (Windows non deploye)</description>
+    <mitre>
+      <id>T1033</id>
+    </mitre>
+    <group>secucorp_recon,secucorp_windows,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D8 - Persistance
+       ====================================================================== -->
+  <rule id="100109" level="10">
+    <if_sid>61138</if_sid>
+    <description>SecuCorp - Installation d'un service Windows, evenement 7045 (Windows non deploye)</description>
+    <mitre>
+      <id>T1543.003</id>
+    </mitre>
+    <group>secucorp_persistence,secucorp_windows,</group>
+  </rule>
+
+  <rule id="100133" level="10">
+    <if_sid>60228</if_sid>
+    <description>SecuCorp - Creation d'une tache planifiee Windows, evenement 4698 (Windows non deploye)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>secucorp_persistence,secucorp_windows,</group>
+  </rule>
+
+  <rule id="100134" level="10">
+    <if_sid>2832, 2833</if_sid>
+    <description>SecuCorp - Modification d'une entree crontab Linux</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+    <group>secucorp_persistence,</group>
+  </rule>
+
+  <rule id="100136" level="11">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)(^|/)authorized_keys$</field>
+    <description>SecuCorp - Modification ou ajout d'un fichier authorized_keys (FIM)</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+    <group>secucorp_persistence,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D9 - Requete web suspecte (SQLi, traversee de chemin, execution commande)
+       Parent 31100 = groupe des journaux d'acces web (Wazuh 4.11.2).
+       ====================================================================== -->
+  <rule id="100110" level="8">
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)(%27|'|\bunion\s+select\b|\bselect\b.+\bfrom\b|\.\./|\.\.\\|\bexec\s*\(|cmd\.exe|/bin/sh)</url>
+    <description>SecuCorp - Requete web suspecte : SQLi, traversee de chemin ou execution de commande</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>secucorp_web,secucorp_attack,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D10 - Depot d'un fichier PHP dans la racine web (FIM 554 = nouveau fichier)
+       ====================================================================== -->
+  <rule id="100111" level="12">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)^/var/www/html/.*\.php$</field>
+    <description>SecuCorp - Nouveau fichier PHP dans la racine web (webshell suspect)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>secucorp_web,secucorp_webshell,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D11 - Effacement de journaux
+       ====================================================================== -->
+  <rule id="100137" level="13">
+    <if_sid>553</if_sid>
+    <field name="file" type="pcre2">^/var/log/</field>
+    <description>SecuCorp - Suppression d'un fichier de journal Linux (FIM)</description>
+    <mitre>
+      <id>T1070.001</id>
+    </mitre>
+    <group>secucorp_covering_tracks,</group>
+  </rule>
+
+  <rule id="100112" level="14">
+    <if_sid>60117</if_sid>
+    <description>SecuCorp - Effacement du journal de securite Windows, evenement 1102 (Windows non deploye)</description>
+    <mitre>
+      <id>T1070.001</id>
+    </mitre>
+    <group>secucorp_covering_tracks,secucorp_windows,</group>
+  </rule>
+
+  <!-- ======================================================================
+       D12 - Volume sortant anormal : NON IMPLEMENTE.
+       Necessite une telemetrie reseau (Zeek/Suricata) absente du lab actuel.
+       Ne pas presenter cette detection comme operationnelle.
+       ====================================================================== -->
+
+  <!-- ======================================================================
+       D13 - Detection YARA remontee par l'Active Response (script yara-ar)
+       Decodeur : secucorp-yara-ar (voir siem/decoders/secucorp_decoders.xml)
+       ====================================================================== -->
+  <rule id="100140" level="13">
+    <decoded_as>secucorp-yara-ar</decoded_as>
+    <description>SecuCorp - YARA : fichier malveillant detecte dans le perimetre surveille ($(file), SHA-256 $(sha256))</description>
+    <mitre>
+      <id>T1204.002</id>
+    </mitre>
+    <group>secucorp_yara,secucorp_malware,</group>
+  </rule>
+
+</group>
