@@ -60,10 +60,12 @@
   <!-- ======================================================================
        D3 - Authentification reussie apres un brute force
        ====================================================================== -->
+  <!-- Timeframe non defini : fenetre par defaut de l'analyseur (360 s) appliquee
+       a la correlation if_matched_sid. Un timeframe explicite est refuse par
+       wazuh-logtest (valide seulement avec frequency) pour cette regle. -->
   <rule id="100103" level="13">
     <if_sid>5715</if_sid>
     <if_matched_sid>100101</if_matched_sid>
-    <timeframe>600</timeframe>
     <description>SecuCorp - Connexion SSH reussie apres un brute force (compte possiblement compromis)</description>
     <mitre>
       <id>T1110</id>

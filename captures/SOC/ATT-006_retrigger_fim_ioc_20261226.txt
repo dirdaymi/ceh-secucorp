@@ -1,0 +1,6 @@
+[2026-12-26T16:33:11Z] Retrigger SQLi depuis Kali (100110 + 100201 via liste IoC IP)
+http_code=404
+[2026-12-26T16:33:11Z] Retrigger FIM webroot (touch webshell + EICAR)
+[2026-12-26T16:33:12Z] touch OK
+[2026-12-26T16:33:12Z] Suppression fichier leurre /var/log/test_decoy.log (100137 au prochain scan FIM <= 5 min)
+[2026-12-26T16:33:12Z] decoy supprime
