@@ -1,0 +1,65 @@
+# Validation wazuh-logtest - 2026-12-26T04:03:24Z
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100101'
+	level: '10'
+	description: 'SecuCorp - Brute force SSH : 8 echecs ou plus en 120 s depuis 10.10.0.40'
+**Alert to be generated.
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100120'
+	level: '5'
+	description: 'SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)'
+**Alert to be generated.
+	id: '100103'
+	level: '13'
+	description: 'SecuCorp - Connexion SSH reussie apres un brute force (compte possiblement compromis)'
+**Alert to be generated.
+	gid: '1001'
+	uid: '1001'
+	id: '100131'
+	level: '8'
+	description: 'SecuCorp - Creation d'un compte utilisateur Linux'
+**Alert to be generated.
+	No decoder matched.
+	No decoder matched.
+	id: '100134'
+	level: '10'
+	description: 'SecuCorp - Modification d'une entree crontab Linux'
+**Alert to be generated.
+	id: '100110'
+	level: '8'
+	description: 'SecuCorp - Requete web suspecte : SQLi, traversee de chemin ou execution de commande'
+**Alert to be generated.
+	id: '100140'
+	level: '13'
+	description: 'SecuCorp - YARA : fichier malveillant detecte dans le perimetre surveille (/var/www/html/shell.php, SHA-256 fe42dcc3454c3193434b4ee6029c9b898d8f48765b3fc547ac38c009b91a3b8a)'
+**Alert to be generated.

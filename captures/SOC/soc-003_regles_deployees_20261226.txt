@@ -1,0 +1,47 @@
+# Regles/listes/decodeur deployes - 2026-12-26T03:40:27Z
+wazuh-clusterd not running...
+wazuh-modulesd is running...
+wazuh-monitord is running...
+wazuh-logcollector is running...
+wazuh-remoted is running...
+wazuh-syscheckd is running...
+wazuh-analysisd is running...
+wazuh-maild not running...
+wazuh-execd is running...
+wazuh-db is running...
+wazuh-authd is running...
+wazuh-agentlessd not running...
+/var/ossec/etc/decoders/:
+drwxrwx--- 2 root  wazuh 4096 Dec 25 22:45 .
+drwxrwx--- 7 wazuh wazuh 4096 Dec 26 03:30 ..
+-rw-rw---- 1 wazuh wazuh  815 Mar 26  2025 local_decoder.xml
+-rw-r----- 1 root  wazuh  806 Dec 25 22:45 secucorp_decoders.xml
+
+/var/ossec/etc/lists/:
+drwxrwx--- 3 root  wazuh 4096 Dec 25 22:45 .
+drwxrwx--- 7 wazuh wazuh 4096 Dec 26 03:30 ..
+-rw-r----- 1 root  wazuh  271 Dec 25 22:45 secucorp-ioc-hash
+-rw-rw---- 1 root  wazuh 2385 Dec 25 22:45 secucorp-ioc-hash.cdb
+-rw-r----- 1 root  wazuh   37 Dec 25 22:45 secucorp-ioc-ip
+-rw-rw---- 1 root  wazuh 2107 Dec 25 22:45 secucorp-ioc-ip.cdb
+
+/var/ossec/etc/rules/:
+drwxrwx--- 2 root  wazuh  4096 Dec 25 22:45 .
+drwxrwx--- 7 wazuh wazuh  4096 Dec 26 03:30 ..
+-rw-r----- 1 root  wazuh   310 Dec 25 22:52 local_rules.xml
+-rw-r----- 1 root  wazuh  2693 Dec 25 22:45 secucorp_ioc_rules.xml
+-rw-r----- 1 root  wazuh  2132 Dec 24 22:21 secucorp_ioc_rules.xml.disabled
+-rw-r----- 1 root  wazuh 11376 Dec 25 22:45 secucorp_rules.xml
+-rw-r----- 1 root  wazuh  9972 Dec 24 22:21 secucorp_rules.xml.disabled
+
+/var/ossec/etc/shared/linux-web/:
+drwxrwx--- 2 root  wazuh 4096 Dec 25 22:45 .
+drwxrwx--- 9 root  wazuh 4096 Dec 24 23:19 ..
+-rw-r----- 1 root  wazuh 2194 Dec 25 22:45 agent.conf
+-rw-r--r-- 1 wazuh wazuh 2513 Dec 25 22:45 merged.mg
+    <command>secucorp-yara-scan</command>
+    <location>local</location>
+--
+  </active-response>
+
+</ossec_config>
