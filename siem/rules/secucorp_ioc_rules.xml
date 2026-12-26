@@ -39,7 +39,7 @@
   <!-- Nom de fichier webshell connu depose dans la racine web (FIM 554). -->
   <rule id="100203" level="13">
     <if_sid>554</if_sid>
-    <field name="file" type="pcre2">(?i)^/var/www/html/(.*/)?(cmd|shell|upload|backup|admin|test|wso|c99|r57)\.php$</field>
+    <field name="file" type="pcre2">(?i)^/(var/www/html|usr/share/nginx/html)/(.*/)?(cmd|shell|upload|backup|admin|test|wso|c99|r57)\.php$</field>
     <description>SecuCorp IoC - Depot d'un fichier dont le nom correspond a un webshell connu ($(file))</description>
     <mitre>
       <id>T1505.003</id>

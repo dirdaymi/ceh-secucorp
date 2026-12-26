@@ -66,7 +66,7 @@ case "$FILE_PATH" in
         log "Fichier deja en quarantaine, sortie."
         exit 0
         ;;
-    /var/www/html/*|/tmp/*|/root/Downloads/*)
+    /var/www/html/*|/usr/share/nginx/html/*|/tmp/*|/root/Downloads/*)
         ;;
     *)
         log "Chemin hors perimetre YARA, ignore : $FILE_PATH"

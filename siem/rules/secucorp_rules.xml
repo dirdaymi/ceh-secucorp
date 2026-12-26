@@ -228,7 +228,7 @@
        ====================================================================== -->
   <rule id="100111" level="12">
     <if_sid>554</if_sid>
-    <field name="file" type="pcre2">(?i)^/var/www/html/.*\.php$</field>
+    <field name="file" type="pcre2">(?i)^/(var/www/html|usr/share/nginx/html)/.*\.php$</field>
     <description>SecuCorp - Nouveau fichier PHP dans la racine web (webshell suspect)</description>
     <mitre>
       <id>T1505.003</id>
