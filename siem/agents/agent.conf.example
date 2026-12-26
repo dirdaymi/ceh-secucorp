@@ -46,6 +46,10 @@
     <location>/var/log/messages</location>
   </localfile>
   <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/cron</location>
+  </localfile>
+  <localfile>
     <log_format>apache</log_format>
     <location>/var/log/apache2/access.log</location>
   </localfile>

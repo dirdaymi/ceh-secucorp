@@ -1,0 +1,6 @@
+2026-12-26T06:28:10Z REJEU BRUTE FORCE (horloges resynchronisees)
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 10 login tries (l:1/p:10), ~3 tries per task
+[DATA] attacking ssh://10.10.0.5:22/
+1 of 1 target completed, 0 valid password found
+Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-12-26 07:28:23
+2026-12-26T06:28:23Z FIN

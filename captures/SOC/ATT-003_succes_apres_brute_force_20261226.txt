@@ -1,0 +1,5 @@
+# Alertes 100120/100101/100103 - 2026-12-26T09:34:43Z
+regle  : 0
+regle  : 0
+regle  : 0
+2026-12-26T09:29:40.898+0000 | 100103 | SecuCorp - Connexion SSH reussie apres un brute force (compt | Dec 26 09:29:36 server sshd[24512]: Accepted password for louki from 10.10.0.40 port 54988 | 005
