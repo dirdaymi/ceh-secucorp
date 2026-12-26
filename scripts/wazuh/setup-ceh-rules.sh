@@ -73,7 +73,8 @@ install -o root -g wazuh -m 640 "$RULES_SRC/secucorp_ioc_rules.xml" "$OSSEC_DIR/
 
 # --- 2. Decodeur et listes CDB ----------------------------------------------
 echo "[2/6] Installation du decodeur et des listes CDB ..."
-install -d -o root -g wazuh -m 750 "$OSSEC_DIR/etc/decoders" "$OSSEC_DIR/etc/lists"
+install -d -o root -g wazuh -m 750 "$OSSEC_DIR/etc/decoders"
+install -d -o root -g wazuh -m 770 "$OSSEC_DIR/etc/lists"
 install -o root -g wazuh -m 640 "$DECODERS_SRC/secucorp_decoders.xml" "$OSSEC_DIR/etc/decoders/secucorp_decoders.xml"
 install -o root -g wazuh -m 640 "$LISTS_SRC/secucorp-ioc-ip"   "$OSSEC_DIR/etc/lists/secucorp-ioc-ip"
 install -o root -g wazuh -m 640 "$LISTS_SRC/secucorp-ioc-hash" "$OSSEC_DIR/etc/lists/secucorp-ioc-hash"
