@@ -21,7 +21,7 @@
     <directories check_all="yes" report_changes="yes" realtime="yes">/usr/share/nginx/html</directories>
     <directories check_all="yes" report_changes="yes" realtime="yes">/var/spool/cron</directories>
     <directories check_all="yes" report_changes="yes" realtime="yes">/root/.ssh</directories>
-    <directories check_all="yes" report_changes="yes">/var/log</directories>
+    <directories check_all="yes" report_changes="yes" realtime="yes">/var/log</directories>
     <ignore>/var/log/lastlog</ignore>
     <ignore>/var/log/faillog</ignore>
     <ignore>/var/log/wtmp</ignore>
