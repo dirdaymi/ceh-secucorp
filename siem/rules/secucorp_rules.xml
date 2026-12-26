@@ -16,7 +16,7 @@
        Briques d'echec d'authentification (niveau 5, servent a la correlation)
        ====================================================================== -->
   <rule id="100120" level="5">
-    <if_sid>5710, 5716</if_sid>
+    <if_sid>5760</if_sid>
     <description>SecuCorp - Echec d'authentification SSH (utilisateur inexistant ou mot de passe errone)</description>
     <mitre>
       <id>T1110.001</id>
