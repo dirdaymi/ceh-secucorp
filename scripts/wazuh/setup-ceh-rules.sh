@@ -67,9 +67,10 @@ echo "================================================================"
 cp -a "$OSSEC_CONF" "$BACKUP"
 
 # --- 1. Regles (fichiers charges automatiquement depuis etc/rules) ----------
-echo "[1/6] Installation des regles (1001xx detection, 1002xx IoC) ..."
-install -o root -g wazuh -m 640 "$RULES_SRC/secucorp_rules.xml"     "$OSSEC_DIR/etc/rules/secucorp_rules.xml"
-install -o root -g wazuh -m 640 "$RULES_SRC/secucorp_ioc_rules.xml" "$OSSEC_DIR/etc/rules/secucorp_ioc_rules.xml"
+echo "[1/6] Installation des regles (1001xx detection, 1002xx IoC, autres) ..."
+for f in "$RULES_SRC"/*.xml; do
+    install -o root -g wazuh -m 640 "$f" "$OSSEC_DIR/etc/rules/$(basename "$f")"
+done
 
 # --- 2. Decodeur et listes CDB ----------------------------------------------
 echo "[2/6] Installation du decodeur et des listes CDB ..."
@@ -141,6 +142,23 @@ PY
 echo "[4/6] Installation de agent.conf pour le groupe linux-web ..."
 install -d -o root -g wazuh -m 770 "$OSSEC_DIR/etc/shared/linux-web"
 install -o root -g wazuh -m 640 "$AGENT_CONF_SRC" "$OSSEC_DIR/etc/shared/linux-web/agent.conf"
+
+# Definition de la commande AR cote AGENTS (ar.conf partage par le Manager)
+echo "[4bis/6] Declaration de la commande AR dans etc/shared/ar.conf ..."
+if ! grep -q "secucorp-yara-scan" "$OSSEC_DIR/etc/shared/ar.conf" 2>/dev/null; then
+    cat >> "$OSSEC_DIR/etc/shared/ar.conf" <<'ARCONF'
+<command>
+  <name>secucorp-yara-scan</name>
+  <executable>active-response-yara.sh</executable>
+  <timeout_allowed>no</timeout_allowed>
+</command>
+ARCONF
+    chown root:wazuh "$OSSEC_DIR/etc/shared/ar.conf"
+    chmod 640 "$OSSEC_DIR/etc/shared/ar.conf"
+    echo "Commande AR ajoutee a ar.conf."
+else
+    echo "Commande AR deja presente dans ar.conf."
+fi
 
 # --- 6. Validation puis redemarrage ------------------------------------------
 echo "[5/6] Validation de la configuration (wazuh-analysisd -t) ..."
