@@ -1,0 +1,68 @@
+[2026-12-26T10:43:24Z] PHASE PERSISTANCE - useradd backdoor
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+[2026-12-26T10:43:25Z] useradd OK
+[2026-12-26T10:43:25Z] PHASE PERSISTANCE - gpasswd -a backdoor sudo
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+gpasswd: group 'sudo' does not exist in /etc/group
+[2026-12-26T10:43:25Z] PHASE PERSISTANCE - crontab louki (@reboot)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+[2026-12-26T10:43:26Z] crontab OK
+[2026-12-26T10:43:26Z] PHASE PERSISTANCE - cle autorisee /root/.ssh
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+[2026-12-26T10:43:26Z] authorized_keys OK
+[2026-12-26T10:43:26Z] PHASE WEB - webshell /usr/share/nginx/html/test_shell.php
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+[2026-12-26T10:43:27Z] webshell OK
+[2026-12-26T10:43:27Z] PHASE WEB - EICAR /usr/share/nginx/html/eicar_test.com
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+[2026-12-26T10:43:27Z] eicar OK
+[2026-12-26T10:43:27Z] PHASE WEB - requete SQLi https://10.10.0.5/
+http_code=404
+[2026-12-26T10:43:27Z] PHASE COUVERTURE - fichier leurre /var/log/test_decoy.log (creation)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+[2026-12-26T10:43:28Z] leurre cree (suppression en ATT-008)
+[2026-12-26T10:43:28Z] PHASE IOCS - empreintes des depots
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3  /usr/share/nginx/html/test_shell.php
+13db60afb914a2ee9b3649d1947d58046d1a9e9b8e4114d80b1d5c142b4ed7fa  /usr/share/nginx/html/eicar_test.com
+[2026-12-26T10:43:28Z] FIN ACTIONS ATTAQUE

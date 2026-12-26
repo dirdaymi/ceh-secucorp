@@ -18,6 +18,7 @@
     <scan_on_start>yes</scan_on_start>
     <alert_new_files>yes</alert_new_files>
     <directories check_all="yes" report_changes="yes" realtime="yes">/var/www/html</directories>
+    <directories check_all="yes" report_changes="yes" realtime="yes">/usr/share/nginx/html</directories>
     <directories check_all="yes" report_changes="yes" realtime="yes">/var/spool/cron</directories>
     <directories check_all="yes" report_changes="yes" realtime="yes">/root/.ssh</directories>
     <directories check_all="yes" report_changes="yes">/var/log</directories>
