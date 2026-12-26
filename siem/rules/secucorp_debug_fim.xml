@@ -1,0 +1,30 @@
+<!--
+  secucorp_debug_fim.xml - Regles de diagnostic FIM (TEMPORAIRE, a retirer apres analyse)
+  Objectif : identifier le nom du champ dynamique du decodeur FIM 4.11.2
+  (file / path) pour les evenements "added" (if_sid 554).
+-->
+<group name="secucorp,secucorp_debug,">
+  <rule id="100198" level="3">
+    <if_sid>554</if_sid>
+    <field name="file">\.php$</field>
+    <description>DEBUG FIM : champ file (.php)</description>
+  </rule>
+  <rule id="100197" level="3">
+    <if_sid>554</if_sid>
+    <field name="path">\.php$</field>
+    <description>DEBUG FIM : champ path (.php)</description>
+  </rule>
+  <rule id="100196" level="3">
+    <if_sid>554</if_sid>
+    <match>\.php. added</match>
+    <description>DEBUG FIM : match full_log (.php added)</description>
+  </rule>
+  <rule id="100195" level="3">
+    <if_sid>554</if_sid>
+    <description>DEBUG FIM : tout evenement 554</description>
+  </rule>
+  <rule id="100194" level="3">
+    <if_sid>553</if_sid>
+    <description>DEBUG FIM : tout evenement 553 (deleted)</description>
+  </rule>
+</group>

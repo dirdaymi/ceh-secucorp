@@ -1,0 +1,7 @@
+[2026-12-26T18:49:23Z] SQLi depuis Kali (100110 + 100201)
+http_code=404
+[2026-12-26T18:49:23Z] FIM webroot : suppression + recreation webshell (554 -> 100111/100203/AR)
+[2026-12-26T18:49:23Z] FIM webroot : touch EICAR (550 -> 100202/AR)
+[2026-12-26T18:49:24Z] FIM /var/log : creation + suppression immediate du leurre (553 -> 100137)
+[2026-12-26T18:49:26Z] Fin retrigger - attente traitement 20 s
+[2026-12-26T18:49:46Z] Fin
