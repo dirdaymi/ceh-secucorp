@@ -2,6 +2,10 @@
 
 > [!note] Mise à jour du 2026-12-27 : la simulation contrôlée (P3) et l'acquisition (P4) ont été exécutées réellement. Les preuves sont réparties dans `captures/SOC/` (détection), `captures/FORENSIC/` (analyse sur copies) et `C:\Evidence\SecuCorp\` (acquisitions brutes, hors Git). Les relevés du 2026-12-25 (`captures/REAL/`, `captures/ARCHI/`) sont conservés en annexe historique — voir le tableau de requalification plus bas.
 
+> [!tip] Captures restantes (dashboard, consoles VM, Volatility/Plaso/TSK)
+> Procédure, emplacement et **nommage normalisé** de chaque capture encore attendue :
+> voir **`captures/GUIDE-CAPTURES-RESTANTES.md`**.
+
 ## 1. Preuves de la simulation (2026-12-26/27) — `captures/SOC/`
 
 | ID | Fichier | Contenu vérifié | État |
