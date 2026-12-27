@@ -1,0 +1,49 @@
+# Synthese des alertes SecuCorp - simulation 2026-12-26 - 2026-12-26T22:58:56Z
+== comptage regles SecuCorp ==
+100120 = 18
+100101 = 2
+100103 = 1
+100131 = 1
+100139 = 1
+100134 = 1
+100136 = 1
+100111 = 4
+100203 = 1
+100202 = 9
+100201 = 11
+100140 = 2
+100137 = 1
+100110 = 3
+100198 = 0
+100197 = 0
+100196 = 0
+100195 = 0
+100194 = 2
+== Active Response ==
+== Quarantaine ==
+# Quarantaine Active Response YARA (server) - 2026-12-26T22:58:56Z
+total 16
+drwx------.  2 root wazuh  148 Dec 26 21:44 .
+drwxr-x---. 16 root wazuh 4096 Dec 26 19:03 ..
+-rw-------.  1 root root    24 Dec 26 20:43 cmd.php_.459b7f2cdca96711.quarantined
+-rw-------.  1 root root    32 Dec 26 21:28 cmd.php_.dac371a9c5377e99.quarantined
+-rw-------.  1 root root    32 Dec 26 18:49 test_shell.php_.dac371a9c5377e99.quarantined
+
+# Journal Active Response (extraits)
+[2026-12-26T21:24:27Z] [yara-ar] SHA-256 de l'original : 459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183
+[2026-12-26T21:24:27Z] [yara-ar] Copie en quarantaine : /var/ossec/quarantine/cmd.php_.459b7f2cdca96711.quarantined
+[2026-12-26T21:24:27Z] [yara-ar] Scan YARA (regles : /var/ossec/etc/yara-rules/secucorp_malware.yar) ...
+[2026-12-26T21:24:27Z] [yara-ar] YARA DETECTION : error:,warning:,warning:,warning:,warning:
+[2026-12-26T21:24:27Z] [yara-ar] Active Response YARA terminee.
+Sat Dec 26 21:44:42 UTC 2026 active-response/bin/restart.sh agent    
+[2026-12-26T21:44:56Z] [yara-ar] Declenchement - agent=server rule=100202 fichier=/usr/share/nginx/html/cmd.php
+[2026-12-26T21:44:56Z] [yara-ar] SHA-256 de l'original : dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3
+[2026-12-26T21:44:56Z] [yara-ar] Copie en quarantaine : /var/ossec/quarantine/cmd.php_.dac371a9c5377e99.quarantined
+[2026-12-26T21:44:56Z] [yara-ar] Scan YARA (regles : /var/ossec/etc/yara-rules/secucorp_malware.yar) ...
+[2026-12-26T21:44:56Z] [yara-ar] YARA DETECTION : error:,warning:,warning:,warning:,warning:
+[2026-12-26T21:44:56Z] [yara-ar] Active Response YARA terminee.
+
+# Lignes YARA_MATCH (syslog)
+Dec 26 21:24:27 server yara-ar[34725]: YARA_MATCH file=/var/ossec/quarantine/cmd.php_.459b7f2cdca96711.quarantined sha256=459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183 rules=error:,warning:,warning:,warning:,warning: original=/usr/share/nginx/html/cmd.php rule_id=100202
+Dec 26 21:35:25 server yara-ar[35947]: YARA_MATCH file=/var/ossec/quarantine/test.sha256 sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa rules=eicar_test_file original=/usr/share/nginx/html/test_shell.php rule_id=100203
+Dec 26 21:44:56 server yara-ar[37070]: YARA_MATCH file=/var/ossec/quarantine/cmd.php_.dac371a9c5377e99.quarantined sha256=dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3 rules=error:,warning:,warning:,warning:,warning: original=/usr/share/nginx/html/cmd.php rule_id=100202

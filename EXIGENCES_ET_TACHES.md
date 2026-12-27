@@ -101,18 +101,18 @@ YARA : règles `forensics/rules/secucorp_malware.yar` (EICAR, webshell, reverse 
 
 | ID | Tâche | Prérequis / remarque |
 |----|-------|----------------------|
-| TR-00 | Relire et valider le patch de remédiation, puis fusionner localement | Aucun push sans accord |
-| TR-01 | Corriger le réseau : Kali `172.16.1.223` → `10.10.0.40`, retirer la 2e carte ; confirmer Server `.5` et Metasploitable `.20` ; démarrer Server/Metasploitable par phases | Accord requis pour toute action VM ; les VMs étaient allumées en dehors des phases |
-| TR-02 | Rotation des secrets : mot de passe `authd`, clés d'agents, comptes des VM concernés, mot de passe `admin` Wazuh si exposé ; purge d'historique Git | Les secrets ont été retirés de la branche mais restent dans l'historique public |
-| TR-03 | Déployer les règles corrigées sur le Manager (`deploy-wazuh-server.sh` puis `setup-ceh-rules.sh`) | Nécessite une fenêtre live ; aucune VM ne doit être modifiée sans accord |
-| TR-04 | Créer les snapshots `J0-reference` sur les cibles **avant** simulation | `vmrun snapshot` ; vérifier par `listSnapshots` |
-| TR-05 | Installer et enrôler les agents sur Server, Metasploitable2 et SIFT (`enroll-agent-linux.sh`), installer YARA/Active Response sur les cibles `linux-web` | Mot de passe via `WAZUH_AUTHD_PASSWORD` ; vérifier `agent_control -l` → `Active` |
+| TR-00 | ✅ **Fait** (2026-12-25) : patch relu, validé et fusionné ; historique rechargé ensuite | - |
+| TR-01 | ✅ **Fait** (2026-12-26) : Kali `10.10.0.40/24` (carte parasite retirée, `ethernet0.present` ajouté, sshd activé hors ligne), Server `10.10.0.5/24` (2e carte retirée), Metasploitable `10.10.0.20/24` (config statique hors ligne), SIEM/SIFT en `/24`, wg0 du SIEM supprimé, horloges resynchronisées | Captures `ATT-001`, relevés SSH |
+| TR-02 | ✅ **Fait** (2026-12-26/27) : mots de passe OS (SIEM/Server/SIFT) et authd rotés ; agents 001/002 révoqués, ré-enrôlés en 005/006 ; historique Git rechargé (force-push) ; résidu `refs/pull/1..3` documenté | `rotate_secrets.py` (hors dépôt) |
+| TR-03 | ✅ **Fait** (2026-12-26) : règles/décodeur/listes/agent.conf/AR déployés, `wazuh-analysisd -t` OK, manager `active` ; corrections live documentées (100120→5760, webroot nginx, CDB LF, etc/lists 770, ar.conf) | `captures/SOC/soc-003` |
+| TR-04 | ✅ **Fait** (2026-12-26) : snapshots `J0-reference` sur Server, Kali, Metasploitable2 avant toute attaque | `vmrun listSnapshots` |
+| TR-05 | ✅ **Fait** (partiel, assumé) : Server (005, linux-web, YARA 4.5.2 + AR) et SIFT (006, forensic) Active ; **Metasploitable2 sans agent** (aucun paquet 4.11.2 i386 — limitation documentée) | `captures/SOC/soc-001` |
 | TR-06 | Tester chaque règle avec `wazuh-logtest` et des entrées contrôlées ; corriger faux positifs/négatifs | Inclut les listes CDB déclarées dans `<ruleset>` d'`ossec.conf` |
-| TR-07 | Capturer le dashboard Wazuh via navigateur (agents actifs, alertes) | Aucune capture exploitable à ce jour |
-| TR-08 | Exécuter la simulation contrôlée depuis Kali vers les cibles autorisées (reconnaissance, scan, brute force, webshell, persistance, effacement) | Accord explicite ; journalisation UTC ; captures horodatées |
-| TR-09 | Acquérir disques/mémoire des cibles avec `03-phase-c-acquire.ps1` (VM arrêtée/suspendue), calculer les SHA-256, analyser sur copies | `C:\Evidence\SecuCorp` vide aujourd'hui |
-| TR-10 | Produire la timeline d'attaque réelle, les IoC réels (remplacer les indicateurs de test dans `siem/lists/`) et le rapport L1 final | Après TR-05 à TR-09 uniquement |
-| TR-11 | Pousser la remédiation sur GitHub | Après validation, rotation/purge des secrets et mise à jour de la documentation |
+| TR-07 | 🔴 Non fait : capture du dashboard nécessite une session graphique (compte admin inconnu de la session) ; preuve remplacée par `agent_control -l` + requêtes `alerts.json` | `captures/SOC/soc-001/008` |
+| TR-08 | ✅ **Fait** (2026-12-26) : nmap, hydra ×3, succès post-brute-force, SQLi, webshell+EICAR, persistance (compte/groupe/cron/authorized_keys), effacement `/var/log/secure` ; journal UTC `ATT-001..008` | `captures/SOC/` |
+| TR-09 | ✅ **Fait** (2026-12-26/27) : Server + Kali suspendus et acquisis (disques + .vmem 2 Go chacun), manifestes SHA-256 OK ; analyse SIFT des artefacts de quarantaine (intégrité + YARA `eicar_test_file`) | `C:\Evidence\SecuCorp\`, `captures/FORENSIC/FOR-001` |
+| TR-10 | ✅ **Fait** (2026-12-27) : `Timeline-UTC.csv` (EV-001..025 réels), `IoC.csv` (IOC-101..106 réels), listes CDB remplacées par les IoC réels, rapport L1 final (LaTeX) | `forensics/evidence/`, `docs/04-Livrables/` |
+| TR-11 | ✅ **Fait** : push du dépôt rechargé puis des commits de remédiation/live ; branche `ceh-wazuh` distante supprimée | `git ls-remote` |
 
 ---
 

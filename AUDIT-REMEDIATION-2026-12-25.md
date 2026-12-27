@@ -198,3 +198,69 @@ Chaque phase exige un **accord explicite** ; aucune n'a été exécutée. Les VM
 - Aucun enrôlement/activation d'agent, aucune simulation, aucune capture réelle, aucune acquisition.
 - Réécriture complète des annexes `03-Equipe/`, `05-Annexes/` et des modèles `04-Livrables/modeles/` (seuls les bandeaux/audit les signalent).
 - Aucun push GitHub (volontaire).
+
+---
+
+## 8. Exécution live (2026-12-26/27) — journal des actions réalisées
+
+> Accord explicite « total authz » donné par l'opérateur le 2026-12-26. Toutes les actions ci-dessous ont été réellement exécutées et sont prouvées par les captures de `captures/SOC/`, `captures/FORENSIC/` et `C:\Evidence\SecuCorp\`.
+
+### 8.1 P0 — Infrastructure, réseau, horloges
+
+| Action | Résultat |
+|--------|----------|
+| Kali : carte parasite supprimée du `.vmx` (`ethernet1.*` retirés), `ethernet0.present` ajouté (absent d'origine), IP statique `10.10.0.40/24` (NM keyfile), sshd activé, clé publique injectée, hostname `kali-ceh-blue` | SSH par clé OK ; pas de sortie Internet ; ping SIEM/Server OK |
+| Server : 2e carte retirée du `.vmx`, connexion NM `10.10.0.5/24`, timezone UTC, horloge resynchronisée (dérive ~11 min constatée) | SSH OK, agent 005 Active |
+| Metasploitable2 : config statique `10.10.0.20/24` posée hors ligne (disque attaché temporairement à SIFT) | Ping/SSH OK (msfadmin) |
+| SIEM/SIFT : netplan `/27` → `/24`, tunnel wg0 du SIEM désactivé et retiré | Pas de route par défaut sur tout le lab ; isolation confirmée |
+| Snapshots `J0-reference` pris sur Server, Kali, Metasploitable2 AVANT simulation | `vmrun listSnapshots` : 1 snapshot chacun |
+
+### 8.2 P1 — Secrets
+
+| Action | Résultat |
+|--------|----------|
+| Rotation mots de passe OS (SIEM `louki-abdelhamid`, Server `louki`, SIFT `sansforensics`) : 20 caractères aléatoires | Vérifiés par reconnexion SSH ; stockés hors dépôt |
+| Nouveau mot de passe `authd` (28 caractères), `/var/ossec/etc/authd.pass` 640 root:wazuh, `use_password=yes` | Enrôlements suivants protégés |
+| Agents 001/002 supprimés, ré-enrôlés : **005 `server`** (linux-web), **006 `sift`** (forensic) | `agent_control -l` : Active |
+| Historique Git rechargé (commit racine unique) + force-push ; branche distante `ceh-wazuh` supprimée | Dépôt public sans secrets ; résidu `refs/pull/1..3` documenté |
+
+### 8.3 P2 — Déploiement et validation
+
+- Règles (23+4), décodeur `secucorp-yara-ar`, listes CDB, `agent.conf` (linux-web), Active Response `secucorp-yara-scan` déployés ; `wazuh-analysisd -t` OK.
+- **Corrections live** (committées) : déclaration XML refusée par analysisd ; CDB en LF strict ; `etc/lists` en 770 ; `100120` → `if_sid 5760` (renumérotation sshd 4.11.2) ; `timeframe` de 100103 retiré (refusé par wazuh-logtest) ; webroot réel `/usr/share/nginx/html` dans 100111/100203/AR ; agent.conf : + nginx access.log, /var/log/cron, journal AR ; copie de tous les `.xml` de `siem/rules/` ; commande AR déclarée dans `etc/shared/ar.conf`.
+- YARA **4.5.2** installé sur le Server (rpm CRB + protobuf-c, sans Internet) ; `secucorp_malware.yar` corrigé (`$__POST` → `$_POST`, `$file_put_contents` référencé, regex bornées).
+- `wazuh-logtest` : échantillons conformes → 100101/103/110/120/131/134/140/202/203 validés. FIM non testable via logtest (decodeur interne) → validé en live.
+
+### 8.4 P3 — Simulation contrôlée (journal UTC dans `captures/SOC/ATT-*`)
+
+| Règle | Compteur final | Démonstration |
+|-------|----------------|---------------|
+| 100120 (échec SSH) | 18 | hydra depuis Kali |
+| 100101 (brute force corrélation) | 2 | 8 échecs/120 s depuis 10.10.0.40 |
+| 100103 (succès après brute force) | 1 | SSH réussi de louki depuis Kali |
+| 100110 (SQLi web) | 3 | curl UNION SELECT sur nginx |
+| 100111 (nouveau PHP webroot) | 4 | info2.php ajouté (FIM realtime) |
+| 100131/100139 (compte/groupe) | 1/1 | useradd backdoor ; gpasswd wheel |
+| 100134 (crontab) | 1 | crontab -u louki |
+| 100136 (authorized_keys) | 1 | clé d'attaque ajoutée |
+| 100137 (effacement journal) | 1 | rm /var/log/secure (T1070.001) |
+| 100140 (YARA via AR) | 3 | pipeline AR → syslog yara-ar → décodeur |
+| 100201 (IoC IP) | 11 | 10.10.0.40 dans liste CDB |
+| 100202 (IoC hash) | 9 | hashes EICAR/webshell dans liste CDB |
+| 100203 (nom webshell) | 1 | cmd.php |
+
+- **Active Response** : 2 exécutions automatiques (quarantaine cmd.php, test_shell.php) ; scans avec YAR bogué (error: documenté) ; après correction, chaîne complète validée (AR manuelle, pipeline identique) : quarantaine EICAR + `YARA DETECTION : eicar_test_file` + alerte 100140.
+- Limites constatées et documentées : un seul type d'alerte par événement (les règles sœurs sur un même `if_sid` ne se déclenchent pas toutes) ; AR sur événements FIM `modified` inconstante (validée manuellement) ; FIM ne remonte pas les créations sous `/var/log` (effacement démontré sur `/var/log/secure`, suivi d'une régénération par rsyslog) ; Metasploitable2 sans agent (pas de paquet i386).
+
+### 8.5 P4 — Acquisition, analyse, rapport
+
+- Server et Kali **suspendus** puis acquisis par `03-phase-c-acquire.ps1` : disques + `.vmem` 2 Go + `.vmss` + nvram + vmx ; **manifestes SHA-256 source=copie OK** (`C:\Evidence\SecuCorp\{Server,kali}-ceh-blue\reports\`).
+- SIFT : intégrité des copies de quarantaine revérifiée ; scan YARA → **eicar_test_file** confirmé ; contenu et journal AR archivés (`captures/FORENSIC/FOR-001`).
+- Timeline réelle (`Timeline-UTC.csv`, EV-001..025), IoC réels (`IoC.csv`, IOC-101..106) ; listes CDB remplacées par les IoC observés puis redéployées ; rapport L1 final (LaTeX → PDF).
+- Volatility 3 / Plaso / TSK sur les images complètes : **non réalisés** (hors budget de session) ; les `.vmem` et vmdks acquis restent disponibles dans `C:\Evidence\SecuCorp\`.
+
+### 8.6 Écarts et hygiène
+
+- Horloges : Server derrière d'environ 11 min pendant la première phase d'attaque (corrigé) ; après chaque reprise depuis suspension, l'horloge du Server repart figée (pas de NTP ni tools) — les horodatages de référence sont ceux du **Manager**.
+- VMs hors lab observées allumées pendant la session (atl-vpn01, Debian 13) et SIFT/Kali parfois relancées en dehors des phases : non touchées, signalées ici.
+- Fichiers temporaires contenant des secrets (locaux, hors dépôt) supprimés en fin de session ; les crédentials actifs restent dans le coffre local de l'opérateur.

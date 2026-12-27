@@ -1,7 +1,7 @@
-identifiant,type,valeur,source,contexte,statut,technique_mitre
-IOC-001,hash_sha256,fe42dcc3454c3193434b4ee6029c9b898d8f48765b3fc547ac38c009b91a3b8a,Fichier de test SIFT EICAR_test.com,Fichier de test antivirus (EICAR) - indicateur de test,test_uniquement,-
-IOC-002,hash_sha256,70f04c5346d3cd402f8f2b42e93fcf48e96a4780f5bd1cc9a58c01356d6a9f18,Fichier de test SIFT webshell_test.php,Webshell PHP de test - indicateur de test,test_uniquement,-
-IOC-003,hash_sha256,4a27ff8b0cc4eb1f75d799da2db491024acf696e216582fc9c67eb5e8c76f7bc,Fichier de test SIFT reverse_shell_test.sh,Reverse shell bash de test - indicateur de test,test_uniquement,-
-IOC-004,hash_sha256,a4b1c786973417ffc15d1bcdc939016c1162f1b50358a1e8def8b9dee764312a,Fichier de test SIFT cron_test.txt,Tache cron factice de test - indicateur de test,test_uniquement,-
-IOC-005,hash_sha256,9a16d17beaba38a952c684c9619331c758a31c4e791bec5bdae754b190631fe3,Fichier de test SIFT authorized_keys_test.txt,Cle SSH de test - indicateur de test,test_uniquement,-
-IOC-006,ip,10.10.0.99,Simulateur de reverse shell (test),IP de destination du simulateur - indicateur de test,test_uniquement,-
+ioc_id,type,valeur,contexte,source_ev,preuve,statut
+IOC-101,ipv4,10.10.0.40,IP de la VM kali-ceh-blue : brute force SSH + SQLi + depots web (simulation 2026-12-26),EV-005;EV-007;EV-008,alerts.json (SIEM) ; liste CDB secucorp-ioc-ip deployee,confirme
+IOC-102,sha256,dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3,Webshell PHP test_shell.php / cmd.php depose dans /usr/share/nginx/html (server) ; mis en quarantaine par l'AR,EV-015;EV-017,quarantine Server + FOR-001 (SIFT),confirme
+IOC-103,sha256,275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f,EICAR eicar_test.com depose dans le webroot ; YARA eicar_test_file ; quarantaine AR,EV-022,quarantine Server + FOR-001 (SIFT),confirme
+IOC-104,sha256,459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183,Variante cmd.php (contenu echappe) mise en quarantaine par l'AR,EV-017,quarantine Server + FOR-001 (SIFT),confirme
+IOC-105,compte,backdoor,Compte Linux cree par l'attaquant (uid 1001) puis ajoute au groupe wheel,EV-009;EV-010,alerts.json 100131/100139 ; /etc/passwd server,confirme
+IOC-106,cle_publique,ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKaliAttackTestKeyInjectionDeSecuCorp2026,Cle d'attaque ajoutee a /root/.ssh/authorized_keys (server),EV-012,alerts.json 100136 ; fichier cible,confirme

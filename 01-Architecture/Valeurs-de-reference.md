@@ -16,9 +16,9 @@ Relevé en lecture seule (`vmrun list`, `vmrun getGuestIPAddress`, lecture des `
 |----------------------------|----------------|-------------|--------------------|------------|--------|
 | `siem-secucorp-ceh-blue` | allumée | `10.10.0.10` | Wazuh Manager + Indexer + Dashboard + Filebeat v4.11.2 (4 services `active`), ports 1514, 1515, 443, 55000 en écoute | 4096 Mo | VMnet10 (host-only) |
 | `sift-secucorp-ceh-blue` | allumée | `10.10.0.11` | SIFT (forensique, ClamAV/YARA/TSK/Volatility 3 installés) | 4096 Mo | VMnet10 (host-only) |
-| `Server-ceh-blue` | allumée | non confirmée (VMware Tools ne répondent pas) | **AlmaLinux** (`.vmx` : `almalinux-64`, disque `AlmaLinux-cl2.vmdk`), pas Windows | 2048 Mo | VMnet10 + 2e carte déclarée |
-| `kali-ceh-blue` | allumée | `172.16.1.223` | Kali Linux ; **hors du réseau 10.10.0.x**, 2e carte active | 2048 Mo | 2 cartes (VNIC parasite à retirer) |
-| `Metasploitable2-Linux-ceh-blue` | arrêtée | non observée | Cible Linux vulnérable (DVWA) | 512 Mo | VMnet10 (2e carte inactive) |
+| `Server-ceh-blue` | suspendue (acquisie) | `10.10.0.5/24` (**confirmé** par SSH) | **AlmaLinux 9.5**, 1 carte (eth0/ens160), agent Wazuh **005 Active** (groupe `linux-web`), YARA 4.5.2 + AR installés | 2048 Mo | VMnet10 seul (2e carte retirée du .vmx) |
+| `kali-ceh-blue` | suspendue (acquisie) | `10.10.0.40/24` (**configuré et confirmé** par SSH à clé) | Kali 2026.3, hostname `kali-ceh-blue`, sshd actif (clé uniquement, mot de passe désactivé) | 2048 Mo | VMnet10 seul (`ethernet0.present` ajouté, carte parasite supprimée) |
+| `Metasploitable2-Linux-ceh-blue` | allumée | `10.10.0.20/24` (**confirmé** par ping/SSH) | Cible Linux vulnérable ; **pas d'agent Wazuh** (pas de paquet 4.11.2 pour i386/Ubuntu 8.04) | 512 Mo | VMnet10 seul (config statique posée hors ligne) |
 
 - RAM cumulée des 4 VM allumées : **12 Go** (hôte 16 Go). Avec Metasploitable2 en plus : 12,5 Go.
 - Snapshots : **aucun** sur les 5 clones (`vmrun listSnapshots` = 0). Le snapshot `J0-reference` cité dans d'anciens documents **n'existe pas**.
@@ -32,8 +32,8 @@ Réseau host-only VMware **VMnet10**, adressage `10.10.0.0/24` (masque à confir
 |----------------|----------|------|--------------|---------------|
 | `siem-secucorp-ceh-blue` | `10.10.0.10` (observé) | SIEM Wazuh all-in-one (Manager, Indexer, Dashboard, Filebeat) | — (Manager) | A, B, C (veille) |
 | `sift-secucorp-ceh-blue` | `10.10.0.11` (observé) | Station forensique (Volatility 3, Plaso, TSK, YARA, ClamAV) | `forensic` | C uniquement |
-| `Server-ceh-blue` | `10.10.0.5` (**cible non confirmée**) | Serveur cible **AlmaLinux** (agent Wazuh) | `linux-web` | A, B |
-| `Metasploitable2-Linux-ceh-blue` | `10.10.0.20` (**cible non confirmée**) | Cible Linux vulnérable (agent Wazuh) | `linux-web` | A, B |
+| `Server-ceh-blue` | `10.10.0.5/24` (confirmé 2026-12-26) | Serveur cible **AlmaLinux 9.5** (agent **005 Active**) | `linux-web` | A, B |
+| `Metasploitable2-Linux-ceh-blue` | `10.10.0.20/24` (confirmé 2026-12-26) | Cible Linux vulnérable — **sans agent** (i386 non supporté par Wazuh 4.x) | - | A, B |
 | `kali-ceh-blue` | `10.10.0.40` (**à configurer**, actuellement `172.16.1.223`) | Attaque contrôlée (équipe rouge) | — | B uniquement |
 
 > [!warning] Corrections à faire avant tout test live

@@ -1,0 +1,47 @@
+## Verification d'integrite des copies (SIFT) - 2026-12-27T00:38:33Z
+459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183  ./cmd.php_.459b7f2cdca96711.quarantined
+dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3  ./cmd.php_.dac371a9c5377e99.quarantined
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f  ./eicar_test.com_.275a021bbfb6489e.quarantined
+dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3  ./test_shell.php_.dac371a9c5377e99.quarantined
+
+## Manifeste source (Server, extrait)
+459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183  /tmp/forensics-bundle/quarantine/cmd.php_.459b7f2cdca96711.quarantined
+dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3  /tmp/forensics-bundle/quarantine/cmd.php_.dac371a9c5377e99.quarantined
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f  /tmp/forensics-bundle/quarantine/eicar_test.com_.275a021bbfb6489e.quarantined
+dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3  /tmp/forensics-bundle/quarantine/test_shell.php_.dac371a9c5377e99.quarantined
+
+## Scan YARA par fichier (regles secucorp_malware.yar corrigees)
+--- cmd.php_.459b7f2cdca96711.quarantined
+--- cmd.php_.dac371a9c5377e99.quarantined
+--- eicar_test.com_.275a021bbfb6489e.quarantined
+eicar_test_file /home/sansforensics/evidence/original/INC-2026-001/forensics-bundle/quarantine/eicar_test.com_.275a021bbfb6489e.quarantined
+--- test_shell.php_.dac371a9c5377e99.quarantined
+
+## Contenu des fichiers en quarantaine
+--- cmd.php_.459b7f2cdca96711.quarantined
+<?php @eval(\[cmd]); ?>
+
+--- cmd.php_.dac371a9c5377e99.quarantined
+<?php @eval($_REQUEST[cmd]); ?>
+
+--- eicar_test.com_.275a021bbfb6489e.quarantined
+X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*
+--- test_shell.php_.dac371a9c5377e99.quarantined
+<?php @eval($_REQUEST[cmd]); ?>
+
+
+## Journal Active Response (dernieres lignes, incl. AR eicar avec hit)
+[2026-12-26T21:44:56Z] [yara-ar] Active Response YARA terminee.
+[2026-12-26T23:07:20Z] [yara-ar] Declenchement - agent=server rule=100202 fichier=/usr/share/nginx/html/eicar_test.com
+[2026-12-26T23:07:20Z] [yara-ar] SHA-256 de l'original : 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+[2026-12-26T23:07:20Z] [yara-ar] Copie en quarantaine : /var/ossec/quarantine/eicar_test.com_.275a021bbfb6489e.quarantined
+[2026-12-26T23:07:20Z] [yara-ar] Scan YARA (regles : /var/ossec/etc/yara-rules/secucorp_malware.yar) ...
+[2026-12-26T23:07:20Z] [yara-ar] YARA DETECTION : eicar_test_file
+[2026-12-26T23:07:20Z] [yara-ar] Active Response YARA terminee.
+
+## Lignes YARA_MATCH (syslog Server)
+Dec 26 19:03:26 server yara-ar[32303]: YARA_MATCH file=/var/ossec/quarantine/test_shell.php_.dac371a9c5377e99.quarantined sha256=dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3 rules=error:,warning:,warning:,warning:,warning: original=/usr/share/nginx/html/test_shell.php rule_id=100202
+Dec 26 21:24:27 server yara-ar[34725]: YARA_MATCH file=/var/ossec/quarantine/cmd.php_.459b7f2cdca96711.quarantined sha256=459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183 rules=error:,warning:,warning:,warning:,warning: original=/usr/share/nginx/html/cmd.php rule_id=100202
+Dec 26 21:35:25 server yara-ar[35947]: YARA_MATCH file=/var/ossec/quarantine/test.sha256 sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa rules=eicar_test_file original=/usr/share/nginx/html/test_shell.php rule_id=100203
+Dec 26 21:44:56 server yara-ar[37070]: YARA_MATCH file=/var/ossec/quarantine/cmd.php_.dac371a9c5377e99.quarantined sha256=dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3 rules=error:,warning:,warning:,warning:,warning: original=/usr/share/nginx/html/cmd.php rule_id=100202
+Dec 26 23:07:20 server yara-ar[40040]: YARA_MATCH file=/var/ossec/quarantine/eicar_test.com_.275a021bbfb6489e.quarantined sha256=275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f rules=eicar_test_file original=/usr/share/nginx/html/eicar_test.com rule_id=100202
