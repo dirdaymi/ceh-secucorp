@@ -17,7 +17,7 @@ tags: [siem, forensique, livrable-L1, rapport]
 **Statut :** FINAL — simulation contrôlée exécutée les 2026-12-26/27, captures et analyses forensiques complétées jusqu'au 2026-12-30
 
 > [!note] Version de référence
-> La version typographiée compilée est `docs/04-Livrables/latex/main.tex` → `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` (17 pages, 2026-12-30). Ce fichier Markdown en est la version texte synchronisée. Chaque affirmation renvoie à une preuve versionnée dans `captures/` (index : `captures/INDEX.md`) ou à une acquisition hors Git référencée. Journal d'exécution : `AUDIT-REMEDIATION-2026-12-25.md` §8.
+> La version typographiée compilée est `docs/04-Livrables/latex/main.tex` → `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` (96 pages, 40 figures, annexes A à H, 2026-12-30). Ce fichier Markdown en est la version texte synchronisée. Chaque affirmation renvoie à une preuve versionnée dans `captures/` (index : `captures/INDEX.md`) ou à une acquisition hors Git référencée. Journal d'exécution : `AUDIT-REMEDIATION-2026-12-25.md` §8.
 
 ---
 
@@ -29,6 +29,7 @@ tags: [siem, forensique, livrable-L1, rapport]
 | 0.2 | 2026-12-25 | Audit | Requalifié en brouillon non validé ; architecture réelle reportée |
 | 1.0 | 2026-12-27 | LOUKI | Rapport final après simulation réelle P0–P4 (LaTeX) |
 | 1.1 | 2026-12-30 | LOUKI | Intégration du dashboard (SOC-004..006), des consoles VM (VM-001..006), des analyses forensiques (FOR-002..006) ; limites actualisées ; synchronisation Markdown |
+| 1.2 | 2026-12-30 | LOUKI | Restructuration en 14 sections imposées ; une ou plusieurs captures en preuve de chaque section (40 figures) ; annexes A à H des fichiers sources |
 
 ---
 
@@ -51,6 +52,25 @@ tags: [siem, forensique, livrable-L1, rapport]
 
 > [!tip] Citation des preuves
 > Chaque affirmation est appuyée par une preuve citée entre crochets : `[EV-005 ; ATT-008]`. Tous les horodatages sont en **UTC** ; les horodatages de référence sont ceux du Manager Wazuh (les écarts d'horloge des cibles sans NTP sont documentés).
+
+### Captures de preuve par section
+
+| Section | Captures principales (figures du PDF) | Annexe fichiers |
+|---------|-----------------------------------------|-----------------|
+| 1. Résumé exécutif | SOC-004, SOC-005-04 | C |
+| 2. Contexte et périmètre | VM-001 à VM-005 (consoles), VM-006 | B |
+| 3. Architecture du SIEM | SOC-004, soc-001, soc-003 | A |
+| 4. Méthodologie d'investigation | FOR-001, VM-006 | B |
+| 5. Détection de l'incident | SOC-005-01, -02, -04, -05 ; ATT-002c, ATT-004, ATT-008 | C |
+| 6. Analyse détaillée | ATT-005 ; FOR-002 (extraits), FOR-003 (extraits), FOR-004 (extraits), FOR-005 (extraits), FOR-006 | B |
+| 7. Chronologie | ATT-001, ATT-002b ; Timeline-UTC.csv | C, D |
+| 8. MITRE ATT&CK | SOC-006 ; calque Navigator | G |
+| 9. Indicateurs de compromission | SOC-005-03 ; ATT-006, ATT-007 ; IoC.csv | C, D |
+| 10. Impact | FOR-005 (comptes, crontabs) | B |
+| 11. Confinement, éradication, récupération | ATT-008 (quarantaine), FOR-001 (Active Response) ; VM-006 | B, C |
+| 12. Recommandations | soc-002, ATT-008 (compteurs) | A |
+| 13. Leçons apprises | FOR-003 (linux.lsmod), FOR-004 (limites) | B |
+| 14. Annexes | Inventaire complet des fichiers (tableau) | A à H |
 
 ---
 
@@ -308,11 +328,13 @@ Source : `forensics/evidence/IoC.csv` (IOC-101 à IOC-109).
 
 ## 14. Annexes
 
-A. Requêtes et méthodes SIEM : `investigation/requetes.md`, `captures/SOC/ATT-008`  
-B. Commandes forensiques et sorties clés : `captures/FORENSIC/FOR-001` à `FOR-006`  
-C. Extraits de journaux : `forensics/evidence/Timeline-UTC.csv`, `captures/SOC/ATT-*`  
-D. Registre des preuves et empreintes : `docs/04-Livrables/L6-fiches-tracabilite.md`, `C:\Evidence\SecuCorp\` (manifestes hors Git)  
-E. Tableau joué / détecté : `05-Annexes/attck-navigator-layer-INC-2026-001.json`, section 8  
-F. Règles Wazuh : `siem/rules/secucorp_rules.xml`, `siem/rules/secucorp_ioc_rules.xml`, `siem/decoders/secucorp_decoders.xml`  
+Le PDF compile les fichiers sources des preuves en annexes A à H (hors pagination du rapport) :
+
+A. Requêtes et méthodes SIEM : `captures/SOC/soc-001_agents_actifs_20261226.txt`, `soc-002_wazuh-logtest_20261226.txt`, `soc-003_regles_deployees_20261226.txt`  
+B. Commandes forensiques : `captures/FORENSIC/FOR-001` à `FOR-006` (extraits pour FOR-002/003, volume complet dans `captures/FORENSIC/`), `captures/VM/VM-006_etats_snapshots_20261230.txt`  
+C. Extraits de journaux : `captures/SOC/ATT-001` à `ATT-008`  
+D. Registre des preuves et empreintes : `forensics/evidence/Timeline-UTC.csv`, `forensics/evidence/IoC.csv`, chaîne de traçabilité `docs/04-Livrables/L6-fiches-tracabilite.md`, manifestes hors Git `C:\Evidence\SecuCorp\`  
+E. Synthèse joué / détecté / retrouvé : tableaux des sections 6 et 8  
+F. Règles Wazuh et configuration : `siem/rules/secucorp_rules.xml`, `siem/rules/secucorp_ioc_rules.xml`, `siem/decoders/secucorp_decoders.xml`, `siem/agents/agent.conf.example`, `scripts/wazuh/active-response-yara.sh`, `forensics/rules/secucorp_malware.yar`, `siem/lists/secucorp-ioc-ip`, `siem/lists/secucorp-ioc-hash`  
 G. Calque ATT&CK Navigator : `05-Annexes/attck-navigator-layer-INC-2026-001.json`  
-H. Index des captures : `captures/INDEX.md` ; rapport typographié : `docs/04-Livrables/latex/main.tex` / `L1-rapport-incident-INC-2026-001.pdf`
+H. Bibliographie et références (Wazuh 4.11, Volatility 3, Plaso, TSK, MITRE ATT&CK, NIST SP 800-61/86, YARA, ClamAV) ; index des captures : `captures/INDEX.md` ; rapport typographié : `docs/04-Livrables/latex/main.tex` / `L1-rapport-incident-INC-2026-001.pdf`
