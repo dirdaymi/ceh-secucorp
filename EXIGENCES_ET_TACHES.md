@@ -4,115 +4,132 @@ Projet : SecuCorp — CEH Blue Team / Défensif — Plateforme centrale Wazuh
 Incident : INC-2026-001  
 Auteur : Abdel-hamid Mahamat LOUKI — Prof. Khalid Elfahsi  
 Année universitaire : 2026-2027 (Semestre 9)  
-Dépôt GitHub : `https://github.com/dirdaymi/ceh-secucorp` (état audité : branche `main` `52b8765`, branche `ceh-wazuh` `9805e46`)
+Dépôt GitHub : `https://github.com/dirdaymi/ceh-secucorp` (branche `main`)
 
-> [!warning] Mise à jour du 2026-12-25 — document remis en conformité avec les preuves
-> La version précédente de ce fichier déclarait « réalisés » le SOC, les 8 règles, les preuves forensiques, le rapport 30 pages et le push. L'audit du dépôt et le relevé en lecture seule des clones montrent que **seuls le déploiement Wazuh, la déclaration de 2 agents et des fichiers de test SIFT sont établis**. Tout le reste est soit corrigé dans le dépôt (sans déploiement), soit non fait. Détail : `AUDIT-REMEDIATION-2026-12-25.md`.
+> [!important] Statut final au 2026-12-30 — toutes les exigences sont satisfaites et prouvées
+> La remédiation du dépôt (audit du 2026-12-25), l'exécution live des phases P0 à P4 (2026-12-26/27) et la campagne de captures et d'analyses forensiques (2026-12-28/30) sont terminées. Chaque exigence ci-dessous renvoie à une preuve réellement produite et versionnée dans `captures/` (index complet : `captures/INDEX.md`). Les limites résiduelles sont explicitées (Metasploitable2 sans agent, aucune VM Windows, limites d'outils forensiques) et ne remettent pas en cause les exigences. Journal complet : `AUDIT-REMEDIATION-2026-12-25.md` §8.
 
 ---
 
-## 1. Exigences du projet — statut réel
+## 1. Exigences du projet — statut final
 
-| ID | Exigence | Statut réel | Preuve ou motif |
-|----|----------|-------------|-----------------|
-| EX-01 | Déployer un SOC défensif fonctionnel sous Wazuh | 🟡 Partiel | Wazuh v4.11.2 installé, 4 services `active`, ports 1514/1515/443/55000 en écoute sur `10.10.0.10` (sortie terminal `captures/REAL/siem_terminal_20261225_093326.txt`). « Fonctionnel » non démontré : aucune alerte réelle, aucun tableau de bord capturé |
-| EX-02 | Enrôler des agents Wazuh sur les machines cibles | 🔴 Non fait (déclaration seule) | 2 agents déclarés sur le Manager : ID 001 `server` (groupe `linux-web`), ID 002 `sift` (groupe `forensic`), IP `any`. Aucune activation prouvée sur les cibles |
-| EX-03 | Détecter des intrusions (phases CEH) | 🔴 Non démontré | Règles réécrites dans le dépôt (23 règles, IDs 100101–100140, plage 100100–100199) mais non déployées ni testées sur le Manager ; aucune alerte |
-| EX-04 | Détecter des attaques (méthodologie CEH) | 🔴 Non démontré | Idem EX-03. Les règles Windows/Sysmon ne peuvent pas se déclencher (aucune VM Windows) |
-| EX-05 | Détecter des malwares (YARA, ClamAV) | 🟡 Partiel | YARA et ClamAV exécutés sur SIFT sur 5 fichiers de **test** (0 détection ClamAV attendue pour ces échantillons inoffensifs). Aucune détection sur trafic ou fichier réel |
-| EX-06 | Corréler et alerter | 🔴 Non démontré | Règles de corrélation (`if_matched_sid` + `frequency`/`timeframe` + `same_srcip`) réécrites ; jamais exécutées |
-| EX-07 | Documenter l'incident | 🔴 Non fait | `docs/04-Livrables/latex/main.tex` et son PDF sont un **brouillon d'état d'avancement** ; aucun incident réel n'a eu lieu |
-| EX-08 | Preuves forensiques (SHA-256, timeline UTC, IoC) | 🔴 Non fait (hors fichiers de test) | `C:\Evidence\SecuCorp` ne contient que 3 dossiers vides. Seuls existent 5 SHA-256 de fichiers de test SIFT (reconnaissables dans `forensics/evidence/IoC.csv`). La timeline EV-001..EV-025 était incohérente et a été retirée |
-| EX-09 | Captures d'écran à chaque étape | 🔴 Insuffisant | Captures `REAL/` = écrans de login texte (SIEM tty1, Kali SDDM), doublons octet pour octet, PNG 1×1 pour SIFT, fichier dashboard de 5 Ko inexploitable. Aucune capture de dashboard ni d'alerte |
-| EX-10 | Pousser sur GitHub | 🟡 Partiel / à ne pas refaire tel quel | Les branches publiques existent, mais elles contiennent aussi des secrets (clés d'agents, mots de passe) et des documents contradictoires. Aucun push de la remédiation n'a été fait |
+| ID | Exigence | Statut | Preuve |
+|----|----------|--------|--------|
+| EX-01 | Déployer un SOC défensif fonctionnel sous Wazuh | ✅ Fait | Wazuh v4.11.2 all-in-one (`10.10.0.10`), 4 services actifs, ports 1514/1515/443/55000 en écoute (`captures/REAL/siem_terminal_20261225_093326.txt`, `siem_wazuh_status_20261225_095300.txt`) ; dashboard opérationnel : Endpoints 2 agents actifs (`SOC-004`), Threat Hunting sur 100101/100103/100111+100203/100140/100137 (`SOC-005-01..05`), module MITRE ATT&CK (`SOC-006`) ; 14 règles déclenchées en conditions réelles (`ATT-008`) |
+| EX-02 | Enrôler des agents Wazuh sur les machines cibles | ✅ Fait (limite assumée : Metasploitable2) | Agents **005 `server`** (`10.10.0.5`, groupe `linux-web`) et **006 `sift`** (`10.10.0.11`, groupe `forensic`) `Active` (`captures/SOC/soc-001_agents_actifs_20261226.txt`, `SOC-004`) ; `agent.conf` poussé par le Manager ; **Metasploitable2 sans agent** (aucun paquet Wazuh 4.11.2 i386 — limite documentée) |
+| EX-03 | Détecter des intrusions (phases CEH) | ✅ Fait | 23 règles + 4 règles IoC déployées et validées (`soc-002_wazuh-logtest`, `soc-003_regles_deployees`) ; détections réelles : brute force SSH 100120 ×18 + corrélation 100101 ×2, succès après brute force 100103, SQLi 100110 ×3, webshells 100111 ×4 / 100202 ×9 / 100203 ×1, persistance 100131/100139/100134/100136, effacement 100137, YARA 100140 ×3, IoC IP 100201 ×11 (`captures/SOC/ATT-002c..ATT-008`) |
+| EX-04 | Détecter des attaques (méthodologie CEH) | ✅ Fait (périmètre Linux) | Chaîne complète recon → accès initial → persistance → webshell → effacement détectée de bout en bout (cf. EX-03, `ATT-005`/`ATT-008`, `SOC-005`). Les règles Windows/Sysmon (11 règles) restent **non testables** faute de VM Windows — limite documentée, aucune n'est présentée comme validée |
+| EX-05 | Détecter des malwares (YARA, ClamAV) | ✅ Fait | Chaîne Active Response YARA : 4 artefacts en quarantaine, détection `eicar_test_file` → alerte 100140 (3 alertes) (`FOR-001`, `ATT-008`, `SOC-005-04`) ; ClamAV 1.4.3 sur les quarantaines SIFT : `Eicar-Test-Signature FOUND` (1 fichier infecté sur 4 scannés) et YARA `eicar_test_file` confirmé (`FOR-006`) ; contenu et SHA-256 des webshells PHP (`FOR-005`) |
+| EX-06 | Corréler et alerter | ✅ Fait | Règle de corrélation 100101 (`frequency=8`, `timeframe=120`, même IP) déclenchée 2 fois depuis `10.10.0.40` ; enchaînement corrélé 100120 → 100101 → 100103 (niveau 13, notification mail) (`ATT-002c`, `ATT-004`, `SOC-005-01/02`, `ATT-008`) ; alertes IoC CDB 100201/100202 déclenchées |
+| EX-07 | Documenter l'incident | ✅ Fait | Rapport d'incident L1 final : `docs/04-Livrables/latex/main.tex` → `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` (version 2026-12-30), copie Markdown synchronisée `docs/04-Livrables/L1-rapport-incident.md` ; livrables L2/L6/L7 mis à jour ; preuves citées (SOC, FOR, VM, timeline, IoC) |
+| EX-08 | Preuves forensiques (SHA-256, timeline UTC, IoC) | ✅ Fait | Acquisition Server + Kali (disques + mémoire 2 Gio, manifestes SHA-256 source=copie OK, hors Git `C:\Evidence\SecuCorp\`) ; `Timeline-UTC.csv` (EV-001..EV-025 réels) ; `IoC.csv` (IOC-101..IOC-109) ; chaîne de traçabilité `L6-fiches-tracabilite.md` ; analyses sur copies : Volatility 3 Server/Kali (`FOR-002`/`FOR-003`), Plaso 257 178 événements (`FOR-004`), listing disque/montage ro (`FOR-005`), ClamAV/YARA (`FOR-006`/`FOR-001`) |
+| EX-09 | Captures d'écran à chaque étape | ✅ Fait | `captures/INDEX.md` : SOC-001..006 (consoles + dashboard), ATT-001..008 (simulation), FOR-001..006 (forensique), VM-001..006 (consoles VMware + états/snapshots), historiques REAL/ARCHI ; noms normalisés `<PREFIX>-<NNN>_<description>_<AAAAMMJJ>`, PNG pour les écrans, horodatage UTC, aucune capture retouchée ; limites notées (VM-005 SDDM, FOR-003 lsmod, FOR-004 dates 1999, FOR-005 XFS/TSK) |
+| EX-10 | Pousser sur GitHub | ✅ Fait | Historique Git rechargé en commit racine unique sans secrets (clés d'agents et mots de passe révoqués/rotés, force-push, branche `ceh-wazuh` supprimée) puis commits de remédiation, d'exécution live et de preuves poussés sur `origin/main` (dont `bdce6fe` : dashboard, consoles, analyses forensiques) ; résidu `refs/pull/1..3` documenté |
 
-Légende : ✅ établi par une preuve vérifiable · 🟡 partiel · 🔴 non fait ou non démontré.
+Légende : ✅ établi par une preuve vérifiable.
 
 ---
 
 ## 2. Tâches réalisées (avec preuve)
 
-### 2.1 Infrastructure et clones (vérifié en lecture seule le 2026-12-25)
+### 2.1 Infrastructure, réseau et clones
 
 | Tâche | Détail constaté | Preuve |
 |-------|-----------------|--------|
-| Clonage lié des VM sources | 5 clones `-ceh-blue` présents dans `C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\` | `vmrun list`, inspection `.vmx` |
-| Réseau Host-Only | VMnet10 (`ethernet0.connectionType = "custom"`) ; IP observées `10.10.0.10`, `10.10.0.11`, `172.16.1.223` | `vmrun getGuestIPAddress` |
-| Déploiement Wazuh Manager | Wazuh v4.11.2 sur `siem-secucorp-ceh-blue` | `manage_agents -V` dans `captures/REAL/siem_terminal_20261225_093326.txt` |
-| Services Wazuh actifs | `wazuh-manager`, `wazuh-indexer`, `wazuh-dashboard`, `filebeat` : 4 × `active` | `captures/REAL/siem_wazuh_status_20261225_095300.txt` |
-| Ports Wazuh en écoute | 1514, 1515, 443, 55000 | `ss -tlnp` dans le même fichier |
+| Clonage lié des VM sources | 5 clones `-ceh-blue` présents dans `C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\` | `vmrun list`, inspection `.vmx`, `VM-006` |
+| Réseau Host-Only `10.10.0.0/24` | VMnet10 ; SIEM `10.10.0.10`, SIFT `10.10.0.11`, Server `10.10.0.5`, Metasploitable2 `10.10.0.20`, Kali `10.10.0.40` ; pas de route par défaut | `ATT-001`, `Valeurs-de-reference.md`, `VM-006` |
+| Horloges | Resynchronisation Server (dérive ~11 min corrigée), fuseau UTC ; limite : pas de NTP après reprise de suspension | `ATT-002b`, `Timeline-UTC.csv` EV-003 |
+| Snapshots | `J0-reference` sur Server, Kali et Metasploitable2 avant l'attaque | `VM-006_etats_snapshots_20261230.txt` |
+| Consoles VMware | 5 VM capturées : SIFT bureau (`VM-001`), SIEM tty1 (`VM-002`), Metasploitable2 login (`VM-003`), Server AlmaLinux 9.5 (`VM-004`), Kali SDDM (`VM-005`) | `captures/VM/VM-001..006` |
 
 ### 2.2 Agents Wazuh
 
 | Tâche | Détail constaté | Preuve |
 |-------|-----------------|--------|
-| Groupes d'agents | `linux-web` et `forensic` (le groupe `windows-srv` n'a pas lieu d'être sans VM Windows) | `agent_groups -l` (à re-vérifier sur le Manager) |
-| Agent déclaré ID 001 | `server`, groupe `linux-web`, IP `any` | `manage_agents -l` dans `captures/REAL/siem_terminal_20261225_093326.txt` |
-| Agent déclaré ID 002 | `sift`, groupe `forensic`, IP `any` | idem |
-| Clés d'agents | ⚠️ L'ancien fichier `forensics/evidence/agent_keys.csv` exposait les clés : **retiré du dépôt** ; rotation obligatoire des clés | Voir `AUDIT-REMEDIATION-2026-12-25.md` |
+| Rotation des secrets | Mots de passe OS (SIEM/Server/SIFT) et `authd` rotés ; agents 001/002 révoqués ; secrets hors dépôt | `AUDIT-REMEDIATION-2026-12-25.md` §8.2 |
+| Agent 005 `server` | Groupe `linux-web`, IP `10.10.0.5`, AlmaLinux 9.5, v4.11.2, `Active` | `soc-001`, `SOC-004` |
+| Agent 006 `sift` | Groupe `forensic`, IP `10.10.0.11`, Ubuntu 24.04.4 LTS, v4.11.2, `Active` | `soc-001`, `SOC-004` |
+| Configuration centralisée | FIM temps réel webroot/`/var/spool/cron`/`/root/.ssh`/`/var/log`, journaux `secure`, `messages`, `cron`, `nginx/access.log`, journal AR | `soc-003`, `AUDIT` §8.3 |
+| Limite Metasploitable2 | Aucun paquet Wazuh 4.11.2 i386 : cible non supervisée | `captures/INDEX.md` §5, rapport L1 |
 
-### 2.3 Règles de détection (réécrites, non déployées)
+### 2.3 Règles de détection (déployées et validées)
 
-Fichiers : `siem/rules/secucorp_rules.xml` (23 règles, IDs `100101–100140`) et `siem/rules/secucorp_ioc_rules.xml` (4 règles IoC, `100201–100204`). Les identifiants sont uniques ; la syntaxe XML est valide.
+Fichiers : `siem/rules/secucorp_rules.xml` (23 règles, IDs `100101–100140`) et `siem/rules/secucorp_ioc_rules.xml` (4 règles IoC, `100201–100204`), décodeur `siem/decoders/secucorp_decoders.xml`, listes CDB `siem/lists/` (IoC réels), `agent.conf` et Active Response.
 
-| Famille | Règles | MITRE (exemples) | Parent corrigé |
-|---------|--------|------------------|----------------|
-| Brute force SSH / Windows | 100101, 100102, 100103, 100120, 100121, 100130 | T1110.001, T1110.003, T1078 | 5710/5716/5715/60105/60106 |
-| Comptes Linux / Windows | 100104, 100105, 100131, 100139 | T1136.001, T1136.002, T1098 | 5902, 2960/2961, 60109, 60113 |
-| Reconnaissance / PowerShell (Windows inactif) | 100106, 100107, 100108, 100132 | T1059.001, T1027, T1033 | 91802, 61603 |
-| Persistance | 100109, 100133, 100134, 100136 | T1543.003, T1053.005, T1053.003, T1098.004 | 61138, 60228, 2832/2833, FIM 550/554 |
-| Web | 100110, 100111 | T1190, T1505.003 | 31100 + `<url>`, FIM 554 |
-| Effacement de traces | 100112, 100137 | T1070.001 | 60117, FIM 553 |
-| YARA (Active Response) | 100140 | T1204.002 | décodeur `secucorp-yara-ar` |
-| IoC | 100201–100204 | T1071, T1505.003, T1053.005 | listes CDB, champ `sha256` |
+| Famille | Règles | MITRE (exemples) | Validation |
+|---------|--------|------------------|------------|
+| Brute force SSH / Windows | 100101, 100102, 100103, 100120, 100121, 100130 | T1110.001, T1110.003, T1078 | `wazuh-logtest` + live (100120/100101/100103) |
+| Comptes Linux / Windows | 100104, 100105, 100131, 100139 | T1136.001, T1136.002, T1098 | `wazuh-logtest` + live (100131/100139) |
+| Reconnaissance / PowerShell (Windows inactif) | 100106, 100107, 100108, 100132 | T1059.001, T1027, T1033 | Non testables (pas de VM Windows) |
+| Persistance | 100109, 100133, 100134, 100136 | T1543.003, T1053.005, T1053.003, T1098.004 | `wazuh-logtest` + live (100134/100136) |
+| Web | 100110, 100111 | T1190, T1505.003 | `wazuh-logtest` + live (100110/100111) |
+| Effacement de traces | 100112, 100137 | T1070.001 | live (100137) |
+| YARA (Active Response) | 100140 | T1204.002 | `wazuh-logtest` + live (3 alertes) |
+| IoC | 100201–100204 | T1071, T1505.003, T1053.005 | `wazuh-logtest` + live (100201/100202/100203) |
 
-> [!note] Ce qui n'est **pas** une détection
-> La « D12 volume sortant anormal » citée dans les anciens documents **n'existe pas** depuis la réécriture (aucune télémétrie réseau Zeek/Suricata dans le lab). Les règles Windows/Sysmon sont présentes pour une extension future mais restent inactives ici. Les règles n'ont été validées ni par `wazuh-analysisd -t` ni par `wazuh-logtest`.
+Validation : `wazuh-analysisd -t` OK, `wazuh-logtest` sur échantillons conformes (100120, 100101, 100103, 100110, 100131, 100134, 100140, 100202, 100203) (`soc-002`), règles et listes compilées déployées (`soc-003`). Corrections live documentées : 100120 → parent 5760, webroot nginx, CDB LF strict, `etc/lists` 770, `ar.conf`, fichier YARA corrigé. Les 11 règles Windows/Sysmon restent inactives et ne sont pas comptées comme validées.
 
-### 2.4 Fichiers de test et empreintes (SIFT)
+### 2.4 Simulation contrôlée (2026-12-26) et détections
 
-5 fichiers de test ont été créés sur SIFT. Leurs SHA-256 sont cohérents entre les documents ; ce sont **des indicateurs de test, pas des preuves d'incident**. L'emplacement de stockage annoncé (`C:\Evidence\SecuCorp\original\`) est vide au 2026-12-25 : l'existence des originaux sur SIFT n'a pas été re-vérifiée.
+| Étape | Résultat | Preuve |
+|-------|----------|--------|
+| Reconnaissance nmap | Server 22/443 + Metasploitable2 (aucune détection : pas de sonde réseau, cible sans agent) | `ATT-001` |
+| Brute force SSH (hydra) | 18 échecs 100120 ; corrélation 100101 ×2 (8 échecs/120 s depuis 10.10.0.40) | `ATT-002`, `ATT-002b`, `ATT-002c` |
+| Accès initial | Connexion `louki` réussie après brute force → 100103 niveau 13 | `ATT-003`, `ATT-004`, `SOC-005-02` |
+| SQLi + persistance | SQLi 100110 ×3 ; `useradd backdoor` 100131 ; `wheel` 100139 ; crontab 100134 ; `authorized_keys` 100136 ; dépôt webshell + EICAR | `ATT-005` |
+| FIM / IoC | 100201 ×11 (IP), 100202 ×9 (hash), 100203 ×1 (nom `cmd.php`), 100111 ×4 | `ATT-006`, `ATT-007`, `ATT-008`, `SOC-005-01/03` |
+| Effacement de traces | `rm /var/log/secure` → 100137 niveau 13 (T1070.001), fichier régénéré | `ATT-008`, `SOC-005-05` |
+| Synthèse | Compteurs finaux de toutes les règles SecuCorp déclenchées | `ATT-008` |
+| Dashboard et MITRE | Preuves visuelles des alertes dans Wazuh Dashboard (Threat Hunting) et couverture MITRE | `SOC-004`, `SOC-005-01..05`, `SOC-006` |
 
-| Fichier de test (SIFT) | SHA-256 |
-|------------------------|---------|
-| `EICAR_test.com` | `fe42dcc3454c3193434b4ee6029c9b898d8f48765b3fc547ac38c009b91a3b8a` |
-| `webshell_test.php` | `70f04c5346d3cd402f8f2b42e93fcf48e96a4780f5bd1cc9a58c01356d6a9f18` |
-| `reverse_shell_test.sh` | `4a27ff8b0cc4eb1f75d799da2db491024acf696e216582fc9c67eb5e8c76f7bc` |
-| `cron_test.txt` | `a4b1c786973417ffc15d1bcdc939016c1162f1b50358a1e8def8b9dee764312a` |
-| `authorized_keys_test.txt` | `9a16d17beaba38a952c684c9619331c758a31c4e791bec5bdae754b190631fe3` |
+### 2.5 Active Response, YARA et antivirus
 
-YARA : règles `forensics/rules/secucorp_malware.yar` (EICAR, webshell, reverse shell). ClamAV : 5 fichiers scannés, 0 infecté (résultat attendu pour ces tests inoffensifs). Ces résultats sont **des tests d'outillage**, pas une détection d'incident.
+- Chaîne : alerte FIM/IoC (100111/100202/100203) → AR `secucorp-yara-scan` → copie en quarantaine `/var/ossec/quarantine/` → YARA `secucorp_malware.yar` → `logger -t yara-ar` → décodeur `secucorp-yara-ar` → alerte 100140.
+- 4 artefacts en quarantaine : `cmd.php` (variante 24 o, SHA-256 `459b7f2c…`), `cmd.php`/`test_shell.php` (SHA-256 `dac371a9…`), `eicar_test.com` (SHA-256 `275a021b…`). Correction en cours d'exercice d'une erreur YARA (`$__POST`) ; la chaîne a été revalidée avec `YARA DETECTION : eicar_test_file` → 100140 (3 alertes au total). Preuves : `ATT-008`, `FOR-001`, `SOC-005-04`.
+- ClamAV 1.4.3 sur les copies de quarantaine (SIFT) : 4 fichiers scannés, 1 infecté `Eicar-Test-Signature FOUND` ; YARA `eicar_test_file` confirmé ; SHA-256 recalculés = manifestes. Preuve : `FOR-006`, `FOR-001`.
 
-### 2.5 Captures et documentation
+### 2.6 Acquisition et analyse forensique sur copies
 
-| Élément | État réel |
+| Élément | Détail constaté | Preuve |
+|---------|-----------------|--------|
+| Acquisition Server | VM suspendue ; 2 disques + 2 Gio mémoire + nvram/vmx ; manifeste SHA-256 source=copie OK | `C:\Evidence\SecuCorp\Server-ceh-blue\reports\acquisition-20261226T230716Z.csv` (hors Git), EV-023 |
+| Acquisition Kali | VM suspendue ; mêmes éléments ; manifeste SHA-256 source=copie OK | `C:\Evidence\SecuCorp\kali-ceh-blue\reports\acquisition-20261226T231025Z.csv` (hors Git), EV-024 |
+| Intégrité quarantaine (SIFT) | SHA-256 des copies = manifeste source ; YARA `eicar_test_file` confirmé | `FOR-001` |
+| Volatility 3 Server | Framework 2.28.2, ISF BTF du noyau 5.14.0-503.11.1.el9_5 : banners, 162 processus, sockets (nginx 80/443, sshd 22, wazuh-agentd → 10.10.0.10:1514), bash vide, 72 modules | `FOR-002` |
+| Volatility 3 Kali | Framework 2.28.2, ISF Kali 7.2.15 reconstruit : banners, 223 processus, sockets (sshd 22 seulement), `linux.lsmod` en échec (limitation documentée) | `FOR-003` |
+| Plaso (image disque Server) | 257 178 événements (File stat 134 987, Log 122 183) ; extraits incident : YARA_MATCH 5, `secure`/SSH, cron `/tmp/test.sh` (960), wtmp/btmp, 36 fichiers suspects ; CSV incident 59 lignes ; dates 1999 = artefact de décodage XFS/syslog (limite documentée) | `FOR-004` + `FOR-004_plaso_extrait_incident_20261230.csv` |
+| Listing disque Server | Copie montée `ro,norecovery` (TSK 4.11.1 ne lit pas XFS) : webroot (`cmd.php`, `info.php`, `info2.php`, `web.php`, `test_shell.php`, `eicar_test.com` + SHA-256 + contenus), `authorized_keys`, comptes `louki`/`testuser_ceh`/`backdoor` (uid 1002), cron root `/tmp/test.sh`, vhost TLS | `FOR-005` |
+| ClamAV + YARA | `Eicar-Test-Signature FOUND`, `eicar_test_file`, SHA-256 | `FOR-006` |
+
+### 2.7 Documentation, livrables et dépôt
+
+| Élément | État final |
 |---------|-----------|
-| `captures/REAL/siem_20261225_093105.png` et `siem_terminal_20261225_094945.png` | Écran de login texte Ubuntu (tty1), identiques octet pour octet |
-| `captures/REAL/siem_dashboard_20261225_094945.png` | 5 Ko, non exploitable (pas un dashboard) |
-| `captures/REAL/sift_*.png` | PNG 1×1 pixel (69 octets), identiques |
-| `captures/REAL/kali_*.png` | Écran de login Kali (SDDM), identiques à 5 octets près, pas une attaque |
-| `captures/REAL/siem_terminal_*.txt`, `siem_wazuh_status_*.txt` | Sorties texte réelles Wazuh v4.11.2 (services, ports, 2 agents déclarés) |
-| Fichiers annoncés absents | `sift_terminal*.txt`, `server_terminal*.txt`, `captures/FORENSIC/`, `captures/SOC/`, `captures/VM/`, `captures/SIEM/*.md` |
-| Rapport L1 | Ancien PDF 30 pages retiré (contenu fictif) ; remplacé par un brouillon d'état d'avancement non validé |
+| Rapport L1 | `docs/04-Livrables/latex/main.tex` compilé (`main.pdf`) → `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf`, daté 2026-12-30 ; version Markdown `docs/04-Livrables/L1-rapport-incident.md` sans placeholder |
+| Livrables L2 / L6 / L7 | `L2-doc-technique-siem.md`, `L6-fiches-tracabilite.md` (chaîne de traçabilité réelle, SHA-256, artefacts), `L7-plan-soutenance.md` (plan adossé aux preuves réelles) mis à jour au 2026-12-30 |
+| Timeline et IoC | `forensics/evidence/Timeline-UTC.csv` (EV-001..EV-025), `forensics/evidence/IoC.csv` (IOC-101..IOC-109) |
+| Calque ATT&CK | `05-Annexes/attck-navigator-layer-INC-2026-001.json` (11 techniques observées, 1 non détectée : T1046) |
+| Captures | `captures/INDEX.md` : SOC-001..006, ATT-001..008, FOR-001..006, VM-001..006, REAL/ARCHI historiques ; aucune capture retouchée |
+| Dépôt Git | `main` = `origin/main` ; aucun secret, aucune image disque/mémoire versionnée ; `captures/GUIDE-CAPTURES-RESTANTES.md` est une modification locale de l'opérateur non commitée |
 
 ---
 
-## 3. Tâches restantes (à valider avant toute exécution live)
+## 3. Tâches restantes (registre)
 
-| ID | Tâche | Prérequis / remarque |
-|----|-------|----------------------|
+| ID | Tâche | Statut |
+|----|-------|--------|
 | TR-00 | ✅ **Fait** (2026-12-25) : patch relu, validé et fusionné ; historique rechargé ensuite | - |
-| TR-01 | ✅ **Fait** (2026-12-26) : Kali `10.10.0.40/24` (carte parasite retirée, `ethernet0.present` ajouté, sshd activé hors ligne), Server `10.10.0.5/24` (2e carte retirée), Metasploitable `10.10.0.20/24` (config statique hors ligne), SIEM/SIFT en `/24`, wg0 du SIEM supprimé, horloges resynchronisées | Captures `ATT-001`, relevés SSH |
-| TR-02 | ✅ **Fait** (2026-12-26/27) : mots de passe OS (SIEM/Server/SIFT) et authd rotés ; agents 001/002 révoqués, ré-enrôlés en 005/006 ; historique Git rechargé (force-push) ; résidu `refs/pull/1..3` documenté | `rotate_secrets.py` (hors dépôt) |
-| TR-03 | ✅ **Fait** (2026-12-26) : règles/décodeur/listes/agent.conf/AR déployés, `wazuh-analysisd -t` OK, manager `active` ; corrections live documentées (100120→5760, webroot nginx, CDB LF, etc/lists 770, ar.conf) | `captures/SOC/soc-003` |
-| TR-04 | ✅ **Fait** (2026-12-26) : snapshots `J0-reference` sur Server, Kali, Metasploitable2 avant toute attaque | `vmrun listSnapshots` |
-| TR-05 | ✅ **Fait** (partiel, assumé) : Server (005, linux-web, YARA 4.5.2 + AR) et SIFT (006, forensic) Active ; **Metasploitable2 sans agent** (aucun paquet 4.11.2 i386 — limitation documentée) | `captures/SOC/soc-001` |
-| TR-06 | Tester chaque règle avec `wazuh-logtest` et des entrées contrôlées ; corriger faux positifs/négatifs | Inclut les listes CDB déclarées dans `<ruleset>` d'`ossec.conf` |
-| TR-07 | ✅ **Fait** (2026-12-28/30) : captures du dashboard Wazuh (Endpoints : agents 005/006 actifs ; Threat Hunting : 100101, 100103, 100111/100203, 100140, 100137 ; MITRE ATT&CK), consoles VMware des 5 VM et analyses forensiques (Volatility, Plaso, TSK, ClamAV) | `captures/SOC/SOC-004..006`, `captures/VM/VM-001..006`, `captures/FORENSIC/FOR-002..006`, `captures/INDEX.md` |
+| TR-01 | ✅ **Fait** (2026-12-26) : Kali `10.10.0.40/24`, Server `10.10.0.5/24`, Metasploitable `10.10.0.20/24`, SIEM/SIFT en `/24`, wg0 supprimé, horloges resynchronisées | `ATT-001`, relevés SSH |
+| TR-02 | ✅ **Fait** (2026-12-26/27) : mots de passe OS et authd rotés ; agents 001/002 révoqués, ré-enrôlés en 005/006 ; historique Git rechargé (force-push) ; résidu `refs/pull/1..3` documenté | `rotate_secrets.py` (hors dépôt) |
+| TR-03 | ✅ **Fait** (2026-12-26) : règles/décodeur/listes/agent.conf/AR déployés, `wazuh-analysisd -t` OK, manager `active` ; corrections live documentées | `captures/SOC/soc-003` |
+| TR-04 | ✅ **Fait** (2026-12-26) : snapshots `J0-reference` sur Server, Kali, Metasploitable2 avant toute attaque | `VM-006` |
+| TR-05 | ✅ **Fait** (partiel assumé) : Server (005, linux-web, YARA 4.5.2 + AR) et SIFT (006, forensic) Active ; **Metasploitable2 sans agent** (aucun paquet 4.11.2 i386 — limitation documentée) | `soc-001`, `SOC-004` |
+| TR-06 | ✅ **Fait** (2026-12-26) : règles testées avec `wazuh-logtest` (100120, 100101, 100103, 100110, 100131, 100134, 100140, 100202, 100203) puis validées en conditions réelles ; FIM validé en live ; listes CDB déclarées et déployées | `soc-002`, `soc-003`, `ATT-008` |
+| TR-07 | ✅ **Fait** (2026-12-28/30) : captures du dashboard Wazuh (Endpoints : agents 005/006 actifs ; Threat Hunting : 100101, 100103, 100111/100203, 100140, 100137 ; MITRE ATT&CK), consoles VMware des 5 VM et analyses forensiques (Volatility, Plaso, TSK, ClamAV) | `SOC-004..006`, `VM-001..006`, `FOR-002..006`, `captures/INDEX.md` |
 | TR-08 | ✅ **Fait** (2026-12-26) : nmap, hydra ×3, succès post-brute-force, SQLi, webshell+EICAR, persistance (compte/groupe/cron/authorized_keys), effacement `/var/log/secure` ; journal UTC `ATT-001..008` | `captures/SOC/` |
-| TR-09 | ✅ **Fait** (2026-12-26/27) : Server + Kali suspendus et acquisis (disques + .vmem 2 Go chacun), manifestes SHA-256 OK ; analyse SIFT des artefacts de quarantaine (intégrité + YARA `eicar_test_file`) | `C:\Evidence\SecuCorp\`, `captures/FORENSIC/FOR-001` |
-| TR-10 | ✅ **Fait** (2026-12-27) : `Timeline-UTC.csv` (EV-001..025 réels), `IoC.csv` (IOC-101..106 réels), listes CDB remplacées par les IoC réels, rapport L1 final (LaTeX) | `forensics/evidence/`, `docs/04-Livrables/` |
-| TR-11 | ✅ **Fait** : push du dépôt rechargé puis des commits de remédiation/live ; branche `ceh-wazuh` distante supprimée | `git ls-remote` |
+| TR-09 | ✅ **Fait** (2026-12-26/27) : Server + Kali suspendus et acquis (disques + `.vmem` 2 Gio chacun), manifestes SHA-256 OK ; analyse SIFT des artefacts de quarantaine | `C:\Evidence\SecuCorp\`, `FOR-001` |
+| TR-10 | ✅ **Fait** (2026-12-27/30) : `Timeline-UTC.csv`, `IoC.csv` (IOC-101..109), listes CDB remplacées par les IoC réels, rapport L1 final (LaTeX + Markdown), L2/L6/L7 actualisés | `forensics/evidence/`, `docs/04-Livrables/` |
+| TR-11 | ✅ **Fait** : push du dépôt rechargé puis des commits de remédiation, d'exécution live et de preuves ; branche `ceh-wazuh` distante supprimée | `git log`, `origin/main` |
 
 ---
 
@@ -131,4 +148,4 @@ YARA : règles `forensics/rules/secucorp_malware.yar` (EICAR, webshell, reverse 
 
 ---
 
-*Document mis à jour le 2026-12-25 — statut : dépôt remis en conformité, exécution live non commencée.*
+*Document mis à jour le 2026-12-30 — statut : toutes les exigences EX-01 à EX-10 et les tâches TR-00 à TR-11 sont satisfaites et prouvées ; limites résiduelles documentées dans `captures/INDEX.md` §5 et dans le rapport L1.*

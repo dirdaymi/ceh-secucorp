@@ -3,5 +3,8 @@ IOC-101,ipv4,10.10.0.40,IP de la VM kali-ceh-blue : brute force SSH + SQLi + dep
 IOC-102,sha256,dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3,Webshell PHP test_shell.php / cmd.php depose dans /usr/share/nginx/html (server) ; mis en quarantaine par l'AR,EV-015;EV-017,quarantine Server + FOR-001 (SIFT),confirme
 IOC-103,sha256,275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f,EICAR eicar_test.com depose dans le webroot ; YARA eicar_test_file ; quarantaine AR,EV-022,quarantine Server + FOR-001 (SIFT),confirme
 IOC-104,sha256,459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183,Variante cmd.php (contenu echappe) mise en quarantaine par l'AR,EV-017,quarantine Server + FOR-001 (SIFT),confirme
-IOC-105,compte,backdoor,Compte Linux cree par l'attaquant (uid 1001) puis ajoute au groupe wheel,EV-009;EV-010,alerts.json 100131/100139 ; /etc/passwd server,confirme
-IOC-106,cle_publique,ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKaliAttackTestKeyInjectionDeSecuCorp2026,Cle d'attaque ajoutee a /root/.ssh/authorized_keys (server),EV-012,alerts.json 100136 ; fichier cible,confirme
+IOC-105,compte,backdoor,Compte Linux cree par l'attaquant (uid 1002) puis ajoute au groupe wheel,EV-009;EV-010,alerts.json 100131/100139 ; /etc/passwd server ; FOR-005,confirme
+IOC-106,cle_publique,ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKaliAttackTestKeyInjectionDeSecuCorp2026,Cle d'attaque ajoutee a /root/.ssh/authorized_keys (server),EV-012,alerts.json 100136 ; fichier cible ; FOR-005,confirme
+IOC-107,sha256,a1bb04c91435860fb7792f753ddb5053868d9645980eb99ddd7c924648b9212f,Webshell PHP info.php / info2.php depose dans /usr/share/nginx/html (server),EV-020,FOR-005 (listing disque Server),confirme
+IOC-108,sha256,217fb17ceef0f04c7defbb1d3769c53eff7b81d157ced2d08e814c2b71d23b30,Webshell PHP test_shell.php / web.php depose dans /usr/share/nginx/html (server),EV-013,FOR-005 (listing disque Server),confirme
+IOC-109,sha256,63521cf19b0f960fdbb9970fb986c313e24adcbdec509892779c5d459aa2a718,Fichier /root/.ssh/authorized_keys modifie (cle attaque@kali-ceh-blue),EV-012,FOR-005 (listing disque Server) ; 100136,confirme

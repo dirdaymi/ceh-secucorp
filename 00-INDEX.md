@@ -6,8 +6,8 @@ tags: [siem, forensique, index]
 
 **Société fictive :** SecuCorp · **Équipe :** Abdel-hamid Mahamat LOUKI & Soufiane Majd · **SIEM :** Wazuh · **Année :** 2026-2027
 
-> [!warning] Dépôt remis à plat le 2026-12-25
-> La simulation Red/Blue n'a pas été exécutée ; le rapport L1 est un brouillon non validé. Ancienne référence : `Rapport-incident.md` supprimé. Voir `AUDIT-REMEDIATION-2026-12-25.md` et `01-Architecture/Valeurs-de-reference.md` (source unique, réseau réel `10.10.0.0/24`, 5 clones).
+> [!important] Statut final au 2026-12-30 — exécution terminée, rapport L1 final
+> Remédiation du 2026-12-25, exécution live P0–P4 des 2026-12-26/27 et campagne de captures/analyses forensiques du 2026-12-28/30 terminées. Rapport L1 final : `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` (+ `latex/main.tex`, `L1-rapport-incident.md`). Preuves : `captures/INDEX.md` (SOC-001..006, ATT-001..008, FOR-001..006, VM-001..006) ; exigences : `EXIGENCES_ET_TACHES.md`. Journal d'exécution : `AUDIT-REMEDIATION-2026-12-25.md` §8. Ancienne référence `Rapport-incident.md` supprimée. Source unique des valeurs : `01-Architecture/Valeurs-de-reference.md`.
 >
 > [!important] Par où commencer
 > 1. Lire [[Valeurs-de-reference]] : c'est la **source unique** de toutes les adresses, noms, ports et tailles RAM.
@@ -53,9 +53,9 @@ Le rapport final, la cartographie MITRE, l'impact, les recommandations et la sou
 - [[Depot-GitHub]] — arborescence, branches, commits, PR, ce qui ne doit **jamais** être versionné
 
 ### 4. Livrables (L1 à L7)
-- [[Modele-rapport-incident]] — L1, structure imposée en 14 sections, prête à remplir
-- `docs/04-Livrables/L1-rapport-incident.md` — L1, gabarit (brouillon non validé)
-- `docs/04-Livrables/latex/L1-etat-avancement-INC-2026-001.pdf` — état d'avancement (brouillon non validé)
+- [[Modele-rapport-incident]] — L1, structure imposée en 14 sections (modèle)
+- `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` — **L1 final** (17 p., 2026-12-30), source `docs/04-Livrables/latex/main.tex`, version Markdown `docs/04-Livrables/L1-rapport-incident.md`
+- `docs/04-Livrables/latex/L1-etat-avancement-INC-2026-001.pdf` — état d'avancement historique (brouillon 2026-12-25, remplacé par le rapport final)
 - [[Fiche-chaine-tracabilite]] — L6, une fiche par preuve (modèle)
 - [[Modeles-timeline-IoC]] — L4 et L5 : colonnes CSV, conversion STIX 2.1
 - [[Plan-soutenance]] — L7, 20 minutes minutées

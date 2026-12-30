@@ -1,0 +1,143 @@
+{
+  "name": "SecuCorp INC-2026-001 - techniques observees (2026-12-26)",
+  "versions": {
+    "attack": "14",
+    "navigator": "4.9.1",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Calque ATT&CK Navigator de l'exercice controle INC-2026-001. Vert = technique observee et detectee par Wazuh (regles SecuCorp). Rouge = technique observee non detectee (nmap, aucune telemetrie reseau). Source : forensics/evidence/Timeline-UTC.csv, captures/SOC/ATT-*, captures/SOC/SOC-005/006.",
+  "filters": {
+    "platforms": ["Linux"]
+  },
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "aggregateFunction": "average",
+    "showID": true,
+    "showName": true,
+    "showAggregateScores": false,
+    "countUnscored": false
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1046",
+      "tactic": "discovery",
+      "color": "#c62828",
+      "comment": "nmap -sV depuis Kali (EV-001, ATT-001) : aucune detection (pas d'agent sur Metasploitable2, pas de sonde reseau).",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "credential-access",
+      "color": "#2e7d32",
+      "comment": "Brute force SSH hydra (EV-002/004/005/006) : 18 alertes 100120 + 2 alertes de correlation 100101 (ATT-002c).",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1078",
+      "tactic": "initial-access",
+      "color": "#2e7d32",
+      "comment": "Connexion SSH reussie de louki depuis 10.10.0.40 apres brute force (EV-007) : alerte 100103.",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1190",
+      "tactic": "initial-access",
+      "color": "#2e7d32",
+      "comment": "Requete SQLi UNION SELECT sur le vhost nginx (EV-008, EV-014) : alertes 100110 et 100201.",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1505.003",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "Webshells PHP dans /usr/share/nginx/html : cmd.php, test_shell.php, web.php, info.php, info2.php (EV-013/015/016/020, FOR-005) : 100111, 100202, 100203, quarantaine AR.",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1136.001",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "Creation du compte local backdoor uid 1002 (EV-009, FOR-005) : alerte 100131.",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1098",
+      "tactic": "privilege-escalation",
+      "color": "#2e7d32",
+      "comment": "Ajout de backdoor au groupe wheel (EV-010) : alerte 100139.",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1053.003",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "Crontab louki @reboot (EV-011) et cron root */5 * * * * /tmp/test.sh (FOR-004, FOR-005) : alerte 100134.",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1098.004",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "Cle ssh-ed25519 attaque@kali-ceh-blue dans /root/.ssh/authorized_keys (EV-012, FOR-005) : alerte 100136.",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1070.001",
+      "tactic": "defense-evasion",
+      "color": "#2e7d32",
+      "comment": "Effacement de /var/log/secure (EV-021) : alerte 100137, fichier regenere par rsyslog.",
+      "enabled": true,
+      "score": 1
+    },
+    {
+      "techniqueID": "T1204.002",
+      "tactic": "execution",
+      "color": "#2e7d32",
+      "comment": "Depot d'eicar_test.com et scan YARA Active Response (EV-019, EV-022, FOR-001, FOR-006) : alertes 100140.",
+      "enabled": true,
+      "score": 1
+    }
+  ],
+  "gradient": {
+    "colors": ["#2e7d32", "#c62828"],
+    "minValue": 0,
+    "maxValue": 1
+  },
+  "legendItems": [
+    {
+      "label": "Observee et detectee par Wazuh",
+      "color": "#2e7d32"
+    },
+    {
+      "label": "Observee non detectee",
+      "color": "#c62828"
+    }
+  ],
+  "metadata": [
+    {
+      "name": "Exercice",
+      "value": "SecuCorp INC-2026-001 (simulation controlee 2026-12-26)"
+    },
+    {
+      "name": "Sources",
+      "value": "forensics/evidence/Timeline-UTC.csv ; captures/SOC/ ; captures/FORENSIC/"
+    }
+  ],
+  "links": [],
+  "showTacticRowBackground": false,
+  "tacticRowBackground": "#dddddd",
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}

@@ -1,7 +1,8 @@
 % =============================================================================
 % main.tex - SecuCorp INC-2026-001
 % RAPPORT D'INCIDENT L1 (final) - simulation controlee executee les
-% 2026-12-26 et 2026-12-27 dans le lab VMware SecuCorp-Clones.
+% 2026-12-26 et 2026-12-27 dans le lab VMware SecuCorp-Clones, suivie de la
+% campagne de captures et d'analyses forensiques du 2026-12-28 au 2026-12-30.
 % A compiler avec pdflatex (2 passes) -> L1-rapport-incident-INC-2026-001.pdf
 % =============================================================================
 \documentclass[12pt,a4paper]{report}
@@ -37,15 +38,18 @@
 \titleformat{\chapter}{\color{secucorpblue}\normalfont\Large\bfseries}{\thechapter}{1em}{}
 \titleformat{\section}{\color{secucorpblue}\normalfont\large\bfseries}{\thesection}{1em}{}
 
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\emergencystretch}{2em}
+
 \begin{document}
 
 \begin{titlepage}
 \centering
-\vspace*{2cm}
+\vspace*{1.6cm}
 {\color{secucorpblue}\Huge \textbf{Rapport d'incident}}\\[0.5cm]
 {\color{secucorpblue}\LARGE \textbf{INC-2026-001}}\\[1cm]
 {\Large Simulation contrôlée d'attaque et validation du SOC Wazuh}\\[0.8cm]
-{\large Ce rapport couvre l'exécution réelle des phases P0 à P4 les 26 et 27 décembre 2026}\\[2cm]
+{\large Ce rapport couvre l'exécution réelle des phases P0 à P4 les 26 et 27 décembre 2026, complétée par la campagne de captures et d'analyses forensiques du 28 au 30 décembre 2026}\\[1.6cm]
 \begin{tabular}{ll}
 \textbf{Incident} & INC-2026-001 (exercice planifié, scénario contrôlé) \\
 \textbf{Lab} & 5 clones VMware \texttt{-ceh-blue}, VMnet10 \texttt{10.10.0.0/24} (host-only) \\
@@ -54,10 +58,10 @@
 \textbf{Attaquant} & \texttt{kali-ceh-blue} (10.10.0.40) \\
 \textbf{Forensique} & \texttt{sift-secucorp-ceh-blue} (10.10.0.11) \\
 \textbf{Statut} & Exécution réelle terminée ; rapport final \\
-\textbf{Date} & 2026-12-27 \\
+\textbf{Version} & 1.0 finale --- 2026-12-30 \\
 \end{tabular}
 \vfill
-{\small Document généré depuis le dépôt \texttt{ceh-secucorp} — preuves : \texttt{captures/SOC/}, \texttt{captures/FORENSIC/}, \texttt{C:\textbackslash Evidence\textbackslash SecuCorp\textbackslash}}
+{\small Document généré depuis le dépôt \texttt{ceh-secucorp} --- preuves : \texttt{captures/SOC/}, \texttt{captures/FORENSIC/}, \texttt{captures/VM/}, \texttt{C:\textbackslash Evidence\textbackslash SecuCorp\textbackslash}}
 \end{titlepage}
 
 \tableofcontents
@@ -74,57 +78,90 @@ dépôt de webshell, exfiltration simulée (SQLi) et effacement de traces.
 14 règles SecuCorp (plages 100100--100299) se sont déclenchées, la corrélation
 brute force a fonctionné, la liste d'IoC a détecté l'IP et les hashes de l'attaquant,
 et la chaîne Active Response YARA a mis en quarantaine les artefacts malveillants.
+Les alertes sont visibles dans le tableau de bord Wazuh (Endpoints, Threat Hunting,
+module MITRE ATT\&CK) et dans les journaux horodatés.
 
 \textbf{Réponse} : les artefacts ont été mis en quarantaine par l'Active Response,
 l'attaque a été stoppée à la fin de la fenêtre, les cibles ont été suspendues puis
 acquises (disque + mémoire, empreintes vérifiées), et l'analyse a été réalisée sur
-copies depuis la station SIFT.
+copies depuis la station SIFT (intégrité, YARA, ClamAV, Volatility 3, Plaso, listing
+disque en lecture seule).
 
 \textbf{Faits marquants} :
 \begin{itemize}
-  \item 18 échecs SSH mesurés, corrélation \texttt{100101} (8 échecs/120 s) déclenchée ;
+  \item 18 échecs SSH mesurés, corrélation \texttt{100101} (8 échecs/120 s) déclenchée 2 fois ;
   \item connexion réussie \emph{après} brute force détectée (\texttt{100103}, niveau 13, mail) ;
   \item persistance complète détectée : compte \texttt{backdoor} (\texttt{100131}),
         ajout au groupe wheel (\texttt{100139}), crontab (\texttt{100134}),
         \texttt{authorized\_keys} (\texttt{100136}) ;
-  \item webshell déposé dans le webroot détecté par FIM (\texttt{100111}/\texttt{100203})
-        et par la liste d'IoC de hashes (\texttt{100202}) ;
-  \item SQLi détectée (\texttt{100110}) et IP attaquante listée (\texttt{100201}, 11 alertes) ;
+  \item webshell déposé dans le webroot détecté par FIM (\texttt{100111} 4 alertes,
+        \texttt{100203}) et par la liste d'IoC de hashes (\texttt{100202}, 9 alertes) ;
+  \item SQLi détectée (\texttt{100110}, 3 alertes) et IP attaquante listée (\texttt{100201}, 11 alertes) ;
   \item effacement de \texttt{/var/log/secure} détecté (\texttt{100137}, T1070.001) ;
-  \item Active Response YARA : 4 fichiers mis en quarantaine, détection
-        \texttt{eicar\_test\_file} confirmée puis remontée en alerte \texttt{100140}.
+  \item Active Response YARA : 4 artefacts mis en quarantaine, détection
+        \texttt{eicar\_test\_file} confirmée puis remontée en alerte \texttt{100140} (3 alertes) ;
+  \item analyse forensique : Volatility 3 sur la mémoire du Server (162 processus,
+        sockets nginx/sshd/wazuh-agentd) et de Kali (223 processus), timeline Plaso
+        de 257\,178 événements, listing du webroot et des comptes sur l'image disque,
+        ClamAV \texttt{Eicar-Test-Signature FOUND} sur les copies de quarantaine.
 \end{itemize}
 
 \chapter{Périmètre et architecture}
 
 \section{Lab réel}
 
-\begin{tabularx}{\textwidth}{lXl}
+\begin{tabularx}{\textwidth}{lYl}
 \toprule
 Clone & Rôle & Réseau \\
 \midrule
 \texttt{siem-secucorp-ceh-blue} & Wazuh 4.11.2 all-in-one (Manager, Indexer, Dashboard, Filebeat) & 10.10.0.10/24 \\
-\texttt{sift-secucorp-ceh-blue} & Station forensique (SIFT) & 10.10.0.11/24 \\
-\texttt{Server-ceh-blue} & Cible AlmaLinux 9.5 (nginx 1.20.1, SSH) — agent 005 \texttt{Active} & 10.10.0.5/24 \\
-\texttt{Metasploitable2-Linux-ceh-blue} & Cible vulnérable — \textbf{sans agent} (pas de paquet Wazuh i386) & 10.10.0.20/24 \\
+\texttt{sift-secucorp-ceh-blue} & Station forensique (SIFT) --- agent 006 \texttt{Active} & 10.10.0.11/24 \\
+\texttt{Server-ceh-blue} & Cible AlmaLinux 9.5 (nginx 1.20.1, SSH) --- agent 005 \texttt{Active} & 10.10.0.5/24 \\
+\texttt{Metasploitable2-Linux-ceh-blue} & Cible vulnérable --- \textbf{sans agent} (pas de paquet Wazuh i386) & 10.10.0.20/24 \\
 \texttt{kali-ceh-blue} & Attaquant contrôlé (équipe rouge) & 10.10.0.40/24 \\
 \bottomrule
 \end{tabularx}
 
 Réseau host-only VMnet10, aucune route par défaut, aucune sortie Internet
 (vérifiée depuis Kali). Snapshots \texttt{J0-reference} pris sur Server, Kali et
-Metasploitable2 \emph{avant} l'attaque.
+Metasploitable2 \emph{avant} l'attaque (\texttt{VM-006}). Les consoles VMware des
+5 clones ont été capturées : bureau SIFT (\texttt{VM-001}), tty1 SIEM
+(\texttt{VM-002}), invite Metasploitable2 (\texttt{VM-003}), console AlmaLinux 9.5
+du Server (\texttt{VM-004}) et écran de login SDDM de Kali (\texttt{VM-005}).
 
 \section{Agents Wazuh}
 
 Après rotation des secrets, les agents ont été ré-enrôlés :
 \texttt{005 server} (groupe \texttt{linux-web}) et \texttt{006 sift}
-(groupe \texttt{forensic}), tous deux \texttt{Active}. La configuration des agents
-(FIM, journaux) est poussée par le Manager via \texttt{etc/shared/linux-web/agent.conf} :
-FIM temps réel sur \texttt{/usr/share/nginx/html}, \texttt{/var/www/html},
+(groupe \texttt{forensic}), tous deux \texttt{Active} (\texttt{SOC-001},
+\texttt{SOC-004}). La configuration des agents (FIM, journaux) est poussée par le
+Manager via \texttt{etc/shared/linux-web/agent.conf} : FIM temps réel sur
+\texttt{/usr/share/nginx/html}, \texttt{/var/www/html},
 \texttt{/var/spool/cron}, \texttt{/root/.ssh}, \texttt{/var/log} ; collecte des
 journaux \texttt{secure}, \texttt{messages}, \texttt{cron}, \texttt{nginx/access.log}
 et du journal des Active Responses.
+
+Metasploitable2 reste sans agent (aucun paquet Wazuh 4.11.2 i386 disponible) : la
+cible n'est donc pas supervisée, ce qui explique l'absence de détection de la
+reconnaissance \texttt{nmap} (\texttt{ATT-001}).
+
+\chapter{Tableau de bord SOC et consoles}
+
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+Preuve & Contenu vérifié \\
+\midrule
+\texttt{SOC-004} & Wazuh Dashboard, module Endpoints : \textbf{Agents (2)} --- 005 \texttt{server} (10.10.0.5, AlmaLinux 9.5, \texttt{linux-web}, v4.11.2) et 006 \texttt{sift} (10.10.0.11, Ubuntu 24.04.4 LTS, \texttt{forensic}, v4.11.2), actifs ; 0 déconnecté \\
+\texttt{SOC-005-01} & Threat Hunting / Events, \texttt{manager.name: siem} : \texttt{rule.id: 100101} --- 2 occurrences (brute force SSH) \\
+\texttt{SOC-005-02} & \texttt{rule.id: 100103} --- succès SSH après brute force \\
+\texttt{SOC-005-03} & \texttt{rule.id: 100111 or 100203} --- webshell dans le webroot \\
+\texttt{SOC-005-04} & \texttt{rule.id: 100140} --- 3 occurrences (YARA via Active Response) \\
+\texttt{SOC-005-05} & \texttt{rule.id: 100137} --- effacement de journal \\
+\texttt{SOC-006} & Module MITRE ATT\&CK : évolution des alertes, top tactiques, techniques par agent (\texttt{server}, \texttt{siem}, \texttt{sift}) sur la fenêtre 26 au 28 décembre \\
+\texttt{SOC-002} & \texttt{wazuh-logtest} : validation des règles 100120, 100101, 100103, 100110, 100131, 100134, 100140, 100202, 100203 \\
+\texttt{SOC-003} & Règles, décodeur, listes CDB compilées et bloc Active Response déployés \\
+\bottomrule
+\end{tabularx}
 
 \chapter{Chronologie de l'attaque (UTC)}
 
@@ -137,73 +174,89 @@ horodatages de référence = Manager. Les éventuels écarts d'horloge des cible
 Horodatage & Acteur & Événement \\
 \midrule
 \endhead
-26/12 04:27 & Kali & Reconnaissance \texttt{nmap -sV} des cibles 10.10.0.5 et 10.10.0.20 \\
-26/12 05:08 & Kali & Brute force SSH \#1 (10 essais) — non détecté (horloges désynchronisées, corrigé ensuite) \\
-26/12 06:28 & Kali & Brute force SSH \#2 après resynchronisation des horloges \\
-26/12 08:09 & SIEM & \textbf{100120} ×18 puis \textbf{100101} : 8 échecs/120 s depuis 10.10.0.40 \\
-26/12 09:29 & Kali & Connexion SSH réussie de \texttt{louki} → \textbf{100103} (niveau 13) \\
-26/12 10:09 & Kali & Requête SQLi \texttt{UNION SELECT} sur le vhost → \textbf{100110} \\
+26/12 04:27 & Kali & Reconnaissance \texttt{nmap -sV} des cibles 10.10.0.5 et 10.10.0.20 (\texttt{ATT-001}) \\
+26/12 05:08 & Kali & Brute force SSH \#1 (10 essais) --- non détecté (horloges désynchronisées, corrigé ensuite) \\
+26/12 06:19 & Opérateur & Resynchronisation de l'horloge du Server (écart d'environ 11 min) \\
+26/12 06:28 & Kali & Brute force SSH \#2 après resynchronisation des horloges (\texttt{ATT-002b}) \\
+26/12 08:09 & SIEM & \textbf{100120} $\times$18 puis \textbf{100101} (2 fois) : 8 échecs/120 s depuis 10.10.0.40 (\texttt{ATT-002c}) \\
+26/12 09:29 & Kali & Connexion SSH réussie de \texttt{louki} $\to$ \textbf{100103} (niveau 13) (\texttt{ATT-004}) \\
+26/12 10:09 & Kali & Requête SQLi \texttt{UNION SELECT} sur le vhost $\to$ \textbf{100110} \\
 26/12 10:43 & Kali & Persistance : \texttt{useradd backdoor} (\textbf{100131}), \texttt{gpasswd wheel}
 (\textbf{100139}), crontab \texttt{@reboot} (\textbf{100134}), \texttt{authorized\_keys}
-(\textbf{100136}) ; dépôt \texttt{test\_shell.php} et \texttt{eicar\_test.com} \\
-26/12 16:33--19:16 & SIEM & FIM webroot activé → \textbf{100202} (hash), \textbf{100203} (nom \texttt{cmd.php}),
-\textbf{100201} (IP attaquante, 11 alertes) \\
+(\textbf{100136}) ; dépôt \texttt{test\_shell.php} et \texttt{eicar\_test.com} (\texttt{ATT-005}) \\
+26/12 16:33--19:16 & SIEM & FIM webroot activé $\to$ \textbf{100202} (hash), \textbf{100203} (nom \texttt{cmd.php}),
+\textbf{100201} (IP attaquante, 11 alertes) (\texttt{ATT-006/007}) \\
 26/12 21:24--21:44 & Server & Active Response YARA : 2 exécutions automatiques, quarantaine de
-\texttt{cmd.php} et \texttt{test\_shell.php} (règles YARA alors défectueuses — corrigé) \\
-26/12 21:35 & SIEM & \textbf{100140} : \texttt{YARA\_MATCH} remonté par le pipeline AR → décodeur → règle \\
+\texttt{cmd.php} et \texttt{test\_shell.php} (règles YARA alors défectueuses --- corrigé) \\
+26/12 21:35 & SIEM & \textbf{100140} : \texttt{YARA\_MATCH} remonté par le pipeline AR $\to$ décodeur $\to$ règle \\
 26/12 22:34 & SIEM & \textbf{100111} : nouveau fichier PHP \texttt{info2.php} dans le webroot \\
-26/12 22:43 & SIEM & \textbf{100137} : effacement de \texttt{/var/log/secure} (T1070.001) —
+26/12 22:43 & SIEM & \textbf{100137} : effacement de \texttt{/var/log/secure} (T1070.001) ---
 fichier régénéré par rsyslog \\
 26/12 23:07 & Server & AR (pipeline complet) : quarantaine d'\texttt{eicar\_test.com} +
-YARA \texttt{eicar\_test\_file} → \textbf{100140} \\
+YARA \texttt{eicar\_test\_file} $\to$ \textbf{100140} (3e alerte) (\texttt{FOR-001}) \\
 26/12 23:07--23:10 & Opérateur & Acquisition Server + Kali (disques + mémoire, SHA-256 vérifiés) \\
-27/12 00:38 & SIFT & Analyse sur copies : intégrité OK, YARA \texttt{eicar\_test\_file} confirmé \\
+27/12 00:38 & SIFT & Analyse sur copies : intégrité OK, YARA \texttt{eicar\_test\_file} confirmé (\texttt{FOR-001}) \\
+28/12--30/12 & SIFT & Analyses complémentaires sur copies : Volatility 3 Server et Kali (\texttt{FOR-002}, \texttt{FOR-003}),
+Plaso 257\,178 événements (\texttt{FOR-004}), listing disque et webroot (\texttt{FOR-005}), ClamAV (\texttt{FOR-006}) \\
+30/12 01:48 & SIFT & ClamAV 1.4.3 : \texttt{Eicar-Test-Signature FOUND} sur la copie en quarantaine \\
 \bottomrule
 \end{longtable}
 
 \chapter{Détections validées}
 
-\begin{longtable}{p{1.6cm}p{6.2cm}p{1.2cm}p{6.2cm}}
+\begin{longtable}{p{1.4cm}p{6.0cm}p{1.0cm}p{1.2cm}p{5.4cm}}
 \toprule
-Règle & Détection & Niveau & Preuve \\
+Règle & Détection & Niveau & Alerte(s) & Preuve \\
 \midrule
 \endhead
-100101 & Brute force SSH (8 échecs/120 s, même IP) & 10 & \texttt{ATT-002c}, alerts.json \\
-100103 & Succès après brute force & 13 & \texttt{ATT-004} \\
-100110 & Requête web suspecte (SQLi) & 8 & \texttt{ATT-005/006} \\
-100111 & Nouveau PHP dans le webroot (FIM) & 12 & \texttt{info2.php} \\
-100120 & Échec d'authentification SSH & 5 & 18 alertes \\
-100131 & Création de compte Linux & 8 & \texttt{backdoor} \\
-100134 & Modification crontab & 10 & \texttt{@reboot} \\
-100136 & \texttt{authorized\_keys} (FIM) & 11 & clé d'attaque \\
-100137 & Effacement de journal (FIM) & 13 & \texttt{/var/log/secure} \\
-100139 & Ajout à un groupe & 12 & \texttt{gpasswd wheel} \\
-100140 & YARA via Active Response & 13 & 3 alertes, \texttt{eicar\_test\_file} \\
-100201 & IoC IP (liste CDB) & 12 & 10.10.0.40 — 11 alertes \\
-100202 & IoC SHA-256 (liste CDB) & 13 & webshell/EICAR — 9 alertes \\
-100203 & Nom de webshell connu (FIM) & 13 & \texttt{cmd.php} \\
+100101 & Brute force SSH (8 échecs/120 s, même IP) & 10 & 2 & \texttt{ATT-002c}, \texttt{SOC-005-01}, \texttt{ATT-008} \\
+100103 & Succès après brute force & 13 & 1 & \texttt{ATT-004}, \texttt{SOC-005-02} \\
+100110 & Requête web suspecte (SQLi) & 8 & 3 & \texttt{ATT-005/006} \\
+100111 & Nouveau PHP dans le webroot (FIM) & 12 & 4 & \texttt{info2.php}, \texttt{SOC-005-03} \\
+100120 & Échec d'authentification SSH & 5 & 18 & \texttt{ATT-002/002c}, \texttt{ATT-008} \\
+100131 & Création de compte Linux & 8 & 1 & \texttt{backdoor} (\texttt{ATT-005}) \\
+100134 & Modification crontab & 10 & 1 & \texttt{@reboot} (\texttt{ATT-005}) \\
+100136 & \texttt{authorized\_keys} (FIM) & 11 & 1 & clé d'attaque (\texttt{ATT-005}) \\
+100137 & Effacement de journal (FIM) & 13 & 1 & \texttt{/var/log/secure}, \texttt{SOC-005-05} \\
+100139 & Ajout à un groupe & 12 & 1 & \texttt{gpasswd wheel} (\texttt{ATT-005}) \\
+100140 & YARA via Active Response & 13 & 3 & \texttt{ATT-008}, \texttt{FOR-001}, \texttt{SOC-005-04} \\
+100201 & IoC IP (liste CDB) & 12 & 11 & 10.10.0.40 (\texttt{ATT-008}) \\
+100202 & IoC SHA-256 (liste CDB) & 13 & 9 & webshell/EICAR (\texttt{ATT-008}) \\
+100203 & Nom de webshell connu (FIM) & 13 & 1 & \texttt{cmd.php} (\texttt{ATT-006}) \\
 \bottomrule
 \end{longtable}
 
-Les règles Windows/Sysmon (100102, 100104--109, 100112--113, 100121, 130, 132--133,
-100204) restent \textbf{non testables} : aucune VM Windows dans le lab (choix
-documenté dans \texttt{Valeurs-de-reference.md}).
+Les règles Windows/Sysmon (100102, 100104--109, 100112--113, 100121, 100130,
+100132--133, 100204) restent \textbf{non testables} : aucune VM Windows dans le lab
+(choix documenté dans \texttt{Valeurs-de-reference.md}).
 
-\section{Active Response YARA}
+\chapter{Active Response YARA}
 
 Chaîne exécutée : alerte FIM/IoC (\texttt{rules\_id} \texttt{100111,100202,100203})
-→ AR \texttt{secucorp-yara-scan} sur l'agent → copie en quarantaine
-(\texttt{/var/ossec/quarantine/}) → scan YARA (\texttt{secucorp\_malware.yar}) →
-\texttt{logger -t yara-ar} → décodeur \texttt{secucorp-yara-ar} → alerte \textbf{100140}.
+$\to$ AR \texttt{secucorp-yara-scan} sur l'agent $\to$ copie en quarantaine
+(\texttt{/var/ossec/quarantine/}) $\to$ scan YARA (\texttt{secucorp\_malware.yar})
+$\to$ \texttt{logger -t yara-ar} $\to$ décodeur \texttt{secucorp-yara-ar} $\to$ alerte
+\textbf{100140}.
 
-4 artefacts mis en quarantaine. Correction en cours d'exercice d'une erreur dans le
-fichier de règles YARA (\texttt{\$\_\_POST} non défini) : les 2 premières exécutions
-automatiques ont scanné avec des règles défectueuses (journalisé), puis la chaîne
-complète a été revalidée avec détection \texttt{eicar\_test\_file}.
+4 artefacts mis en quarantaine, conservés intacts et vérifiés par SHA-256 sur les
+copies SIFT (\texttt{FOR-001}) :
+\texttt{cmd.php} variante 24 o (\texttt{459b7f2c\ldots 2183}),
+\texttt{cmd.php} et \texttt{test\_shell.php} (\texttt{dac371a9\ldots b1a3}),
+\texttt{eicar\_test.com} (\texttt{275a021b\ldots fd0f}).
+
+Correction en cours d'exercice d'une erreur dans le fichier de règles YARA
+(\texttt{\$\_\_POST} non défini) : les 2 premières exécutions automatiques ont scanné
+avec des règles défectueuses (journalisé dans \texttt{ATT-008}), puis la chaîne
+complète a été revalidée avec détection \texttt{eicar\_test\_file}. Le scan ClamAV
+1.4.3 des copies de quarantaine sur SIFT (\texttt{FOR-006}) confirme la détection :
+4 fichiers scannés, 1 infecté, \texttt{Eicar-Test-Signature FOUND} ; YARA
+\texttt{eicar\_test\_file} est confirmé sur le même fichier. Les contenus PHP des
+webshells (\texttt{@eval(\$\_REQUEST[cmd])}, \texttt{system(\$\_REQUEST[cmd])}) sont
+archivés dans \texttt{FOR-005}.
 
 \chapter{Indicateurs de compromission (observés)}
 
-\begin{tabularx}{\textwidth}{lXl}
+\begin{tabularx}{\textwidth}{lYl}
 \toprule
 Type & Valeur & Contexte \\
 \midrule
@@ -211,14 +264,107 @@ IPv4 & \texttt{10.10.0.40} & IP de l'attaquant (brute force, SQLi, dépôts) \\
 SHA-256 & \texttt{dac371a9c5377e99\ldots b1a3} & Webshell \texttt{test\_shell.php}/\texttt{cmd.php} (quarantaine) \\
 SHA-256 & \texttt{275a021bbfb6489e\ldots fd0f} & EICAR \texttt{eicar\_test.com} (quarantaine) \\
 SHA-256 & \texttt{459b7f2cdca96711\ldots 2183} & Variante \texttt{cmd.php} (quarantaine) \\
-Compte & \texttt{backdoor} (uid 1001, +wheel) & Persistance \\
-Clé SSH & \texttt{attaque@kali-ceh-blue} & Dans \texttt{/root/.ssh/authorized\_keys} \\
+SHA-256 & \texttt{a1bb04c91435860f\ldots 212f} & Webshell \texttt{info.php} / \texttt{info2.php} (\texttt{FOR-005}) \\
+SHA-256 & \texttt{217fb17ceef0f04c\ldots 3b30} & Webshell \texttt{web.php} / \texttt{test\_shell.php} (\texttt{FOR-005}) \\
+SHA-256 & \texttt{63521cf19b0f960f\ldots a718} & \texttt{/root/.ssh/authorized\_keys} modifié (\texttt{FOR-005}) \\
+Compte & \texttt{backdoor} (uid 1002, +wheel) & Persistance (\texttt{FOR-005}) \\
+Clé SSH & \texttt{attaque@kali-ceh-blue} & Dans \texttt{/root/.ssh/authorized\_keys} (\texttt{FOR-005}) \\
 \bottomrule
 \end{tabularx}
 
 Ces indicateurs ont remplacé les indicateurs de test dans les listes CDB
-(\texttt{secucorp-ioc-ip}, \texttt{secucorp-ioc-hash}) puis ont été redéployés —
-c'est ce qui a produit les alertes 100201/100202.
+(\texttt{secucorp-ioc-ip}, \texttt{secucorp-ioc-hash}) puis ont été redéployés ---
+c'est ce qui a produit les alertes 100201/100202. Le détail complet est dans
+\texttt{forensics/evidence/IoC.csv} (IOC-101 à IOC-109).
+
+\chapter{Analyse forensique sur copies}
+
+Toutes les analyses ont été menées sur les copies réalisées après suspension des
+VM, jamais sur les originales.
+
+\section{Mémoire vive --- Volatility 3}
+
+\textbf{Server} (\texttt{FOR-002}) : Volatility 3 Framework 2.28.2 avec un ISF
+généré depuis la section BTF du noyau 5.14.0-503.11.1.el9\_5. Les bannières
+confirment le noyau AlmaLinux attendu. \texttt{linux.pslist} liste 162 processus,
+dont \texttt{systemd}, \texttt{sshd}, \texttt{nginx} (maître + 2 workers),
+\texttt{crond}, les cinq processus Wazuh (\texttt{wazuh-execd}, \texttt{wazuh-agentd},
+\texttt{wazuh-syscheckd}, \texttt{wazuh-logcollector}, \texttt{wazuh-modulesd}) et un
+processus \texttt{active-response} avec \texttt{cat} au moment de l'acquisition.
+\texttt{linux.sockstat} montre \texttt{nginx} en écoute sur 80/443, \texttt{sshd} sur 22
+et \texttt{wazuh-agentd} connecté de \texttt{10.10.0.5} vers \texttt{10.10.0.10:1514}
+(\texttt{ESTABLISHED}), confirmant l'agent actif. \texttt{linux.bash} ne retourne
+aucune commande (tampons vidés ou non capturés) ; \texttt{linux.lsmod} liste
+72 modules.
+
+\textbf{Kali} (\texttt{FOR-003}) : même outil, ISF reconstruit pour le noyau
+\texttt{7.2.15+kali-amd64} ; 223 processus et sockets réduits à \texttt{sshd} sur 22.
+\texttt{linux.lsmod} échoue avec l'ISF reconstruit (\texttt{StructType has no
+attribute: taint\_flag}) --- limitation d'outil documentée, sans incidence sur
+\texttt{pslist}/\texttt{pstree}/\texttt{sockstat}. Les traces d'attaque de Kali
+proviennent des captures \texttt{ATT-*} et de la timeline disque.
+
+\section{Disque --- timeline Plaso et listing}
+
+\textbf{Plaso} (\texttt{FOR-004}) : \texttt{log2timeline} 20260119 sur l'image
+disque du Server (20 Gio, XFS/LVM) produit 257\,178 événements : 134\,987
+\texttt{File stat}, 120\,930 journaux (dont \texttt{/var/log/messages},
+\texttt{/var/log/cron}, \texttt{wtmp}, \texttt{btmp}), 1\,245 sessions UTMP,
+6 lignes \texttt{vsftpd}, 2 lignes SSH. Les extraits ciblés identifient 5 lignes
+\texttt{YARA\_MATCH}, les entrées liées à \texttt{/var/log/secure} et SSH,
+1\,606 événements cron dont 960 pour \texttt{/tmp/test.sh}, les sessions
+\texttt{wtmp}/\texttt{btmp} et 36 fichiers suspects. L'extrait CSV incident
+(59 lignes) est versionné ; la sortie complète (107 Mio) reste hors Git sur SIFT.
+Limite : les dates XFS bigtime et les journaux syslog sans année sont décodés en
+1999 par Plaso ; l'ordre relatif est conservé et les dates de référence sont celles
+de \texttt{FOR-005} et \texttt{ATT-008}.
+
+\textbf{Listing disque} (\texttt{FOR-005}) : TSK 4.11.1 ne lit pas XFS ; l'image a
+donc été montée en lecture seule (\texttt{ro,norecovery}) sur SIFT. Le webroot
+\texttt{/usr/share/nginx/html} contient les fichiers légitimes et six artefacts
+suspects : \texttt{cmd.php}, \texttt{info.php}, \texttt{info2.php},
+\texttt{web.php}, \texttt{test\_shell.php} et \texttt{eicar\_test.com}, avec
+empreintes SHA-256 et contenus PHP complets. \texttt{/etc/passwd} montre les comptes
+\texttt{louki} (uid 1000), \texttt{testuser\_ceh} (uid 1001) et \texttt{backdoor}
+(uid 1002) ; \texttt{/root/.ssh/authorized\_keys} contient la clé
+\texttt{attaque@kali-ceh-blue} ; le cron de \texttt{louki} contient
+\texttt{@reboot /bin/true}, et \texttt{/var/spool/cron/root} une entrée toutes les
+5 minutes vers \texttt{/tmp/test.sh} (également visible dans les 960 événements cron
+de Plaso). Le vhost TLS \texttt{secure.conf} et les répertoires personnels sont
+également archivés.
+
+\section{Antivirus et signatures}
+
+\texttt{FOR-006} : ClamAV 1.4.3 (base du 30/12/2026, avertissement de fraîcheur
+documenté) sur les 4 copies de quarantaine : \texttt{Eicar-Test-Signature FOUND} sur
+\texttt{eicar\_test.com}, 0 autre détection ; SHA-256 recalculés identiques aux
+manifestes. YARA (\texttt{secucorp\_malware.yar}) confirme \texttt{eicar\_test\_file}
+sur le même fichier.
+
+\chapter{Cartographie MITRE ATT\&CK}
+
+\begin{longtable}{p{2.0cm}p{5.2cm}p{4.4cm}p{3.4cm}}
+\toprule
+Technique & Description observée & Détection Wazuh & Preuve \\
+\midrule
+\endhead
+T1046 & Reconnaissance \texttt{nmap} depuis Kali & \textbf{Non détectée} (pas de télémétrie réseau, cible sans agent) & \texttt{ATT-001} \\
+T1110.001 & Brute force SSH (hydra) & 100120, corrélation 100101 & \texttt{ATT-002c}, \texttt{SOC-005-01} \\
+T1078 & Connexion SSH réussie après brute force & 100103 & \texttt{ATT-004}, \texttt{SOC-005-02} \\
+T1190 & SQLi \texttt{UNION SELECT} sur le vhost nginx & 100110, 100201 & \texttt{ATT-005/006} \\
+T1505.003 & Webshells PHP dans le webroot & 100111, 100202, 100203, quarantaine AR & \texttt{ATT-005/006}, \texttt{FOR-005} \\
+T1136.001 & Création du compte \texttt{backdoor} & 100131 & \texttt{ATT-005} \\
+T1098 & Ajout de \texttt{backdoor} au groupe wheel & 100139 & \texttt{ATT-005} \\
+T1053.003 & Crontab \texttt{@reboot} (et cron root \texttt{/tmp/test.sh}) & 100134 ; cron root observé sur disque & \texttt{ATT-005}, \texttt{FOR-004/005} \\
+T1098.004 & Clé SSH d'attaque dans \texttt{authorized\_keys} & 100136 & \texttt{ATT-005}, \texttt{FOR-005} \\
+T1070.001 & Effacement de \texttt{/var/log/secure} & 100137 & \texttt{ATT-008}, \texttt{SOC-005-05} \\
+T1204.002 & Dépôt d'EICAR, scan YARA Active Response & 100140, quarantaine AR & \texttt{FOR-001/006}, \texttt{SOC-005-04} \\
+\bottomrule
+\end{longtable}
+
+Le calque ATT\&CK Navigator correspondant est versionné :
+\path{05-Annexes/attck-navigator-layer-INC-2026-001.json} (11 techniques observées,
+vert si détectée, rouge pour T1046 non détectée).
 
 \chapter{Réponse et conservation des preuves}
 
@@ -226,23 +372,28 @@ c'est ce qui a produit les alertes 100201/100202.
   \item Quarantaine AR des 4 artefacts sur le Server (conservés, originaux non supprimés) ;
   \item fin de la fenêtre d'attaque : Server et Kali \textbf{suspendus} (état mémoire figé) ;
   \item acquisition par \texttt{03-phase-c-acquire.ps1} :
-        \texttt{Server-ceh-blue} (2 disques + 2 Go de mémoire + nvram/vmx) et
-        \texttt{kali-ceh-blue} (idem) — manifestes SHA-256 \emph{source = copie} OK,
-        stockés hors Git dans \texttt{C:\textbackslash Evidence\textbackslash SecuCorp\textbackslash} ;
+        \texttt{Server-ceh-blue} (2 disques + 2 Gio de mémoire + nvram/vmx) et
+        \texttt{kali-ceh-blue} (idem) --- manifestes SHA-256 \emph{source = copie} OK,
+        stockés hors Git dans \path{C:\Evidence\SecuCorp\} ;
+        l'image mémoire du Server est identifiée par
+        SHA-256 \texttt{31dcba34b03a591a8}\allowbreak\texttt{cddb3c8935ef09af7}\allowbreak\texttt{456cb556cf727916}\allowbreak\texttt{813c4ddcfe2e54} ;
   \item restauration des VMs à partir des snapshots \texttt{J0-reference} possible à tout moment ;
   \item analyse sur copies uniquement (SIFT) : intégrité revérifiée avant analyse
-        (\texttt{FOR-001}) ;
+        (\texttt{FOR-001}), puis Volatility 3, Plaso, listing en lecture seule, ClamAV ;
+  \item chaîne de traçabilité détaillée dans \texttt{docs/04-Livrables/L6-fiches-tracabilite.md}
+        (acquisitions ACQ-001/ACQ-002, artefacts, SHA-256 avant/après) ;
   \item recommandations : supprimer le compte \texttt{backdoor} et la clé d'attaque,
-        rotater le mot de passe \texttt{louki}, recharger nginx, restaurer
-        \texttt{/var/log/secure} depuis journald si nécessaire — \emph{à exécuter au
-        moment de la restauration, pas avant la fin de l'analyse}.
+        rotater le mot de passe \texttt{louki}, retirer l'entrée cron root
+        \texttt{/tmp/test.sh}, recharger nginx, restaurer \texttt{/var/log/secure}
+        depuis journald si nécessaire --- \emph{à exécuter au moment de la restauration,
+        pas avant la fin de l'analyse}.
 \end{enumerate}
 
 \chapter{Limites et écarts documentés}
 
 \begin{itemize}
   \item \textbf{Un seul type d'alerte par événement} : lorsque plusieurs règles sœurs
-        partagent un même \texttt{if\_sid}, une seule alerte est émise — comportement
+        partagent un même \texttt{if\_sid}, une seule alerte est émise --- comportement
         Wazuh, à connaître pour l'écriture de règles futures.
   \item \textbf{AR sur événements FIM \texttt{modified}} : déclenchement inconstant
         (2 exécutions automatiques obtenues sur \texttt{added} ; validée aussi en
@@ -251,38 +402,62 @@ c'est ce qui a produit les alertes 100201/100202.
         (modifications seulement) ; l'effacement a été démontré sur
         \texttt{/var/log/secure} lui-même.
   \item \textbf{Horloges} : pas de NTP dans le lab ; le Server dérive après chaque
-        reprise depuis suspension (tools absents) — les horodatages du Manager font foi.
-  \item \textbf{Metasploitable2} : pas d'agent Wazuh (pas de paquet i386) — la cible
-        n'est donc pas surveillée ; attaque recon réussie (nmap) sans détection associée.
-  \item \textbf{Dashboard} : aucune capture d'écran du tableau de bord (compte admin
-        inconnu de la session) ; les preuves SOC reposent sur \texttt{agent\_control -l}
-        et \texttt{alerts.json}.
-  \item \textbf{Analyse mémoire} : les \texttt{.vmem} acquis ne sont pas encore traités
-        par Volatility 3 (post-traitement restant).
+        reprise depuis suspension (tools absents) --- les horodatages du Manager font foi.
+  \item \textbf{Metasploitable2} : pas d'agent Wazuh (pas de paquet i386) --- la cible
+        n'est donc pas surveillée ; la reconnaissance \texttt{nmap} (T1046) n'a pas
+        été détectée.
+  \item \textbf{Règles Windows/Sysmon} : 11 règles présentes dans le jeu de règles mais
+        \textbf{non testables} faute de VM Windows ; elles ne sont pas comptées parmi
+        les 14 règles validées.
+  \item \textbf{VM-005} : console Kali capturée à l'écran de login SDDM (mot de passe
+        utilisateur Kali hors dépôt) ; l'activité Kali est prouvée par \texttt{ATT-*}
+        et \texttt{FOR-003}.
+  \item \textbf{FOR-003} : \texttt{linux.lsmod} échoue avec l'ISF Kali reconstruit ;
+        sans incidence sur \texttt{pslist}/\texttt{pstree}/\texttt{sockstat}.
+  \item \textbf{FOR-004} : dates 1999 (XFS bigtime et journaux syslog sans année) =
+        artefact de décodage Plaso ; ordre relatif conservé, dates de référence
+        \texttt{FOR-005}/\texttt{ATT-008}.
+  \item \textbf{FOR-005} : TSK 4.11.1 ne lit pas XFS ; listing réalisé sur la copie
+        montée en lecture seule.
+  \item \textbf{Images sources} : les \texttt{.vmem}, images disque converties, base
+        \texttt{.plaso} et CSV complet (107 Mio) restent hors Git sur SIFT ; seuls les
+        rapports texte et l'extrait CSV incident sont versionnés.
 \end{itemize}
 
 \chapter{Conclusion}
 
 L'exercice INC-2026-001 a permis de valider \emph{en conditions réelles} la chaîne
 complète attendue d'un SOC : collecte, corrélation, listes d'IoC, FIM, détection de
-webshell, Active Response avec quarantaine, traçabilité des preuves et acquisition
-forensique. 14 règles opérationnelles sur 27 (les 13 restantes sont Windows ou non
-implémentées, documentées comme telles). Les faiblesses découvertes pendant
-l'exercice (règles YARA, couverture FIM de \texttt{/var/log}, fiabilité AR sur
-\texttt{modified}) sont corrigées ou tracées dans le registre d'audit.
+webshell, Active Response avec quarantaine, tableau de bord, traçabilité des preuves,
+acquisition forensique et analyse sur copies (mémoire, disque, timeline, antivirus).
+14 règles opérationnelles sur 25 (les 11 restantes sont Windows et non testables,
+documentées comme telles). Les faiblesses découvertes pendant l'exercice (règles
+YARA, couverture FIM de \texttt{/var/log}, fiabilité AR sur \texttt{modified}) sont
+corrigées ou tracées dans le registre d'audit. Les preuves sont conservées dans
+\texttt{captures/} et \texttt{C:\textbackslash Evidence\textbackslash SecuCorp\textbackslash},
+et le dépôt public ne contient aucun secret.
 
 \appendix
 
 \chapter{Références des preuves}
 
 \begin{itemize}
-  \item \texttt{captures/SOC/} : SOC-001..003, ATT-001..008 (sorties horodatées UTC) ;
-  \item \texttt{captures/FORENSIC/FOR-001} : analyse SIFT des copies de quarantaine ;
+  \item \texttt{captures/INDEX.md} : inventaire complet et limites ;
+  \item \texttt{captures/SOC/} : SOC-001..003, ATT-001..008 (sorties horodatées UTC),
+        SOC-004..006 (captures du dashboard Wazuh : Endpoints, Threat Hunting,
+        MITRE ATT\&CK) ;
+  \item \texttt{captures/FORENSIC/} : FOR-001 (analyse SIFT des copies de quarantaine),
+        FOR-002 (Volatility 3 Server), FOR-003 (Volatility 3 Kali),
+        FOR-004 (timeline Plaso + extrait CSV incident), FOR-005 (listing webroot et
+        comptes sur copie montée en lecture seule), FOR-006 (ClamAV sur quarantaines) ;
+  \item \texttt{captures/VM/} : VM-001..006 (consoles VMware et états/snapshots) ;
   \item \texttt{C:\textbackslash Evidence\textbackslash SecuCorp\textbackslash} :
         acquisitions Server + Kali et leurs manifestes (hors Git) ;
   \item \texttt{forensics/evidence/Timeline-UTC.csv} : chronologie EV-001..EV-025 ;
-  \item \texttt{forensics/evidence/IoC.csv} : IOC-101..IOC-106 ;
-  \item \texttt{AUDIT-REMEDIATION-2026-12-25.md} §8 : journal d'exécution live.
+  \item \texttt{forensics/evidence/IoC.csv} : IOC-101..IOC-109 ;
+  \item \texttt{05-Annexes/attck-navigator-layer-INC-2026-001.json} : calque ATT\&CK Navigator ;
+  \item \texttt{docs/04-Livrables/L6-fiches-tracabilite.md} : chaîne de traçabilité et SHA-256 ;
+  \item \texttt{AUDIT-REMEDIATION-2026-12-25.md} \S 8 : journal d'exécution live.
 \end{itemize}
 
 \end{document}
