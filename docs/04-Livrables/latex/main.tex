@@ -24,35 +24,74 @@
 \usepackage{microtype}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
+\usepackage{tocloft}
 \usepackage{caption}
 \usepackage{listings}
 \usepackage{float}
 \usepackage{textcomp}
-\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{totpages}
+\usepackage[colorlinks=true,linkcolor=secucorpblue,urlcolor=secucorpblue,citecolor=secucorpblue,filecolor=secucorpblue,menucolor=secucorpblue,pdfborder={0 0 0},bookmarksnumbered=true,bookmarksopen=true,pdftitle={INC-2026-001 - Rapport de projet final},pdfauthor={Abdel-hamid Mahamat LOUKI et Soufiane MAJD},pdfsubject={Simulation controlee d'attaque et validation du SOC Wazuh},pdfkeywords={Wazuh, SOC, incident, forensique, MITRE ATT&CK, SecuCorp}]{hyperref}
 \usepackage{xurl}
-\usepackage{lastpage}
 
-\definecolor{secucorpblue}{RGB}{0,51,102}
+\definecolor{secucorpblue}{RGB}{31,56,100}
+\definecolor{secucorpaccent}{RGB}{0,112,116}
 \definecolor{secucorpred}{RGB}{168,24,24}
 
 \graphicspath{{../../../captures/SOC/}{../../../captures/VM/}{../../../captures/FORENSIC/}}
 
+\newcommand{\docname}{INC-2026-001 --- Rapport final}
+
+\renewcommand{\chaptername}{Chapitre}
+\renewcommand{\appendixname}{Annexe}
+\renewcommand{\contentsname}{Table des matières}
+\renewcommand{\listfigurename}{Table des figures}
+\renewcommand{\lstlistingname}{Fichier}
+\renewcommand{\lstlistlistingname}{Liste des fichiers sources annexés}
+\renewcommand{\tablename}{Tableau}
+
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{secucorpblue}SecuCorp --- INC-2026-001 --- Rapport L1}
-\fancyhead[R]{\small CEH Blue Team / Wazuh 4.11.2}
-\fancyfoot[C]{\small Page \thepage\ / \pageref{LastPage}}
+\fancyhead[L]{\scriptsize\color{secucorpblue}\docname}
+\fancyhead[R]{\scriptsize\color{secucorpblue}\leftmark}
+\fancyfoot[C]{\scriptsize\color{secucorpblue}\thepage\ / \ref{TotPages}}
 \renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{secucorpblue}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\scriptsize\color{secucorpblue}\thepage\ / \ref{TotPages}}%
+}
 
-\titleformat{\chapter}{\color{secucorpblue}\normalfont\Large\bfseries}{\thechapter}{1em}{}
-\titleformat{\section}{\color{secucorpblue}\normalfont\large\bfseries}{\thesection}{1em}{}
+\makeatletter
+\renewcommand{\chaptermark}[1]{\markboth{\@chapapp\ \thechapter. #1}{}}
+\titleformat{\chapter}[display]
+  {\normalfont\color{secucorpblue}\raggedleft}
+  {\footnotesize\bfseries\MakeUppercase{\@chapapp\ \thechapter}}
+  {0.7ex}
+  {\LARGE\bfseries}
+  [\vspace{0.6ex}{\color{secucorpblue}\titlerule[0.6pt]}]
+\makeatother
+\titleformat{\section}{\color{secucorpblue}\normalfont\large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\color{secucorpblue}\normalfont\normalsize\bfseries}{\thesubsection}{0.7em}{}
+
+\renewcommand{\cftchapfont}{\bfseries\color{secucorpblue}}
+\renewcommand{\cftchappagefont}{\bfseries\color{secucorpblue}}
+\renewcommand{\cftsecfont}{\color{secucorpblue}}
+\renewcommand{\cftsecpagefont}{\color{secucorpblue}}
+\renewcommand{\cftsubsecfont}{\small\color{secucorpblue}}
+\renewcommand{\cftsubsecpagefont}{\small\color{secucorpblue}}
+\renewcommand{\cfttoctitlefont}{\hfill\color{secucorpblue}\LARGE\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill\null\par\vspace{0.4ex}{\color{secucorpblue}\hrule height 0.6pt}\vspace{0.8em}}
+\renewcommand{\cftloftitlefont}{\hfill\color{secucorpblue}\LARGE\bfseries}
+\renewcommand{\cftafterloftitle}{\hfill\null\par\vspace{0.4ex}{\color{secucorpblue}\hrule height 0.6pt}\vspace{0.8em}}
+\setlength{\cftbeforechapskip}{0.8ex}
+\setlength{\cftbeforesecskip}{0.2ex}
 
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \setlength{\emergencystretch}{2em}
 
-\captionsetup{font=small,labelfont={bf,color=secucorpblue}}
-\renewcommand{\lstlistingname}{Fichier}
-\renewcommand{\lstlistlistingname}{Liste des fichiers sources annexés}
+\captionsetup{font=small,labelfont={bf,color=secucorpblue},labelsep=endash}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
@@ -63,9 +102,9 @@
   showstringspaces=false,
   inputencoding=utf8,
   extendedchars=true,
-  frame=single,
-  rulecolor=\color{secucorpblue!55},
-  backgroundcolor=\color{secucorpblue!3},
+  frame=lines,
+  framesep=2mm,
+  rulecolor=\color{secucorpblue!35},
   captionpos=t,
   tabsize=4,
   upquote=true,
@@ -80,31 +119,71 @@
 \begin{document}
 
 \begin{titlepage}
-\centering
-\vspace*{1.4cm}
-{\color{secucorpblue}\Huge \textbf{Rapport d'incident}}\\[0.5cm]
-{\color{secucorpblue}\LARGE \textbf{INC-2026-001}}\\[1cm]
-{\Large Simulation contrôlée d'attaque et validation du SOC Wazuh}\\[0.8cm]
-{\large Ce rapport couvre l'exécution réelle des phases P0 à P4 les 26 et 27 décembre 2026, complétée par la campagne de captures et d'analyses forensiques du 28 au 30 décembre 2026}\\[1.4cm]
-\begin{tabular}{ll}
-\textbf{Module} & Gestion des incidents et analyse forensique --- Semestre 9, 3A CI-INFO-S \\
-\textbf{Université} & Mundiapolis --- année universitaire 2026-2027 \\
-\textbf{Société fictive} & SecuCorp \\
-\textbf{Auteurs} & Abdel-hamid Mahamat LOUKI \& Soufiane Majd \\
-\textbf{Incident} & INC-2026-001 (exercice planifié, scénario contrôlé) \\
-\textbf{Lab} & 5 clones VMware \texttt{-ceh-blue}, VMnet10 \texttt{10.10.0.0/24} (host-only) \\
-\textbf{SIEM} & Wazuh 4.11.2 all-in-one (\texttt{10.10.0.10}) \\
-\textbf{Cibles} & \texttt{Server} (AlmaLinux 9.5, 10.10.0.5), \texttt{Metasploitable2} (10.10.0.20) \\
-\textbf{Attaquant} & \texttt{kali-ceh-blue} (10.10.0.40) \\
-\textbf{Forensique} & \texttt{sift-secucorp-ceh-blue} (10.10.0.11) \\
-\textbf{Classification} & Confidentiel --- exercice pédagogique \\
-\textbf{Version} & 1.2 finale --- 2026-12-30 (UTC) \\
-\end{tabular}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[secucorpblue] (current page.north west) rectangle ([yshift=-1.15cm]current page.north east);
+  \node[anchor=west,text=white,font=\small\bfseries] at ([xshift=2.3cm,yshift=-0.58cm]current page.north west) {Université Mundiapolis};
+  \node[anchor=east,text=white,font=\small] at ([xshift=-2.3cm,yshift=-0.58cm]current page.north east) {Année universitaire 2026--2027};
+  \fill[secucorpblue] (current page.south west) rectangle ([yshift=0.95cm]current page.south east);
+  \node[anchor=west,text=white,font=\footnotesize] at ([xshift=2.3cm,yshift=0.48cm]current page.south west) {Projet final --- Gestion des incidents et analyse forensique};
+  \node[anchor=east,text=white,font=\footnotesize] at ([xshift=-2.3cm,yshift=0.48cm]current page.south east) {LOUKI \& MAJD};
+\end{tikzpicture}
+
+\begin{center}
+\vspace*{0.9cm}
+{\small\color{secucorpblue} Cycle ingénieur --- Option sécurité}\\[0.25cm]
+{\small\color{secucorpblue} Module : Gestion des incidents et analyse forensique}\\[0.25cm]
+{\small\color{secucorpblue} Semestre 9 --- 3A CI-INFO-S}\\[1.1cm]
+
+{\color{secucorpblue}\rule{0.72\linewidth}{0.6pt}}\\[0.65cm]
+{\color{secucorpblue}\Huge\bfseries INC-2026-001}\\[0.35cm]
+{\color{secucorpblue}\large\bfseries Simulation contrôlée d'attaque et validation du SOC Wazuh}\\[0.45cm]
+{\itshape Détection, réponse automatique et analyse forensique sur un laboratoire VMware isolé}\\[0.65cm]
+{\color{secucorpblue}\rule{0.72\linewidth}{0.6pt}}\\[1.0cm]
+
+{\large\bfseries Rapport de projet final}\\[0.95cm]
+
+{\small\bfseries\color{secucorpblue} Réalisé par}\\[0.25cm]
+{\large Abdel-hamid Mahamat LOUKI}\\[0.15cm]
+{\large Soufiane MAJD}\\[0.95cm]
+
+{\small\bfseries\color{secucorpblue} Professeur encadrant}\\[0.25cm]
+{\large Khalid ELFAHSI}\\[1.1cm]
+
+{\small\color{secucorpblue} Dépôt : \texttt{ceh-secucorp-remediation} --- Version finale du 30 décembre 2026 (UTC)}\\[0.25cm]
+{\small\color{secucorpblue} Classification : Confidentiel --- projet académique}
+\end{center}
 \vfill
-{\small Document généré depuis le dépôt \texttt{ceh-secucorp} --- preuves : \texttt{captures/SOC/}, \texttt{captures/FORENSIC/}, \texttt{captures/VM/}, \texttt{C:\textbackslash Evidence\textbackslash SecuCorp\textbackslash}}
 \end{titlepage}
 
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+\chapter*{Avant-propos}
+\phantomsection
+\addcontentsline{toc}{chapter}{Avant-propos}
+Ce rapport présente le projet final réalisé par \textbf{Abdel-hamid Mahamat LOUKI} et
+\textbf{Soufiane MAJD} dans le cadre du module \emph{Gestion des incidents et analyse
+forensique} (Semestre 9, 3A CI-INFO-S), sous la supervision de
+\textbf{Khalid ELFAHSI}. Il rend compte d'un exercice d'attaque contrôlée mené le
+26 décembre 2026 dans un laboratoire VMware isolé, de sa détection par le SOC Wazuh,
+de la réponse automatique et de l'analyse forensique des copies réalisée jusqu'au
+30 décembre 2026.
+
+Le document suit la structure imposée en quatorze sections : contexte et périmètre,
+architecture du SIEM, méthodologie, détection, analyse détaillée par phase,
+chronologie, cartographie MITRE ATT\&CK, indicateurs de compromission, impact,
+confinement, recommandations et leçons apprises. Chaque section est appuyée par une
+ou plusieurs captures de preuve ; les fichiers sources sont reproduits dans les
+annexes~A à~H.
+
+Toutes les données, machines et identités citées appartiennent au laboratoire fictif
+SecuCorp. Les limites rencontrées sont documentées telles quelles : Metasploitable2
+sans agent Wazuh, absence de VM Windows, et limites des outils forensiques (XFS non
+lu par TSK, dates 1999 dans Plaso, ISF Kali reconstruit).
+
 \chapter*{Historique des versions}
+\phantomsection
 \addcontentsline{toc}{chapter}{Historique des versions}
 \begin{center}
 \begin{tabularx}{\textwidth}{l l Y}
@@ -120,9 +199,15 @@ Version & Date (UTC) & Modification \\
 \end{tabularx}
 \end{center}
 
+\clearpage
 \tableofcontents
+\clearpage
 \listoffigures
+\clearpage
 \lstlistoflistings
+
+\clearpage
+\pagenumbering{arabic}
 
 % =============================================================================
 \chapter{Résumé exécutif}
@@ -169,7 +254,7 @@ Chaque section du présent rapport est appuyée par une ou plusieurs captures
 (Figures et Fichiers annexés) ; le tableau~\ref{tab:preuves-sections} en donne la
 correspondance.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Correspondance entre les 14 sections du rapport et les captures de preuve.}
@@ -196,14 +281,14 @@ correspondance.
 \end{tabularx}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.78\linewidth]{SOC-004_dashboard_agents_20261228.png}
 \caption{Wazuh Dashboard, module Endpoints (capture SOC-004, 2026-12-28) : agents 005 \texttt{server} et 006 \texttt{sift} actifs, 0 déconnecté.}
 \label{fig:soc-004}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.72\linewidth]{SOC-005_dashboard_alertes-04_20261228.png}
 \caption{Wazuh Dashboard, Threat Hunting, \texttt{rule.id: 100140} (capture SOC-005-04, 2026-12-28) : 3 occurrences de détection YARA via Active Response.}
@@ -240,7 +325,7 @@ ont été observés et sont détaillés en section~\ref{sec:detection}.
         aucun secret dans le dépôt, aucune action sur les VM sources ou ARTEX.
 \end{itemize}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Clones VMware du labo réel (VMnet10 host-only, \texttt{10.10.0.0/24}).}
@@ -263,35 +348,35 @@ Les consoles VMware des 5 clones ont été capturées sans retouche
 \texttt{J0-reference} pris avant l'attaque sur Server, Kali et Metasploitable2
 sont attestés par la capture texte \texttt{VM-006} (figure~\ref{fig:vm-006}).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.74\linewidth]{VM-001_sift_console_20261228.png}
 \caption{Console VMware de la station forensique SIFT (capture VM-001, 2026-12-28) : bureau graphique SIFT.}
 \label{fig:vm-001}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.74\linewidth]{VM-002_siem_console_20261228.png}
 \caption{Console VMware du SIEM (capture VM-002, 2026-12-28) : tty1 \texttt{siem login:}.}
 \label{fig:vm-002}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.80\linewidth]{VM-003_metasploitable2_console_20261230.png}
 \caption{Console VMware de Metasploitable2 (capture VM-003, 2026-12-30) : fin de démarrage et invite \texttt{metasploitable login:}.}
 \label{fig:vm-003}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.80\linewidth]{VM-004_server_console_20261230.png}
 \caption{Console VMware du Server (capture VM-004, 2026-12-30) : AlmaLinux 9.5, noyau 5.14.0-503.11.1.el9\_5, invite \texttt{server login:}.}
 \label{fig:vm-004}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.80\linewidth]{VM-005_kali_console_20261230.png}
 \caption{Console VMware de Kali (capture VM-005, 2026-12-30) : écran de login SDDM \texttt{kali-ceh-blue} (mot de passe utilisateur Kali hors dépôt ; limite documentée).}
@@ -312,7 +397,7 @@ montre l'état au moment du ré-enrôlement (005 \texttt{Active}, 006 encore
 \texttt{Disconnected} à 03:40:24Z) ; la capture~\ref{fig:soc-003} montre les règles,
 décodeur, listes CDB et le bloc Active Response déployés.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Sources collectées par groupe d'agents.}
@@ -337,14 +422,14 @@ IDs \texttt{100101--100140}) + 4 règles IoC
 complet des fichiers est annexé (annexe~F). Les 11 règles Windows/Sysmon
 restent inactives faute de VM Windows.
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/soc-001_agents_actifs_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/soc-001_agents_actifs_20261226.txt}
 \caption{Capture texte SOC-001 (2026-12-26T03:40:24Z) : \texttt{wazuh-agent\_control}, agent 005 \texttt{Active}, agent 006 en cours de ré-enrôlement.}
 \label{fig:soc-001}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/soc-003_regles_deployees_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/soc-003_regles_deployees_20261226.txt}
 \caption{Capture texte soc-003 (2026-12-26T03:40:27Z) : règles, décodeur, listes CDB et Active Response déployés sur le Manager.}
 \label{fig:soc-003}
 \end{figure}
@@ -359,7 +444,7 @@ volatilité (mémoire avant disque). Le travail est réalisé \textbf{uniquement
 copies}, avec empreintes SHA-256 avant/après et fiches de chaîne de traçabilité
 (\texttt{docs/04-Livrables/L6-fiches-tracabilite.md}, annexes B et D).
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Outils et versions utilisés.}
@@ -389,14 +474,14 @@ La figure~\ref{fig:for-001} montre la vérification d'intégrité des copies de
 quarantaine sur SIFT avant analyse ; la figure~\ref{fig:vm-006} atteste les
 snapshots \texttt{J0-reference} disponibles pour la restauration.
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/FORENSIC/FOR-001_analyse_sift_copies_quarantaine_20261227.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/FORENSIC/FOR-001_analyse_sift_copies_quarantaine_20261227.txt}
 \caption{Capture texte FOR-001 (2026-12-27T00:38:33Z) : SHA-256 des copies de quarantaine identiques au manifeste source, détection YARA \texttt{eicar\_test\_file} confirmée.}
 \label{fig:for-001}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/VM/VM-006_etats_snapshots_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/VM/VM-006_etats_snapshots_20261230.txt}
 \caption{Capture texte VM-006 (2026-12-30T02:17:21Z) : état \texttt{vmrun list} et snapshots \texttt{J0-reference} (Server, Kali, Metasploitable2).}
 \label{fig:vm-006}
 \end{figure}
@@ -412,7 +497,7 @@ niveau 5), suivis 4 secondes plus tard de la corrélation 100101 (EV-005, EV-006
 ATT-002c, SOC-005-01). Le tableau~\ref{tab:alertes} récapitule les règles
 déclenchées en conditions réelles.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Alertes SecuCorp déclenchées pendant la simulation (2026-12-26).}
@@ -452,41 +537,41 @@ section~9. Les sorties horodatées de la simulation sont reproduites
 figures~\ref{fig:att-002c} et \ref{fig:att-004} ; la synthèse complète des compteurs
 d'alertes est la figure~\ref{fig:att-008}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.70\linewidth]{SOC-005_dashboard_alertes-01_20261228.png}
 \caption{Wazuh Dashboard, Threat Hunting, \texttt{rule.id: 100101} (SOC-005-01, 2026-12-28) : 2 occurrences de corrélation brute force SSH.}
 \label{fig:soc-005-01}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.70\linewidth]{SOC-005_dashboard_alertes-02_20261228.png}
 \caption{Wazuh Dashboard, Threat Hunting, \texttt{rule.id: 100103} (SOC-005-02, 2026-12-28) : succès SSH après brute force.}
 \label{fig:soc-005-02}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.70\linewidth]{SOC-005_dashboard_alertes-05_20261228.png}
 \caption{Wazuh Dashboard, Threat Hunting, \texttt{rule.id: 100137} (SOC-005-05, 2026-12-28) : effacement de journal.}
 \label{fig:soc-005-05}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/ATT-002c_brute_force_final_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/ATT-002c_brute_force_final_20261226.txt}
 \caption{Capture texte ATT-002c (2026-12-26) : sortie \texttt{hydra} et horodatage UTC de la salve détectée (18 alertes 100120, 2 alertes 100101).}
 \label{fig:att-002c}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/ATT-004_bruteforce_puis_succes_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/ATT-004_bruteforce_puis_succes_20261226.txt}
 \caption{Capture texte ATT-004 (2026-12-26) : enchaînement brute force puis succès SSH (\texttt{louki}), à l'origine de 100103 (niveau 13).}
 \label{fig:att-004}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/ATT-008_synthese_alertes_1001xx-1002xx_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/ATT-008_synthese_alertes_1001xx-1002xx_20261226.txt}
 \caption{Capture texte ATT-008 (2026-12-26T22:58:56Z) : synthèse des compteurs d'alertes SecuCorp (100120=18, 100101=2, 100103=1, 100201=11, 100202=9\ldots). La 3e alerte 100140 (23:07:20Z) est postérieure à cette capture et attestée par FOR-001.}
 \label{fig:att-008}
 \end{figure}
@@ -508,8 +593,8 @@ de \texttt{/var/log/secure} (100137) ; réponse automatique par Active Response 
 $\to$ quarantaine de 4 artefacts et alerte 100140 (section~6.5). La figure~\ref{fig:att-005}
 reproduit le journal horodaté de la phase de persistance et de dépôt web.
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/ATT-005_persistance_web_ioc_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/ATT-005_persistance_web_ioc_20261226.txt}
 \caption{Capture texte ATT-005 (2026-12-26) : persistance (compte, groupe, cron, clé SSH), dépôt web et alertes associées.}
 \label{fig:att-005}
 \end{figure}
@@ -530,14 +615,14 @@ sur 80/443, \texttt{sshd} sur 22 et \texttt{wazuh-agentd} connecté de
 confirmant l'agent actif. \texttt{linux.bash} ne retourne aucune commande (tampons
 vidés ou non capturés) ; \texttt{linux.lsmod} liste 72 modules.
 
-\begin{figure}[H]
-\lstinputlisting[firstline=1,lastline=30]{../../../captures/FORENSIC/FOR-002_volatility_server_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=1,lastline=30]{../../../captures/FORENSIC/FOR-002_volatility_server_20261230.txt}
 \caption{Capture texte FOR-002 (extrait lignes 1--30) : en-tête, SHA-256 de l'image, bannières du noyau et début de \texttt{linux.pslist}.}
 \label{fig:for-002-banners}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting[firstline=351,lastline=371]{../../../captures/FORENSIC/FOR-002_volatility_server_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=351,lastline=371]{../../../captures/FORENSIC/FOR-002_volatility_server_20261230.txt}
 \caption{Capture texte FOR-002 (extrait lignes 351--371) : sockets \texttt{AF\_INET} --- nginx 80/443, sshd 22, wazuh-agentd établi vers 10.10.0.10:1514.}
 \label{fig:for-002-sockstat}
 \end{figure}
@@ -552,14 +637,14 @@ attribute: taint\_flag}) --- limitation d'outil documentée, sans incidence sur
 \texttt{pslist}/\texttt{pstree}/\texttt{sockstat}. Les traces d'attaque de Kali
 proviennent des captures \texttt{ATT-*} et de la timeline disque (figure~\ref{fig:for-003-lsmod}).
 
-\begin{figure}[H]
-\lstinputlisting[firstline=1,lastline=22]{../../../captures/FORENSIC/FOR-003_volatility_kali_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=1,lastline=22]{../../../captures/FORENSIC/FOR-003_volatility_kali_20261230.txt}
 \caption{Capture texte FOR-003 (extrait lignes 1--22) : en-tête, noyau Kali 7.2.15 et bannières.}
 \label{fig:for-003-banners}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting[firstline=963,lastline=976]{../../../captures/FORENSIC/FOR-003_volatility_kali_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=963,lastline=976]{../../../captures/FORENSIC/FOR-003_volatility_kali_20261230.txt}
 \caption{Capture texte FOR-003 (extrait lignes 963--976) : \texttt{linux.bash} vide et échec de \texttt{linux.lsmod} (limitation documentée de l'ISF reconstruit).}
 \label{fig:for-003-lsmod}
 \end{figure}
@@ -579,14 +664,14 @@ Limite : les dates XFS bigtime et les journaux syslog sans année sont décodés
 1999 par Plaso ; l'ordre relatif est conservé et les dates de référence sont celles
 de \texttt{FOR-005} et \texttt{ATT-008} (figure~\ref{fig:for-004-limites}).
 
-\begin{figure}[H]
-\lstinputlisting[firstline=70,lastline=103]{../../../captures/FORENSIC/FOR-004_plaso_timeline_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=70,lastline=103]{../../../captures/FORENSIC/FOR-004_plaso_timeline_20261230.txt}
 \caption{Capture texte FOR-004 (extrait lignes 70--103) : matches YARA de l'Active Response, journal \texttt{secure} et exécutions cron récurrentes de \texttt{/tmp/test.sh}.}
 \label{fig:for-004-extrait}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting[firstline=58,lastline=68]{../../../captures/FORENSIC/FOR-004_plaso_timeline_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=58,lastline=68]{../../../captures/FORENSIC/FOR-004_plaso_timeline_20261230.txt}
 \caption{Capture texte FOR-004 (extrait lignes 58--68) : limites de décodage Plaso (dates 1999), compensées par les dates de référence FOR-005/ATT-008.}
 \label{fig:for-004-limites}
 \end{figure}
@@ -604,27 +689,27 @@ la clé \texttt{attaque@kali-ceh-blue} dans \texttt{/root/.ssh/authorized\_keys}
 le cron de \texttt{louki} (\texttt{@reboot /bin/true}) ; la figure~\ref{fig:for-005-cron}
 montre la cron root \texttt{*/5 * * * * /tmp/test.sh} et le vhost TLS \texttt{secure.conf}.
 
-\begin{figure}[H]
-\lstinputlisting[firstline=12,lastline=60]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=12,lastline=60]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
 \caption{Capture texte FOR-005 (extrait lignes 12--60) : listing du webroot, SHA-256 des six artefacts et contenus PHP des webshells.}
 \label{fig:for-005-webroot}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting[firstline=75,lastline=96]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=75,lastline=96]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
 \caption{Capture texte FOR-005 (extrait lignes 75--96) : \texttt{authorized\_keys} (clé \texttt{attaque@kali-ceh-blue}), comptes \texttt{/etc/passwd} (dont \texttt{backdoor} uid 1002) et crontabs.}
 \label{fig:for-005-comptes}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting[firstline=91,lastline=96]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=91,lastline=96]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
 \caption{Capture texte FOR-005 (extrait lignes 91--96) : cron root \texttt{*/5 * * * * /tmp/test.sh} et cron \texttt{louki} \texttt{@reboot /bin/true}.}
 \label{fig:for-005-cron}
 \end{figure}
 
 \section{Fichiers malveillants}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Fichiers malveillants et artefacts de persistance observés sur le Server.}
@@ -664,15 +749,15 @@ confirme la détection : 4 fichiers scannés, 1 infecté,
 sur le même fichier. La base ClamAV portait un avertissement de fraîcheur
 (> 7 jours), documenté.
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/FORENSIC/FOR-006_clamscan_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/FORENSIC/FOR-006_clamscan_20261230.txt}
 \caption{Capture texte FOR-006 (2026-12-30T01:48:02Z) : ClamAV 1.4.3 sur les 4 copies de quarantaine --- \texttt{Eicar-Test-Signature FOUND}, SHA-256 recalculés.}
 \label{fig:for-006}
 \end{figure}
 
 \section{Vérification après révélation : joué / détecté / retrouvé}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Synthèse joué / détecté / retrouvé sur copies.}
@@ -740,14 +825,14 @@ Plaso 257\,178 événements (\texttt{FOR-004}), listing disque et webroot (\text
 \bottomrule
 \end{longtable}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/ATT-001_recon_nmap_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/ATT-001_recon_nmap_20261226.txt}
 \caption{Capture texte ATT-001 (2026-12-26T04:27:14Z) : reconnaissance \texttt{nmap -sV} depuis Kali (aucune détection SIEM : cible sans agent, pas de sonde réseau).}
 \label{fig:att-001}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/ATT-002b_brute_force_ssh_rejeu_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/ATT-002b_brute_force_ssh_rejeu_20261226.txt}
 \caption{Capture texte ATT-002b (2026-12-26T06:28:10Z) : seconde salve de brute force SSH après resynchronisation de l'horloge.}
 \label{fig:att-002b}
 \end{figure}
@@ -787,7 +872,7 @@ agent (\texttt{server}, \texttt{siem}, \texttt{sift}) sur la fenêtre du 26 au
 (Annexe~G) : 11 techniques observées, score 1, vert \texttt{\#2e7d32} si détectée,
 rouge \texttt{\#c62828} pour T1046 non détectée.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.78\linewidth]{SOC-006_dashboard_mitre_20261228.png}
 \caption{Wazuh Dashboard, module MITRE ATT\&CK (capture SOC-006, 2026-12-28) : évolution des alertes, tactiques et techniques par agent.}
@@ -800,7 +885,7 @@ rouge \texttt{\#c62828} pour T1046 non détectée.
 
 Source : \texttt{forensics/evidence/IoC.csv} (IOC-101 à IOC-109, annexe~D).
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Indicateurs de compromission observés (IOC-101 à IOC-109, condensé).}
@@ -830,21 +915,21 @@ de webshell). Le tableau de bord en figure~\ref{fig:soc-005-03} montre les alert
 et \ref{fig:att-007} reproduisent les captures de retrigger FIM/IoC qui ont
 provoqué ces alertes.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.70\linewidth]{SOC-005_dashboard_alertes-03_20261228.png}
 \caption{Wazuh Dashboard, Threat Hunting, \texttt{rule.id: 100111 or 100203} (SOC-005-03, 2026-12-28) : webshell dans le webroot.}
 \label{fig:soc-005-03}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/ATT-006_retrigger_fim_ioc_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/ATT-006_retrigger_fim_ioc_20261226.txt}
 \caption{Capture texte ATT-006 (2026-12-26T16:33:11Z) : retrigger SQLi et FIM webroot (100110, 100201, 100202/100203).}
 \label{fig:att-006}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting{../../../captures/SOC/ATT-007_retrigger_complet_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true]{../../../captures/SOC/ATT-007_retrigger_complet_20261226.txt}
 \caption{Capture texte ATT-007 (2026-12-26T18:49:23Z) : retrigger complet SQLi, FIM webroot et FIM \texttt{/var/log}.}
 \label{fig:att-007}
 \end{figure}
@@ -855,7 +940,7 @@ provoqué ces alertes.
 
 \textbf{Grille d'évaluation de la gravité} (grille explicite du modèle L1) :
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Grille d'évaluation de la gravité.}
@@ -872,7 +957,7 @@ Disponibilité & aucune & dégradée & interruption partielle & interruption tot
 \end{tabular}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Évaluation de l'impact de INC-2026-001.}
@@ -895,14 +980,14 @@ Les preuves de l'impact sur les comptes et la persistance sont les captures
 timeline \texttt{FOR-004} (figure~\ref{fig:for-004-extrait}) ; l'absence de données
 réelles est un choix du labo (données fictives).
 
-\begin{figure}[H]
-\lstinputlisting[firstline=75,lastline=96]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=75,lastline=96]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
 \caption{Capture texte FOR-005 (rappel, lignes 75--96) : clé d'attaque, comptes dont \texttt{backdoor} (uid 1002) et crontabs --- preuves de l'impact.}
 \label{fig:for-005-comptes2}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting[firstline=91,lastline=96]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=91,lastline=96]{../../../captures/FORENSIC/FOR-005_tsk_webroot_20261230.txt}
 \caption{Capture texte FOR-005 (rappel, lignes 91--96) : tâches planifiées \texttt{root} et \texttt{louki}.}
 \label{fig:for-005-cron2}
 \end{figure}
@@ -918,14 +1003,14 @@ VM Server et Kali pour figer l'état mémoire (EV-023/024). La figure~\ref{fig:a
 montre le contenu de la quarantaine ; la figure~\ref{fig:for-001-ar} montre le
 journal Active Response et les lignes \texttt{YARA\_MATCH} remontées au SIEM.
 
-\begin{figure}[H]
-\lstinputlisting[firstline=22,lastline=49]{../../../captures/SOC/ATT-008_synthese_alertes_1001xx-1002xx_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=22,lastline=49]{../../../captures/SOC/ATT-008_synthese_alertes_1001xx-1002xx_20261226.txt}
 \caption{Capture texte ATT-008 (extrait lignes 22--49) : Active Response et liste des fichiers en quarantaine sur le Server.}
 \label{fig:att-008-quarantaine}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting[firstline=33,lastline=47]{../../../captures/FORENSIC/FOR-001_analyse_sift_copies_quarantaine_20261227.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=33,lastline=47]{../../../captures/FORENSIC/FOR-001_analyse_sift_copies_quarantaine_20261227.txt}
 \caption{Capture texte FOR-001 (extrait lignes 33--47) : journal Active Response (déclenchement, YARA \texttt{eicar\_test\_file}) et lignes \texttt{YARA\_MATCH}.}
 \label{fig:for-001-ar}
 \end{figure}
@@ -956,7 +1041,7 @@ restauration, non exécutées avant la fin de l'analyse) :}
 \chapter{Recommandations et mesures correctives}
 % =============================================================================
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Recommandations par horizon.}
@@ -986,14 +1071,14 @@ Les preuves de validation des règles et des compteurs sont les captures
 \texttt{soc-002} (figure~\ref{fig:soc-002}) et \texttt{ATT-008}
 (figure~\ref{fig:att-008-compteurs}).
 
-\begin{figure}[H]
-\lstinputlisting[firstline=1,lastline=45]{../../../captures/SOC/soc-002_wazuh-logtest_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=1,lastline=45]{../../../captures/SOC/soc-002_wazuh-logtest_20261226.txt}
 \caption{Capture texte soc-002 (extrait lignes 1--45) : validation \texttt{wazuh-logtest} des règles 100120, 100101 et 100103.}
 \label{fig:soc-002}
 \end{figure}
 
-\begin{figure}[H]
-\lstinputlisting[firstline=1,lastline=21]{../../../captures/SOC/ATT-008_synthese_alertes_1001xx-1002xx_20261226.txt}
+\begin{figure}[!htbp]
+\lstinputlisting[nolol=true,firstline=1,lastline=21]{../../../captures/SOC/ATT-008_synthese_alertes_1001xx-1002xx_20261226.txt}
 \caption{Capture texte ATT-008 (extrait lignes 1--21) : compteurs des règles SecuCorp déclenchées (14 règles actives).}
 \label{fig:att-008-compteurs}
 \end{figure}
@@ -1028,7 +1113,7 @@ Les preuves de validation des règles et des compteurs sont les captures
 Ces limites sont documentées dans le tableau~\ref{tab:limites} et n'ont pas
 empêché la validation des exigences.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Limites et écarts documentés.}
@@ -1068,7 +1153,7 @@ PNG (tableau de bord et consoles) sont incorporées aux sections correspondantes
 (figures). Le tableau~\ref{tab:inventaire} recense l'ensemble des fichiers de preuve
 et leur emplacement dans le rapport.
 
-\begin{longtable}{p{1.1cm}p{5.6cm}p{5.2cm}p{2.6cm}}
+{\small\begin{longtable}{p{2.3cm}p{4.5cm}p{4.9cm}p{2.4cm}}
 \caption{Inventaire des fichiers de preuve et emplacement dans le rapport.}\label{tab:inventaire}\\
 \toprule
 Réf. & Fichier & Contenu & Emplacement \\
@@ -1114,7 +1199,7 @@ Joué/détecté & Tableaux~\ref{tab:joue} et \ref{tab:attck} & Synthèse joué /
 ATT\&CK & \path{05-Annexes/attck-navigator-layer-INC-2026-001.json} & Calque Navigator (11 techniques) & Annexe~G \\
 Bibliographie & Références (Wazuh, Volatility, Plaso, TSK, MITRE, NIST\ldots) & Annexe~H \\
 \bottomrule
-\end{longtable}
+\end{longtable}}
 
 \appendix
 

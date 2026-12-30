@@ -8,7 +8,7 @@ Projet de fin de module — **Mundiapolis**, 3A CI-INFO-S — Semestre 9 — 202
 > - **SOC Wazuh 4.11.2 opérationnel** (`10.10.0.10`) : agents **005 `server`** et **006 `sift`** `Active`, dashboard capturé (`SOC-004` Endpoints, `SOC-005-01..05` Threat Hunting, `SOC-006` MITRE ATT&CK).
 > - **14 règles SecuCorp déclenchées en conditions réelles** (`captures/SOC/ATT-008`), corrélation brute force `100120 → 100101 → 100103`, IoC CDB `100201/100202/100203`, Active Response YARA → quarantaine de 4 artefacts et alerte `100140`.
 > - **Forensique sur copies** : acquisitions Server + Kali (disque + mémoire, SHA-256 source = copie), Volatility 3 (`FOR-002`/`FOR-003`), Plaso 257 178 événements (`FOR-004`), listing disque ro (`FOR-005`), ClamAV `Eicar-Test-Signature FOUND` (`FOR-006`).
-> - **Rapport d'incident L1 final** : [`docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf`](docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf) (96 pages, 40 figures, annexes A à H, 2026-12-30), source LaTeX `docs/04-Livrables/latex/main.tex`, copie Markdown `docs/04-Livrables/L1-rapport-incident.md`.
+> - **Rapport d'incident L1 final** : [`docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf`](docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf) (95 pages, 40 figures, annexes A à H, 2026-12-30 ; projet final, encadrant Khalid ELFAHSI), source LaTeX `docs/04-Livrables/latex/main.tex`, copie Markdown `docs/04-Livrables/L1-rapport-incident.md`.
 > - **Limites documentées** : Metasploitable2 sans agent (pas de paquet Wazuh 4.11.2 i386), aucune VM Windows (11 règles Windows/Sysmon non testables), pas de NTP dans le lab, VM-005 capturée à l'écran SDDM, `FOR-003` `linux.lsmod` en échec (ISF reconstruit), `FOR-004` dates 1999 (artefact de décodage XFS/syslog), `FOR-005` TSK 4.11.1 ne lit pas XFS (montage ro).
 >
 > - Registre d'audit et journal d'exécution live (§8) : [`AUDIT-REMEDIATION-2026-12-25.md`](AUDIT-REMEDIATION-2026-12-25.md)
@@ -68,7 +68,7 @@ Réseau **VMnet10 host-only**, adressage `10.10.0.0/24`, aucune route par défau
 
 | Livrable | Fichier | État |
 |----------|---------|-------|
-| L1 | `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` (17 p.), `latex/main.tex`, `L1-rapport-incident.md` | **Final** — 14 sections, preuves citées, limites documentées |
+| L1 | `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` (95 p., 40 figures, annexes A à H), `latex/main.tex`, `L1-rapport-incident.md` | **Final** — 14 sections, preuves citées, limites documentées |
 | L2 | `docs/04-Livrables/L2-doc-technique-siem.md`, `01-Architecture/Valeurs-de-reference.md` | **Final** — architecture déployée et validée |
 | L3 | `siem/rules/`, `siem/decoders/`, `siem/lists/`, `siem/dashboards/` | **Déployés et validés** (`wazuh-logtest`, live, dashboard `SOC-004..006`) |
 | L4 | `forensics/evidence/Timeline-UTC.csv` | **Final** — chronologie d'attaque EV-001..EV-025 |

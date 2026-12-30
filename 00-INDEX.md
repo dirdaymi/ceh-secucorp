@@ -54,7 +54,7 @@ Le rapport final, la cartographie MITRE, l'impact, les recommandations et la sou
 
 ### 4. Livrables (L1 à L7)
 - [[Modele-rapport-incident]] — L1, structure imposée en 14 sections (modèle)
-- `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` — **L1 final** (17 p., 2026-12-30), source `docs/04-Livrables/latex/main.tex`, version Markdown `docs/04-Livrables/L1-rapport-incident.md`
+- `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` — **L1 final** (95 p., 40 figures, annexes A à H, 2026-12-30), source `docs/04-Livrables/latex/main.tex`, version Markdown `docs/04-Livrables/L1-rapport-incident.md`
 - `docs/04-Livrables/latex/L1-etat-avancement-INC-2026-001.pdf` — état d'avancement historique (brouillon 2026-12-25, remplacé par le rapport final)
 - [[Fiche-chaine-tracabilite]] — L6, une fiche par preuve (modèle)
 - [[Modeles-timeline-IoC]] — L4 et L5 : colonnes CSV, conversion STIX 2.1

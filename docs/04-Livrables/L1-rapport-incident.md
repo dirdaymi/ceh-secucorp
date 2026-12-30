@@ -10,6 +10,7 @@ tags: [siem, forensique, livrable-L1, rapport]
 **Année universitaire :** 2026-2027  
 **Société fictive :** SecuCorp  
 **Auteurs :** Abdel-hamid Mahamat LOUKI & Soufiane Majd  
+**Professeur encadrant :** Khalid ELFAHSI  
 **Date :** 2026-12-30 (UTC) — version finale  
 **Classification :** Confidentiel — exercice pédagogique  
 **SIEM déployé :** Wazuh v4.11.2  
@@ -17,7 +18,7 @@ tags: [siem, forensique, livrable-L1, rapport]
 **Statut :** FINAL — simulation contrôlée exécutée les 2026-12-26/27, captures et analyses forensiques complétées jusqu'au 2026-12-30
 
 > [!note] Version de référence
-> La version typographiée compilée est `docs/04-Livrables/latex/main.tex` → `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` (96 pages, 40 figures, annexes A à H, 2026-12-30). Ce fichier Markdown en est la version texte synchronisée. Chaque affirmation renvoie à une preuve versionnée dans `captures/` (index : `captures/INDEX.md`) ou à une acquisition hors Git référencée. Journal d'exécution : `AUDIT-REMEDIATION-2026-12-25.md` §8.
+> La version typographiée compilée est `docs/04-Livrables/latex/main.tex` → `docs/04-Livrables/L1-rapport-incident-INC-2026-001.pdf` (95 pages, 40 figures, annexes A à H, 2026-12-30). Ce fichier Markdown en est la version texte synchronisée. Chaque affirmation renvoie à une preuve versionnée dans `captures/` (index : `captures/INDEX.md`) ou à une acquisition hors Git référencée. Journal d'exécution : `AUDIT-REMEDIATION-2026-12-25.md` §8.
 
 ---
 
@@ -30,6 +31,7 @@ tags: [siem, forensique, livrable-L1, rapport]
 | 1.0 | 2026-12-27 | LOUKI | Rapport final après simulation réelle P0–P4 (LaTeX) |
 | 1.1 | 2026-12-30 | LOUKI | Intégration du dashboard (SOC-004..006), des consoles VM (VM-001..006), des analyses forensiques (FOR-002..006) ; limites actualisées ; synchronisation Markdown |
 | 1.2 | 2026-12-30 | LOUKI | Restructuration en 14 sections imposées ; une ou plusieurs captures en preuve de chaque section (40 figures) ; annexes A à H des fichiers sources |
+| 1.3 | 2026-12-30 | LOUKI | Mise en forme finale de projet (page de garde, encadrant Khalid ELFAHSI, liens sans cadres, table des matières et listes épurées) ; compilation 95 pages |
 
 ---
 
