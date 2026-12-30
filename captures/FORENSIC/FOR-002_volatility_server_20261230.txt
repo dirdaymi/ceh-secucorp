@@ -1,0 +1,738 @@
+## Volatility 3 - Memoire Server (AlmaLinux 9.5) - 2026-12-30T02:05:28Z
+
+## Image memoire : Server-ceh-blue-fe3591f9.vmem (2 Gio, acquisition suspendue du 2026-12-26T23:07:29Z)
+## SHA-256 : 31dcba34b03a591a8cddb3c8935ef09af7456cb556cf727916813c4ddcfe2e54
+## Noyau : Linux 5.14.0-503.11.1.el9_5.x86_64 (AlmaLinux 9.5)
+## Outil : Volatility 3 Framework 2.28.2 (/usr/local/bin/vol)
+## Symboles : ISF genere par btf2json v0.1.0 depuis vmlinuz-5.14.0-503.11.1.el9_5.x86_64 (section .BTF) + System.map-5.14.0-503.11.1.el9_5.x86_64 extraits du disque acquis
+## Note : cible Linux -> plugins linux.* (les plugins windows.* ne s'appliquent pas)
+
+### 1. Identification du noyau (banners)
+$ vol -q -s ~/evidence/work/symbols -f Server-ceh-blue-fe3591f9.vmem banners
+Volatility 3 Framework 2.28.2
+
+Offset	Banner
+
+0x35f0f8d0	Linux version 5.14.0-503.11.1.el9_5.x86_64 (mockbuild@x64-builder01.almalinux.org) (gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-2), GNU ld version 2.35.2-54.el9) #1 SMP PREEMPT_DYNAMIC Tue Nov 12 09:26:13 EST 2024
+0x39f2abf2	Linux version 5.14.0-5A
+0x65600a20	Linux version 5.14.0-503.11.1.el9_5.x86_64 (mockbuild@x64-builder01.almalinux.org) (gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-2), GNU ld version 2.35.2-54.el9) #1 SMP PREEMPT_DYNAMIC Tue Nov 12 09:26:13 EST 2024
+0x672eb860	Linux version 5.14.0-503.11.1.el9_5.x86_64 (mockbuild@x64-builder01.almalinux.org) (gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-2), GNU ld version 2.35.2-54.el9) #1 SMP PREEMPT_DYNAMIC Tue Nov 12 09:26:13 EST 202424
+
+### 2. Processus (linux.pslist)
+$ vol -q -s ~/evidence/work/symbols -f Server-ceh-blue-fe3591f9.vmem linux.pslist
+Volatility 3 Framework 2.28.2
+
+OFFSET (V)	PID	TID	PPID	COMM	UID	GID	EUID	EGID	CREATION TIME	File output
+
+0x9ccd4131b900	1	1	0	systemd	0	0	0	0	-	Disabled
+0x9ccd4131d580	2	2	0	kthreadd	0	0	0	0	-	Disabled
+0x9ccd41319c80	3	3	2	pool_workqueue_	0	0	0	0	-	Disabled
+0x9ccd41318000	4	4	2	kworker/R-rcu_g	0	0	0	0	-	Disabled
+0x9ccd4135d580	5	5	2	kworker/R-rcu_p	0	0	0	0	-	Disabled
+0x9ccd41359c80	6	6	2	kworker/R-slub_	0	0	0	0	-	Disabled
+0x9ccd41358000	7	7	2	kworker/R-netns	0	0	0	0	-	Disabled
+0x9ccd41365580	10	10	2	kworker/u512:0	0	0	0	0	-	Disabled
+0x9ccd41361c80	11	11	2	kworker/R-mm_pe	0	0	0	0	-	Disabled
+0x9ccd41360000	12	12	2	kworker/u512:1	0	0	0	0	-	Disabled
+0x9ccd413b1c80	13	13	2	rcu_tasks_kthre	0	0	0	0	-	Disabled
+0x9ccd413b0000	14	14	2	rcu_tasks_rude_	0	0	0	0	-	Disabled
+0x9ccd413b3900	15	15	2	rcu_tasks_trace	0	0	0	0	-	Disabled
+0x9ccd413b5580	16	16	2	ksoftirqd/0	0	0	0	0	-	Disabled
+0x9ccd413c5580	17	17	2	rcu_preempt	0	0	0	0	-	Disabled
+0x9ccd413c1c80	18	18	2	migration/0	0	0	0	0	-	Disabled
+0x9ccd413c0000	19	19	2	idle_inject/0	0	0	0	0	-	Disabled
+0x9ccd41c83900	21	21	2	cpuhp/0	0	0	0	0	-	Disabled
+0x9ccd41c8b900	22	22	2	cpuhp/1	0	0	0	0	-	Disabled
+0x9ccd41c8d580	23	23	2	idle_inject/1	0	0	0	0	-	Disabled
+0x9ccd41c89c80	24	24	2	migration/1	0	0	0	0	-	Disabled
+0x9ccd41c88000	25	25	2	ksoftirqd/1	0	0	0	0	-	Disabled
+0x9ccd41c9b900	27	27	2	kworker/1:0H	0	0	0	0	-	Disabled
+0x9ccd41ca9c80	33	33	2	kdevtmpfs	0	0	0	0	-	Disabled
+0x9ccd41ca8000	34	34	2	kworker/R-inet_	0	0	0	0	-	Disabled
+0x9ccd75d25580	35	35	2	kauditd	0	0	0	0	-	Disabled
+0x9ccd75dfb900	38	38	2	khungtaskd	0	0	0	0	-	Disabled
+0x9ccd75df9c80	40	40	2	oom_reaper	0	0	0	0	-	Disabled
+0x9ccda7901c80	41	41	2	kworker/R-write	0	0	0	0	-	Disabled
+0x9ccda7900000	42	42	2	kcompactd0	0	0	0	0	-	Disabled
+0x9ccda7903900	43	43	2	ksmd	0	0	0	0	-	Disabled
+0x9ccda7905580	44	44	2	khugepaged	0	0	0	0	-	Disabled
+0x9ccda7910000	45	45	2	kworker/R-crypt	0	0	0	0	-	Disabled
+0x9ccda7913900	46	46	2	kworker/R-kinte	0	0	0	0	-	Disabled
+0x9ccda7915580	47	47	2	kworker/R-kbloc	0	0	0	0	-	Disabled
+0x9ccda7911c80	48	48	2	kworker/R-blkcg	0	0	0	0	-	Disabled
+0x9ccd42b20000	49	49	2	kworker/R-tpm_d	0	0	0	0	-	Disabled
+0x9ccd42b23900	50	50	2	kworker/R-md	0	0	0	0	-	Disabled
+0x9ccd42b25580	51	51	2	kworker/R-md_bi	0	0	0	0	-	Disabled
+0x9ccd42b21c80	52	52	2	kworker/R-edac-	0	0	0	0	-	Disabled
+0x9ccd42b3b900	53	53	2	watchdogd	0	0	0	0	-	Disabled
+0x9ccd42b3d580	54	54	2	kworker/0:1H	0	0	0	0	-	Disabled
+0x9ccd42b38000	56	56	2	kswapd0	0	0	0	0	-	Disabled
+0x9ccd43598000	62	62	2	kworker/R-kthro	0	0	0	0	-	Disabled
+0x9ccd43595580	66	66	2	irq/24-pciehp	0	0	0	0	-	Disabled
+0x9ccd43593900	67	67	2	irq/25-pciehp	0	0	0	0	-	Disabled
+0x9ccd43591c80	68	68	2	irq/26-pciehp	0	0	0	0	-	Disabled
+0x9ccd43590000	69	69	2	irq/27-pciehp	0	0	0	0	-	Disabled
+0x9ccd4359d580	70	70	2	irq/28-pciehp	0	0	0	0	-	Disabled
+0x9ccd4359b900	71	71	2	irq/29-pciehp	0	0	0	0	-	Disabled
+0x9ccd435a1c80	72	72	2	irq/30-pciehp	0	0	0	0	-	Disabled
+0x9ccd435a0000	73	73	2	irq/31-pciehp	0	0	0	0	-	Disabled
+0x9ccd435a3900	74	74	2	irq/32-pciehp	0	0	0	0	-	Disabled
+0x9ccd435a5580	75	75	2	irq/33-pciehp	0	0	0	0	-	Disabled
+0x9ccd435b0000	76	76	2	irq/34-pciehp	0	0	0	0	-	Disabled
+0x9ccd435b3900	77	77	2	irq/35-pciehp	0	0	0	0	-	Disabled
+0x9ccd435b5580	78	78	2	irq/36-pciehp	0	0	0	0	-	Disabled
+0x9ccd435b1c80	79	79	2	irq/37-pciehp	0	0	0	0	-	Disabled
+0x9ccd4542b900	80	80	2	irq/38-pciehp	0	0	0	0	-	Disabled
+0x9ccd4542d580	81	81	2	irq/39-pciehp	0	0	0	0	-	Disabled
+0x9ccd45429c80	82	82	2	irq/40-pciehp	0	0	0	0	-	Disabled
+0x9ccd45428000	83	83	2	irq/41-pciehp	0	0	0	0	-	Disabled
+0x9ccd45435580	84	84	2	irq/42-pciehp	0	0	0	0	-	Disabled
+0x9ccd45431c80	85	85	2	irq/43-pciehp	0	0	0	0	-	Disabled
+0x9ccd45430000	86	86	2	irq/44-pciehp	0	0	0	0	-	Disabled
+0x9ccd45433900	87	87	2	irq/45-pciehp	0	0	0	0	-	Disabled
+0x9ccd4543d580	88	88	2	irq/46-pciehp	0	0	0	0	-	Disabled
+0x9ccd45439c80	89	89	2	irq/47-pciehp	0	0	0	0	-	Disabled
+0x9ccd45438000	90	90	2	irq/48-pciehp	0	0	0	0	-	Disabled
+0x9ccd4543b900	91	91	2	irq/49-pciehp	0	0	0	0	-	Disabled
+0x9ccd45448000	92	92	2	irq/50-pciehp	0	0	0	0	-	Disabled
+0x9ccd4544b900	93	93	2	irq/51-pciehp	0	0	0	0	-	Disabled
+0x9ccd4544d580	94	94	2	irq/52-pciehp	0	0	0	0	-	Disabled
+0x9ccd45449c80	95	95	2	irq/53-pciehp	0	0	0	0	-	Disabled
+0x9ccd45450000	96	96	2	irq/54-pciehp	0	0	0	0	-	Disabled
+0x9ccd45453900	97	97	2	irq/55-pciehp	0	0	0	0	-	Disabled
+0x9ccd45455580	98	98	2	kworker/R-acpi_	0	0	0	0	-	Disabled
+0x9ccd45451c80	99	99	2	kworker/R-kmpat	0	0	0	0	-	Disabled
+0x9ccd463e5580	100	100	2	kworker/R-kalua	0	0	0	0	-	Disabled
+0x9ccd463e0000	102	102	2	kworker/R-mld	0	0	0	0	-	Disabled
+0x9ccd463e3900	103	103	2	kworker/R-ipv6_	0	0	0	0	-	Disabled
+0x9ccd463f1c80	113	113	2	kworker/R-kstrp	0	0	0	0	-	Disabled
+0x9ccd449cd580	224	224	2	kworker/u515:0	0	0	0	0	-	Disabled
+0x9ccd449c9c80	225	225	2	kworker/u516:0	0	0	0	0	-	Disabled
+0x9ccd449c8000	226	226	2	kworker/u517:0	0	0	0	0	-	Disabled
+0x9ccd42bf0000	265	265	2	kworker/1:1H	0	0	0	0	-	Disabled
+0x9ccd449c1c80	423	423	2	kworker/R-nvme-	0	0	0	0	-	Disabled
+0x9ccd449c3900	425	425	2	kworker/R-nvme-	0	0	0	0	-	Disabled
+0x9ccd449c5580	426	426	2	kworker/R-nvme-	0	0	0	0	-	Disabled
+0x9ccd75d20000	428	428	2	kworker/R-nvme-	0	0	0	0	-	Disabled
+0x9ccd44a09c80	433	433	2	kworker/R-ata_s	0	0	0	0	-	Disabled
+0x9ccda707b900	435	435	2	scsi_eh_0	0	0	0	0	-	Disabled
+0x9ccda707d580	436	436	2	kworker/R-scsi_	0	0	0	0	-	Disabled
+0x9ccda7079c80	437	437	2	scsi_eh_1	0	0	0	0	-	Disabled
+0x9ccda7078000	438	438	2	kworker/R-scsi_	0	0	0	0	-	Disabled
+0x9ccda7089c80	468	468	2	kworker/0:2H	0	0	0	0	-	Disabled
+0x9ccd449c0000	504	504	2	kworker/R-kdmfl	0	0	0	0	-	Disabled
+0x9ccda708b900	511	511	2	kworker/R-kdmfl	0	0	0	0	-	Disabled
+0x9ccda708d580	530	530	2	kworker/R-xfsal	0	0	0	0	-	Disabled
+0x9ccda7088000	531	531	2	kworker/R-xfs_m	0	0	0	0	-	Disabled
+0x9ccd75d23900	532	532	2	kworker/R-xfs-b	0	0	0	0	-	Disabled
+0x9ccd463f3900	533	533	2	kworker/R-xfs-c	0	0	0	0	-	Disabled
+0x9ccd463f0000	534	534	2	kworker/R-xfs-r	0	0	0	0	-	Disabled
+0x9ccd44df5580	535	535	2	kworker/R-xfs-b	0	0	0	0	-	Disabled
+0x9ccd44df1c80	536	536	2	kworker/R-xfs-i	0	0	0	0	-	Disabled
+0x9ccd44df0000	537	537	2	kworker/R-xfs-l	0	0	0	0	-	Disabled
+0x9ccd44df3900	538	538	2	kworker/R-xfs-c	0	0	0	0	-	Disabled
+0x9ccd42081c80	539	539	2	xfsaild/dm-0	0	0	0	0	-	Disabled
+0x9ccd44d09c80	602	602	1	systemd-journal	0	0	0	0	-	Disabled
+0x9ccd42091c80	615	615	1	systemd-udevd	0	0	0	0	-	Disabled
+0x9ccd44d0b900	641	641	2	kworker/R-xfs-b	0	0	0	0	-	Disabled
+0x9ccd44d0d580	642	642	2	kworker/R-xfs-c	0	0	0	0	-	Disabled
+0x9ccd74d7d580	643	643	2	kworker/R-xfs-r	0	0	0	0	-	Disabled
+0x9ccd74d79c80	644	644	2	kworker/R-xfs-b	0	0	0	0	-	Disabled
+0x9ccd74d78000	645	645	2	kworker/R-xfs-i	0	0	0	0	-	Disabled
+0x9ccd74d7b900	646	646	2	kworker/R-xfs-l	0	0	0	0	-	Disabled
+0x9ccd47fa5580	647	647	2	kworker/R-xfs-c	0	0	0	0	-	Disabled
+0x9ccd47fa1c80	648	648	2	xfsaild/nvme0n1	0	0	0	0	-	Disabled
+0x9ccd44a0d580	657	657	1	auditd	0	0	0	0	-	Disabled
+0x9ccd44d08000	669	669	2	irq/75-vmw_vmci	0	0	0	0	-	Disabled
+0x9ccd4431d580	670	670	2	irq/76-vmw_vmci	0	0	0	0	-	Disabled
+0x9ccd44319c80	671	671	2	irq/77-vmw_vmci	0	0	0	0	-	Disabled
+0x9ccd44318000	688	688	1	dbus-broker-lau	81	81	81	81	-	Disabled
+0x9ccd42085580	689	689	688	dbus-broker	81	81	81	81	-	Disabled
+0x9ccd42bf3900	692	692	1	firewalld	0	0	0	0	-	Disabled
+0x9ccd47fa3900	693	693	1	irqbalance	0	0	0	0	-	Disabled
+0x9ccd44a08000	695	695	1	chronyd	997	995	997	995	-	Disabled
+0x9ccd44a0b900	697	697	1	systemd-logind	0	0	0	0	-	Disabled
+0x9ccd4469b900	707	707	2	irq/16-vmwgfx	0	0	0	0	-	Disabled
+0x9ccd446b8000	708	708	2	kworker/R-ttm	0	0	0	0	-	Disabled
+0x9ccd446bd580	723	723	1	NetworkManager	0	0	0	0	-	Disabled
+0x9ccd47680000	748	748	1	sshd	0	0	0	0	-	Disabled
+0x9ccd45590000	759	759	1	crond	0	0	0	0	-	Disabled
+0x9ccd47685580	762	762	1	agetty	0	0	0	0	-	Disabled
+0x9ccd476ad580	832	832	1	nginx	0	0	0	0	-	Disabled
+0x9ccd45591c80	833	833	832	nginx	996	993	996	993	-	Disabled
+0x9ccd45580000	834	834	832	nginx	996	993	996	993	-	Disabled
+0x9ccd436ad580	37025	37025	1	wazuh-execd	0	992	0	992	-	Disabled
+0x9ccd436a9c80	37034	37034	1	wazuh-agentd	995	992	995	992	-	Disabled
+0x9ccd742f0000	37081	37081	1	wazuh-syscheckd	0	992	0	992	-	Disabled
+0x9ccd43599c80	37106	37106	1	wazuh-logcollec	0	992	0	992	-	Disabled
+0x9ccd74c41c80	37154	37154	1	wazuh-modulesd	0	0	0	0	-	Disabled
+0x9ccd45581c80	38145	38145	2	kworker/u514:3	0	0	0	0	-	Disabled
+0x9ccd45593900	38223	38223	37025	active-response	0	992	0	992	-	Disabled
+0x9ccd476a8000	38224	38224	38223	cat	0	992	0	992	-	Disabled
+0x9ccd4913d580	38768	38768	2	kworker/1:1	0	0	0	0	-	Disabled
+0x9ccd41c98000	38875	38875	2	kworker/u513:1	0	0	0	0	-	Disabled
+0x9ccd74c40000	38990	38990	2	kworker/u513:0	0	0	0	0	-	Disabled
+0x9ccd42bf1c80	38999	38999	2	kworker/0:1	0	0	0	0	-	Disabled
+0x9ccd42bf5580	39007	39007	2	kworker/1:2	0	0	0	0	-	Disabled
+0x9ccd74c43900	39008	39008	2	kworker/u514:1	0	0	0	0	-	Disabled
+0x9ccd5e7b9c80	39210	39210	2	kworker/0:0	0	0	0	0	-	Disabled
+0x9ccd4913b900	39235	39235	1	rsyslogd	0	0	0	0	-	Disabled
+0x9ccd42080000	39252	39252	2	kworker/1:3	0	0	0	0	-	Disabled
+0x9ccd75d21c80	39261	39261	2	kworker/0:3	0	0	0	0	-	Disabled
+0x9ccd42095580	39270	39270	2	kworker/u514:2	0	0	0	0	-	Disabled
+0x9ccd47323900	39299	39299	2	kworker/u513:2	0	0	0	0	-	Disabled
+0x9ccd55df1c80	39357	39357	2	kworker/u514:0	0	0	0	0	-	Disabled
+
+### 3. Arborescence des processus (linux.pstree)
+$ vol -q -s ~/evidence/work/symbols -f Server-ceh-blue-fe3591f9.vmem linux.pstree
+Volatility 3 Framework 2.28.2
+
+OFFSET (V)	PID	TID	PPID	COMM
+
+0x9ccd4131b900	1	1	0	systemd
+* 0x9ccd44d09c80	602	602	1	systemd-journal
+* 0x9ccd42091c80	615	615	1	systemd-udevd
+* 0x9ccd44a0d580	657	657	1	auditd
+* 0x9ccd44318000	688	688	1	dbus-broker-lau
+** 0x9ccd42085580	689	689	688	dbus-broker
+* 0x9ccd42bf3900	692	692	1	firewalld
+* 0x9ccd47fa3900	693	693	1	irqbalance
+* 0x9ccd44a08000	695	695	1	chronyd
+* 0x9ccd44a0b900	697	697	1	systemd-logind
+* 0x9ccd446bd580	723	723	1	NetworkManager
+* 0x9ccd47680000	748	748	1	sshd
+* 0x9ccd45590000	759	759	1	crond
+* 0x9ccd47685580	762	762	1	agetty
+* 0x9ccd476ad580	832	832	1	nginx
+** 0x9ccd45591c80	833	833	832	nginx
+** 0x9ccd45580000	834	834	832	nginx
+* 0x9ccd436ad580	37025	37025	1	wazuh-execd
+** 0x9ccd45593900	38223	38223	37025	active-response
+*** 0x9ccd476a8000	38224	38224	38223	cat
+* 0x9ccd436a9c80	37034	37034	1	wazuh-agentd
+* 0x9ccd742f0000	37081	37081	1	wazuh-syscheckd
+* 0x9ccd43599c80	37106	37106	1	wazuh-logcollec
+* 0x9ccd74c41c80	37154	37154	1	wazuh-modulesd
+* 0x9ccd4913b900	39235	39235	1	rsyslogd
+0x9ccd4131d580	2	2	0	kthreadd
+* 0x9ccd41319c80	3	3	2	pool_workqueue_
+* 0x9ccd41318000	4	4	2	kworker/R-rcu_g
+* 0x9ccd4135d580	5	5	2	kworker/R-rcu_p
+* 0x9ccd41359c80	6	6	2	kworker/R-slub_
+* 0x9ccd41358000	7	7	2	kworker/R-netns
+* 0x9ccd41365580	10	10	2	kworker/u512:0
+* 0x9ccd41361c80	11	11	2	kworker/R-mm_pe
+* 0x9ccd41360000	12	12	2	kworker/u512:1
+* 0x9ccd413b1c80	13	13	2	rcu_tasks_kthre
+* 0x9ccd413b0000	14	14	2	rcu_tasks_rude_
+* 0x9ccd413b3900	15	15	2	rcu_tasks_trace
+* 0x9ccd413b5580	16	16	2	ksoftirqd/0
+* 0x9ccd413c5580	17	17	2	rcu_preempt
+* 0x9ccd413c1c80	18	18	2	migration/0
+* 0x9ccd413c0000	19	19	2	idle_inject/0
+* 0x9ccd41c83900	21	21	2	cpuhp/0
+* 0x9ccd41c8b900	22	22	2	cpuhp/1
+* 0x9ccd41c8d580	23	23	2	idle_inject/1
+* 0x9ccd41c89c80	24	24	2	migration/1
+* 0x9ccd41c88000	25	25	2	ksoftirqd/1
+* 0x9ccd41c9b900	27	27	2	kworker/1:0H
+* 0x9ccd41ca9c80	33	33	2	kdevtmpfs
+* 0x9ccd41ca8000	34	34	2	kworker/R-inet_
+* 0x9ccd75d25580	35	35	2	kauditd
+* 0x9ccd75dfb900	38	38	2	khungtaskd
+* 0x9ccd75df9c80	40	40	2	oom_reaper
+* 0x9ccda7901c80	41	41	2	kworker/R-write
+* 0x9ccda7900000	42	42	2	kcompactd0
+* 0x9ccda7903900	43	43	2	ksmd
+* 0x9ccda7905580	44	44	2	khugepaged
+* 0x9ccda7910000	45	45	2	kworker/R-crypt
+* 0x9ccda7913900	46	46	2	kworker/R-kinte
+* 0x9ccda7915580	47	47	2	kworker/R-kbloc
+* 0x9ccda7911c80	48	48	2	kworker/R-blkcg
+* 0x9ccd42b20000	49	49	2	kworker/R-tpm_d
+* 0x9ccd42b23900	50	50	2	kworker/R-md
+* 0x9ccd42b25580	51	51	2	kworker/R-md_bi
+* 0x9ccd42b21c80	52	52	2	kworker/R-edac-
+* 0x9ccd42b3b900	53	53	2	watchdogd
+* 0x9ccd42b3d580	54	54	2	kworker/0:1H
+* 0x9ccd42b38000	56	56	2	kswapd0
+* 0x9ccd43598000	62	62	2	kworker/R-kthro
+* 0x9ccd43595580	66	66	2	irq/24-pciehp
+* 0x9ccd43593900	67	67	2	irq/25-pciehp
+* 0x9ccd43591c80	68	68	2	irq/26-pciehp
+* 0x9ccd43590000	69	69	2	irq/27-pciehp
+* 0x9ccd4359d580	70	70	2	irq/28-pciehp
+* 0x9ccd4359b900	71	71	2	irq/29-pciehp
+* 0x9ccd435a1c80	72	72	2	irq/30-pciehp
+* 0x9ccd435a0000	73	73	2	irq/31-pciehp
+* 0x9ccd435a3900	74	74	2	irq/32-pciehp
+* 0x9ccd435a5580	75	75	2	irq/33-pciehp
+* 0x9ccd435b0000	76	76	2	irq/34-pciehp
+* 0x9ccd435b3900	77	77	2	irq/35-pciehp
+* 0x9ccd435b5580	78	78	2	irq/36-pciehp
+* 0x9ccd435b1c80	79	79	2	irq/37-pciehp
+* 0x9ccd4542b900	80	80	2	irq/38-pciehp
+* 0x9ccd4542d580	81	81	2	irq/39-pciehp
+* 0x9ccd45429c80	82	82	2	irq/40-pciehp
+* 0x9ccd45428000	83	83	2	irq/41-pciehp
+* 0x9ccd45435580	84	84	2	irq/42-pciehp
+* 0x9ccd45431c80	85	85	2	irq/43-pciehp
+* 0x9ccd45430000	86	86	2	irq/44-pciehp
+* 0x9ccd45433900	87	87	2	irq/45-pciehp
+* 0x9ccd4543d580	88	88	2	irq/46-pciehp
+* 0x9ccd45439c80	89	89	2	irq/47-pciehp
+* 0x9ccd45438000	90	90	2	irq/48-pciehp
+* 0x9ccd4543b900	91	91	2	irq/49-pciehp
+* 0x9ccd45448000	92	92	2	irq/50-pciehp
+* 0x9ccd4544b900	93	93	2	irq/51-pciehp
+* 0x9ccd4544d580	94	94	2	irq/52-pciehp
+* 0x9ccd45449c80	95	95	2	irq/53-pciehp
+* 0x9ccd45450000	96	96	2	irq/54-pciehp
+* 0x9ccd45453900	97	97	2	irq/55-pciehp
+* 0x9ccd45455580	98	98	2	kworker/R-acpi_
+* 0x9ccd45451c80	99	99	2	kworker/R-kmpat
+* 0x9ccd463e5580	100	100	2	kworker/R-kalua
+* 0x9ccd463e0000	102	102	2	kworker/R-mld
+* 0x9ccd463e3900	103	103	2	kworker/R-ipv6_
+* 0x9ccd463f1c80	113	113	2	kworker/R-kstrp
+* 0x9ccd449cd580	224	224	2	kworker/u515:0
+* 0x9ccd449c9c80	225	225	2	kworker/u516:0
+* 0x9ccd449c8000	226	226	2	kworker/u517:0
+* 0x9ccd42bf0000	265	265	2	kworker/1:1H
+* 0x9ccd449c1c80	423	423	2	kworker/R-nvme-
+* 0x9ccd449c3900	425	425	2	kworker/R-nvme-
+* 0x9ccd449c5580	426	426	2	kworker/R-nvme-
+* 0x9ccd75d20000	428	428	2	kworker/R-nvme-
+* 0x9ccd44a09c80	433	433	2	kworker/R-ata_s
+* 0x9ccda707b900	435	435	2	scsi_eh_0
+* 0x9ccda707d580	436	436	2	kworker/R-scsi_
+* 0x9ccda7079c80	437	437	2	scsi_eh_1
+* 0x9ccda7078000	438	438	2	kworker/R-scsi_
+* 0x9ccda7089c80	468	468	2	kworker/0:2H
+* 0x9ccd449c0000	504	504	2	kworker/R-kdmfl
+* 0x9ccda708b900	511	511	2	kworker/R-kdmfl
+* 0x9ccda708d580	530	530	2	kworker/R-xfsal
+* 0x9ccda7088000	531	531	2	kworker/R-xfs_m
+* 0x9ccd75d23900	532	532	2	kworker/R-xfs-b
+* 0x9ccd463f3900	533	533	2	kworker/R-xfs-c
+* 0x9ccd463f0000	534	534	2	kworker/R-xfs-r
+* 0x9ccd44df5580	535	535	2	kworker/R-xfs-b
+* 0x9ccd44df1c80	536	536	2	kworker/R-xfs-i
+* 0x9ccd44df0000	537	537	2	kworker/R-xfs-l
+* 0x9ccd44df3900	538	538	2	kworker/R-xfs-c
+* 0x9ccd42081c80	539	539	2	xfsaild/dm-0
+* 0x9ccd44d0b900	641	641	2	kworker/R-xfs-b
+* 0x9ccd44d0d580	642	642	2	kworker/R-xfs-c
+* 0x9ccd74d7d580	643	643	2	kworker/R-xfs-r
+* 0x9ccd74d79c80	644	644	2	kworker/R-xfs-b
+* 0x9ccd74d78000	645	645	2	kworker/R-xfs-i
+* 0x9ccd74d7b900	646	646	2	kworker/R-xfs-l
+* 0x9ccd47fa5580	647	647	2	kworker/R-xfs-c
+* 0x9ccd47fa1c80	648	648	2	xfsaild/nvme0n1
+* 0x9ccd44d08000	669	669	2	irq/75-vmw_vmci
+* 0x9ccd4431d580	670	670	2	irq/76-vmw_vmci
+* 0x9ccd44319c80	671	671	2	irq/77-vmw_vmci
+* 0x9ccd4469b900	707	707	2	irq/16-vmwgfx
+* 0x9ccd446b8000	708	708	2	kworker/R-ttm
+* 0x9ccd45581c80	38145	38145	2	kworker/u514:3
+* 0x9ccd4913d580	38768	38768	2	kworker/1:1
+* 0x9ccd41c98000	38875	38875	2	kworker/u513:1
+* 0x9ccd74c40000	38990	38990	2	kworker/u513:0
+* 0x9ccd42bf1c80	38999	38999	2	kworker/0:1
+* 0x9ccd42bf5580	39007	39007	2	kworker/1:2
+* 0x9ccd74c43900	39008	39008	2	kworker/u514:1
+* 0x9ccd5e7b9c80	39210	39210	2	kworker/0:0
+* 0x9ccd42080000	39252	39252	2	kworker/1:3
+* 0x9ccd75d21c80	39261	39261	2	kworker/0:3
+* 0x9ccd42095580	39270	39270	2	kworker/u514:2
+* 0x9ccd47323900	39299	39299	2	kworker/u513:2
+* 0x9ccd55df1c80	39357	39357	2	kworker/u514:0
+
+### 4. Sockets et connexions (linux.sockstat) - extrait AF_INET/AF_INET6
+$ vol -q -s ~/evidence/work/symbols -f Server-ceh-blue-fe3591f9.vmem linux.sockstat | grep AF_INET
+4026531840	chronyd	695	695	5	0x9ccd74088500	AF_INET	DGRAM	UDP	127.0.0.1	323	0.0.0.0	0	UNCONNECTED	filter_type=reuseport_filter,bpf_filter_type=cBPF
+4026531840	chronyd	695	695	6	0x9ccd49ec8b80	AF_INET6	DGRAM	UDP	::1	323	::	0	UNCONNECTED	filter_type=reuseport_filter,bpf_filter_type=cBPF
+4026531840	sshd	748	748	3	0x9ccd4559d000	AF_INET	STREAM	TCP	0.0.0.0	22	0.0.0.0	0	LISTEN	-
+4026531840	sshd	748	748	4	0x9ccd484eab00	AF_INET6	STREAM	TCP	::	22	::	0	LISTEN	-
+4026531840	nginx	832	832	6	0x9ccd74a2e400	AF_INET	STREAM	TCP	0.0.0.0	443	0.0.0.0	0	LISTEN	-
+4026531840	nginx	832	832	7	0x9ccd74a2da00	AF_INET	STREAM	TCP	0.0.0.0	80	0.0.0.0	0	LISTEN	-
+4026531840	nginx	832	832	8	0x9ccd74a35600	AF_INET6	STREAM	TCP	::	80	::	0	LISTEN	-
+4026531840	nginx	833	833	6	0x9ccd74a2e400	AF_INET	STREAM	TCP	0.0.0.0	443	0.0.0.0	0	LISTEN	-
+4026531840	nginx	833	833	7	0x9ccd74a2da00	AF_INET	STREAM	TCP	0.0.0.0	80	0.0.0.0	0	LISTEN	-
+4026531840	nginx	833	833	8	0x9ccd74a35600	AF_INET6	STREAM	TCP	::	80	::	0	LISTEN	-
+4026531840	nginx	834	834	6	0x9ccd74a2e400	AF_INET	STREAM	TCP	0.0.0.0	443	0.0.0.0	0	LISTEN	-
+4026531840	nginx	834	834	7	0x9ccd74a2da00	AF_INET	STREAM	TCP	0.0.0.0	80	0.0.0.0	0	LISTEN	-
+4026531840	nginx	834	834	8	0x9ccd74a35600	AF_INET6	STREAM	TCP	::	80	::	0	LISTEN	-
+4026531840	wazuh-agentd	37034	37034	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-agentd	37034	37037	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-agentd	37034	37038	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-agentd	37034	37039	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-agentd	37034	37040	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+
+### 5. Sockets et connexions (linux.sockstat) - sortie complete
+$ vol -q -s ~/evidence/work/symbols -f Server-ceh-blue-fe3591f9.vmem linux.sockstat
+Volatility 3 Framework 2.28.2
+
+NetNS	Process Name	PID	TID	FD	Sock Offset	Family	Type	Proto	Source Addr	Source Port	Destination Addr	Destination Port	State	Filter
+
+4026531840	systemd	1	1	12	0x9ccd43645000	AF_NETLINK	RAW	NETLINK_AUDIT	-	1	group:0x00000000	0	UNCONNECTED	-
+4026531840	systemd	1	1	15	0x9ccda761c800	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	1	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	systemd	1	1	16	0x9ccd461d4a00	AF_UNIX	STREAM	-	/run/systemd/private	21994	-	-	LISTEN	-
+4026531840	systemd	1	1	24	0x9ccda76de300	AF_UNIX	DGRAM	-	-	22086	/run/systemd/journal/socket	14947	UNCONNECTED	-
+4026531840	systemd	1	1	31	0x9ccd4634ca00	AF_UNIX	STREAM	-	/run/lvm/lvmpolld.socket	22688	-	-	LISTEN	-
+4026531840	systemd	1	1	32	0x9ccd49e72800	AF_UNIX	DGRAM	-	/run/systemd/notify	14932	-	-	UNCONNECTED	-
+4026531840	systemd	1	1	33	0x9ccd49e73700	AF_UNIX	SEQPACKET	-	/run/systemd/coredump	22690	-	-	UNCONNECTED	-
+4026531840	systemd	1	1	35	0x9ccd49e72d00	AF_UNIX	SEQPACKET	-	/run/udev/control	22692	-	-	UNCONNECTED	-
+4026531840	systemd	1	1	36	0x9ccd49e38800	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000001	3684433982	group:0x00000000	0	UNCONNECTED	-
+4026531840	systemd	1	1	41	0x9ccd49e72300	AF_UNIX	DGRAM	-	-	14933	-	14934	CONNECTED	-
+4026531840	systemd	1	1	42	0x9ccd49e70f00	AF_UNIX	DGRAM	-	-	14934	-	14933	CONNECTED	-
+4026531840	systemd	1	1	43	0x9ccd49e6f700	AF_UNIX	STREAM	-	/run/systemd/io.system.ManagedOOM	14938	-	-	LISTEN	-
+4026531840	systemd	1	1	44	0x9ccd49e6c500	AF_UNIX	STREAM	-	/run/systemd/userdb/io.systemd.DynamicUser	14937	-	-	LISTEN	-
+4026531840	systemd	1	1	45	0x9ccd49e71400	AF_UNIX	DGRAM	-	/run/systemd/journal/socket	14947	-	-	UNCONNECTED	-
+4026531840	systemd	1	1	46	0x9ccd49e6cf00	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	14949	-	-	LISTEN	-
+4026531840	systemd	1	1	47	0x9ccd49e73200	AF_UNIX	DGRAM	-	/run/systemd/journal/dev-log	14945	-	-	UNCONNECTED	-
+4026531840	systemd	1	1	48	0x9ccd49e6f200	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	22181	-	22842	ESTABLISHED	-
+4026531840	systemd	1	1	50	0x9ccd49e6d900	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23164	-	-	LISTEN	-
+4026531840	systemd	1	1	51	0x9ccd49e6ed00	AF_UNIX	STREAM	-	/run/.heim_org.h5l.kcm-socket	23165	-	-	LISTEN	-
+4026531840	systemd	1	1	53	0x9ccd49e6d400	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23615	-	23168	ESTABLISHED	-
+4026531840	systemd	1	1	54	0x9ccd49e6e300	AF_UNIX	STREAM	-	-	23181	/run/dbus/system_bus_socket	23630	ESTABLISHED	-
+4026531840	systemd	1	1	58	0x9ccd757e9400	AF_UNIX	DGRAM	-	-	23200	-	23201	CONNECTED	-
+4026531840	systemd	1	1	59	0x9ccd757e8500	AF_UNIX	DGRAM	-	-	23201	-	23200	CONNECTED	-
+4026531840	systemd	1	1	63	0x9ccd4634cf00	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23730	-	24745	ESTABLISHED	-
+4026531840	systemd	1	1	65	0x9ccd4634de00	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23640	-	23202	ESTABLISHED	-
+4026531840	systemd	1	1	66	0x9ccd4634c500	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23659	-	23493	ESTABLISHED	-
+4026531840	systemd	1	1	74	0x9ccd74b6e300	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23928	-	23924	ESTABLISHED	-
+4026531840	systemd	1	1	75	0x9ccd44806d00	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23951	-	25177	ESTABLISHED	-
+4026531840	systemd-journal	602	602	3	0x9ccd49e73200	AF_UNIX	DGRAM	-	/run/systemd/journal/dev-log	14945	-	-	UNCONNECTED	-
+4026531840	systemd-journal	602	602	4	0x9ccd49e71400	AF_UNIX	DGRAM	-	/run/systemd/journal/socket	14947	-	-	UNCONNECTED	-
+4026531840	systemd-journal	602	602	5	0x9ccd49e6cf00	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	14949	-	-	LISTEN	-
+4026531840	systemd-journal	602	602	9	0x9ccd4634d900	AF_UNIX	STREAM	-	/run/systemd/journal/io.systemd.journal	22728	-	-	LISTEN	-
+4026531840	systemd-journal	602	602	14	0x9ccd49e70a00	AF_UNIX	DGRAM	-	-	22729	/run/systemd/notify	14932	UNCONNECTED	-
+4026531840	systemd-journal	602	602	17	0x9ccd49e6f200	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	22181	-	22842	ESTABLISHED	-
+4026531840	systemd-journal	602	602	18	0x9ccd49e6d400	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23615	-	23168	ESTABLISHED	-
+4026531840	systemd-journal	602	602	19	0x9ccd4634cf00	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23730	-	24745	ESTABLISHED	-
+4026531840	systemd-journal	602	602	20	0x9ccd4634de00	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23640	-	23202	ESTABLISHED	-
+4026531840	systemd-journal	602	602	21	0x9ccd4634c500	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23659	-	23493	ESTABLISHED	-
+4026531840	systemd-journal	602	602	25	0x9ccd74b6e300	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23928	-	23924	ESTABLISHED	-
+4026531840	systemd-journal	602	602	26	0x9ccd44806d00	AF_UNIX	STREAM	-	/run/systemd/journal/stdout	23951	-	25177	ESTABLISHED	-
+4026531840	systemd-udevd	615	615	1	0x9ccd49e6ca00	AF_UNIX	STREAM	-	-	22842	/run/systemd/journal/stdout	22181	ESTABLISHED	-
+4026531840	systemd-udevd	615	615	2	0x9ccd49e6ca00	AF_UNIX	STREAM	-	-	22842	/run/systemd/journal/stdout	22181	ESTABLISHED	-
+4026531840	systemd-udevd	615	615	3	0x9ccd49e72d00	AF_UNIX	SEQPACKET	-	/run/udev/control	22692	-	-	UNCONNECTED	-
+4026531840	systemd-udevd	615	615	4	0x9ccd49e38800	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000001	3684433982	group:0x00000000	0	UNCONNECTED	-
+4026531840	systemd-udevd	615	615	5	0x9ccd49e71900	AF_UNIX	DGRAM	-	-	22856	/run/systemd/journal/socket	14947	UNCONNECTED	-
+4026531840	systemd-udevd	615	615	6	0x9ccd49e70500	AF_UNIX	DGRAM	-	-	22860	-	22861	CONNECTED	-
+4026531840	systemd-udevd	615	615	7	0x9ccd49e70000	AF_UNIX	DGRAM	-	-	22861	-	22860	CONNECTED	-
+4026531840	auditd	657	657	3	0x9ccd4365b000	AF_NETLINK	RAW	NETLINK_AUDIT	-	657	group:0x00000000	0	UNCONNECTED	-
+4026531840	auditd	657	657	6	0x9ccd49e71e00	AF_UNIX	DGRAM	-	-	23111	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+4026531840	auditd	657	657	7	0x9ccd49e6de00	AF_UNIX	STREAM	-	-	23112	-	23113	ESTABLISHED	-
+4026531840	auditd	657	657	8	0x9ccd49e6e800	AF_UNIX	STREAM	-	-	23113	-	23112	ESTABLISHED	-
+4026531840	auditd	657	658	3	0x9ccd4365b000	AF_NETLINK	RAW	NETLINK_AUDIT	-	657	group:0x00000000	0	UNCONNECTED	-
+4026531840	auditd	657	658	6	0x9ccd49e71e00	AF_UNIX	DGRAM	-	-	23111	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+4026531840	auditd	657	658	7	0x9ccd49e6de00	AF_UNIX	STREAM	-	-	23112	-	23113	ESTABLISHED	-
+4026531840	auditd	657	658	8	0x9ccd49e6e800	AF_UNIX	STREAM	-	-	23113	-	23112	ESTABLISHED	-
+4026531840	dbus-broker-lau	688	688	1	0x9ccd49e6c000	AF_UNIX	STREAM	-	-	23168	/run/systemd/journal/stdout	23615	ESTABLISHED	-
+4026531840	dbus-broker-lau	688	688	2	0x9ccd49e6c000	AF_UNIX	STREAM	-	-	23168	/run/systemd/journal/stdout	23615	ESTABLISHED	-
+4026531840	dbus-broker-lau	688	688	3	0x9ccd49e6d900	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23164	-	-	LISTEN	-
+4026531840	dbus-broker-lau	688	688	4	0x9ccda76dcf00	AF_UNIX	DGRAM	-	-	23616	/run/systemd/journal/socket	14947	UNCONNECTED	-
+4026531840	dbus-broker-lau	688	688	8	0x9ccd74b6f700	AF_UNIX	STREAM	-	-	23618	-	23619	ESTABLISHED	-
+4026531840	dbus-broker-lau	688	688	9	0x9ccd74b6cf00	AF_UNIX	STREAM	-	-	23623	/run/dbus/system_bus_socket	23631	ESTABLISHED	-
+4026531840	dbus-broker	689	689	1	0x9ccd49e6c000	AF_UNIX	STREAM	-	-	23168	/run/systemd/journal/stdout	23615	ESTABLISHED	-
+4026531840	dbus-broker	689	689	2	0x9ccd49e6c000	AF_UNIX	STREAM	-	-	23168	/run/systemd/journal/stdout	23615	ESTABLISHED	-
+4026531840	dbus-broker	689	689	3	0x9ccd46209800	AF_NETLINK	RAW	NETLINK_AUDIT	-	0	group:0x00000000	0	UNCONNECTED	-
+4026531840	dbus-broker	689	689	4	0x9ccda76dcf00	AF_UNIX	DGRAM	-	-	23616	/run/systemd/journal/socket	14947	UNCONNECTED	-
+4026531840	dbus-broker	689	689	7	0x9ccd49e6d900	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23164	-	-	LISTEN	-
+4026531840	dbus-broker	689	689	8	0x9ccd4634e800	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23630	-	23181	ESTABLISHED	-
+4026531840	dbus-broker	689	689	9	0x9ccd74b6c500	AF_UNIX	STREAM	-	-	23619	-	23618	ESTABLISHED	-
+4026531840	dbus-broker	689	689	10	0x9ccd74b6f200	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23631	-	23623	ESTABLISHED	-
+4026531840	dbus-broker	689	689	11	0x9ccd4634f700	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23682	-	24589	ESTABLISHED	-
+4026531840	dbus-broker	689	689	12	0x9ccd74b6d400	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23713	-	23712	ESTABLISHED	-
+4026531840	dbus-broker	689	689	13	0x9ccd45b86300	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23740	-	24760	ESTABLISHED	-
+4026531840	dbus-broker	689	689	15	0x9ccd74b6d900	AF_UNIX	STREAM	-	/run/dbus/system_bus_socket	23905	-	23904	ESTABLISHED	-
+4026531840	firewalld	692	692	4	0x9ccd74b6e800	AF_UNIX	STREAM	-	-	23712	/run/dbus/system_bus_socket	23713	ESTABLISHED	-
+4026531840	firewalld	692	692	6	0x9ccd4620d000	AF_NETLINK	RAW	NETLINK_NETFILTER	-	692	group:0x00000000,lkm:nfnetlink	0	UNCONNECTED	-
+4026531840	firewalld	692	692	10	0x9ccd44805e00	AF_UNIX	STREAM	-	-	25285	-	25286	ESTABLISHED	-
+4026531840	firewalld	692	692	11	0x9ccd44804a00	AF_UNIX	STREAM	-	-	25286	-	25285	ESTABLISHED	-
+4026531840	gmain	692	801	4	0x9ccd74b6e800	AF_UNIX	STREAM	-	-	23712	/run/dbus/system_bus_socket	23713	ESTABLISHED	-
+4026531840	gmain	692	801	6	0x9ccd4620d000	AF_NETLINK	RAW	NETLINK_NETFILTER	-	692	group:0x00000000,lkm:nfnetlink	0	UNCONNECTED	-
+4026531840	gmain	692	801	10	0x9ccd44805e00	AF_UNIX	STREAM	-	-	25285	-	25286	ESTABLISHED	-
+4026531840	gmain	692	801	11	0x9ccd44804a00	AF_UNIX	STREAM	-	-	25286	-	25285	ESTABLISHED	-
+4026532698	irqbalance	693	693	1	0x9ccd4634e300	AF_UNIX	STREAM	-	-	23202	/run/systemd/journal/stdout	23640	ESTABLISHED	-
+4026532698	irqbalance	693	693	2	0x9ccd4634e300	AF_UNIX	STREAM	-	-	23202	/run/systemd/journal/stdout	23640	ESTABLISHED	-
+4026532698	irqbalance	693	693	5	0x9ccd757eb700	AF_UNIX	DGRAM	-	-	23548	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+4026532698	irqbalance	693	693	6	0x9ccd4634d400	AF_UNIX	STREAM	-	/run/irqbalance/irqbalance693.sock	23549	-	-	LISTEN	-
+4026532698	irqbalance	693	693	7	0x9ccd757e8f00	AF_UNIX	DGRAM	-	-	25692	-	-	UNCONNECTED	-
+4026532698	gmain	693	701	1	0x9ccd4634e300	AF_UNIX	STREAM	-	-	23202	/run/systemd/journal/stdout	23640	ESTABLISHED	-
+4026532698	gmain	693	701	2	0x9ccd4634e300	AF_UNIX	STREAM	-	-	23202	/run/systemd/journal/stdout	23640	ESTABLISHED	-
+4026532698	gmain	693	701	5	0x9ccd757eb700	AF_UNIX	DGRAM	-	-	23548	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+4026532698	gmain	693	701	6	0x9ccd4634d400	AF_UNIX	STREAM	-	/run/irqbalance/irqbalance693.sock	23549	-	-	LISTEN	-
+4026532698	gmain	693	701	7	0x9ccd757e8f00	AF_UNIX	DGRAM	-	-	25692	-	-	UNCONNECTED	-
+4026531840	chronyd	695	695	3	0x9ccda76dd400	AF_UNIX	DGRAM	-	-	23644	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+4026531840	chronyd	695	695	5	0x9ccd74088500	AF_INET	DGRAM	UDP	127.0.0.1	323	0.0.0.0	0	UNCONNECTED	filter_type=reuseport_filter,bpf_filter_type=cBPF
+4026531840	chronyd	695	695	6	0x9ccd49ec8b80	AF_INET6	DGRAM	UDP	::1	323	::	0	UNCONNECTED	filter_type=reuseport_filter,bpf_filter_type=cBPF
+4026531840	chronyd	695	695	7	0x9ccda76dc500	AF_UNIX	DGRAM	-	/run/chrony/chronyd.sock	23662	-	-	UNCONNECTED	-
+4026531840	systemd-logind	697	697	1	0x9ccd4634ed00	AF_UNIX	STREAM	-	-	23493	/run/systemd/journal/stdout	23659	ESTABLISHED	-
+4026531840	systemd-logind	697	697	2	0x9ccd4634ed00	AF_UNIX	STREAM	-	-	23493	/run/systemd/journal/stdout	23659	ESTABLISHED	-
+4026531840	systemd-logind	697	697	3	0x9ccd757e9900	AF_UNIX	DGRAM	-	-	23546	/run/systemd/journal/socket	14947	UNCONNECTED	-
+4026531840	systemd-logind	697	697	8	0x9ccd747fd800	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	697	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	systemd-logind	697	697	11	0x9ccd747fe000	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	3472591215	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	systemd-logind	697	697	12	0x9ccd747f8000	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	3626067325	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	systemd-logind	697	697	13	0x9ccd747fd000	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	2637339124	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	systemd-logind	697	697	14	0x9ccd4634c000	AF_UNIX	STREAM	-	-	24589	/run/dbus/system_bus_socket	23682	ESTABLISHED	-
+4026531840	NetworkManager	723	723	1	0x9ccd4634f200	AF_UNIX	STREAM	-	-	24745	/run/systemd/journal/stdout	23730	ESTABLISHED	-
+4026531840	NetworkManager	723	723	2	0x9ccd4634f200	AF_UNIX	STREAM	-	-	24745	/run/systemd/journal/stdout	23730	ESTABLISHED	-
+4026531840	NetworkManager	723	723	5	0x9ccd757e8a00	AF_UNIX	DGRAM	-	-	24759	-	-	UNCONNECTED	-
+4026531840	NetworkManager	723	723	6	0x9ccd45b85400	AF_UNIX	STREAM	-	-	24760	/run/dbus/system_bus_socket	23740	ESTABLISHED	-
+4026531840	NetworkManager	723	723	10	0x9ccd4433d000	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	723	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	NetworkManager	723	723	11	0x9ccd4433c000	AF_NETLINK	RAW	NETLINK_GENERIC	-	723	group:0x00000000	0	UNCONNECTED	-
+4026531840	NetworkManager	723	723	12	0x9ccd4433c800	AF_NETLINK	RAW	NETLINK_GENERIC	groups:0x00008000	3257321527	group:0x00000000	0	UNCONNECTED	-
+4026531840	NetworkManager	723	723	13	0x9ccd4433d800	AF_NETLINK	RAW	NETLINK_ROUTE	groups:0x000405d1	723	group:0x00000000	0	UNCONNECTED	-
+4026531840	NetworkManager	723	723	16	0x9ccd440d8800	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	3783988462	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	NetworkManager	723	723	18	0x9ccd74b6c000	AF_UNIX	STREAM	-	-	23904	/run/dbus/system_bus_socket	23905	ESTABLISHED	-
+4026531840	NetworkManager	723	723	22	0x9ccd45578000	AF_PACKET	DGRAM	ETH_P_ARP	ens160	-	-	-	UNCONNECTED	-
+4026531840	gmain	723	726	1	0x9ccd4634f200	AF_UNIX	STREAM	-	-	24745	/run/systemd/journal/stdout	23730	ESTABLISHED	-
+4026531840	gmain	723	726	2	0x9ccd4634f200	AF_UNIX	STREAM	-	-	24745	/run/systemd/journal/stdout	23730	ESTABLISHED	-
+4026531840	gmain	723	726	5	0x9ccd757e8a00	AF_UNIX	DGRAM	-	-	24759	-	-	UNCONNECTED	-
+4026531840	gmain	723	726	6	0x9ccd45b85400	AF_UNIX	STREAM	-	-	24760	/run/dbus/system_bus_socket	23740	ESTABLISHED	-
+4026531840	gmain	723	726	10	0x9ccd4433d000	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	723	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	gmain	723	726	11	0x9ccd4433c000	AF_NETLINK	RAW	NETLINK_GENERIC	-	723	group:0x00000000	0	UNCONNECTED	-
+4026531840	gmain	723	726	12	0x9ccd4433c800	AF_NETLINK	RAW	NETLINK_GENERIC	groups:0x00008000	3257321527	group:0x00000000	0	UNCONNECTED	-
+4026531840	gmain	723	726	13	0x9ccd4433d800	AF_NETLINK	RAW	NETLINK_ROUTE	groups:0x000405d1	723	group:0x00000000	0	UNCONNECTED	-
+4026531840	gmain	723	726	16	0x9ccd440d8800	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	3783988462	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	gmain	723	726	18	0x9ccd74b6c000	AF_UNIX	STREAM	-	-	23904	/run/dbus/system_bus_socket	23905	ESTABLISHED	-
+4026531840	gmain	723	726	22	0x9ccd45578000	AF_PACKET	DGRAM	ETH_P_ARP	ens160	-	-	-	UNCONNECTED	-
+4026531840	gdbus	723	727	1	0x9ccd4634f200	AF_UNIX	STREAM	-	-	24745	/run/systemd/journal/stdout	23730	ESTABLISHED	-
+4026531840	gdbus	723	727	2	0x9ccd4634f200	AF_UNIX	STREAM	-	-	24745	/run/systemd/journal/stdout	23730	ESTABLISHED	-
+4026531840	gdbus	723	727	5	0x9ccd757e8a00	AF_UNIX	DGRAM	-	-	24759	-	-	UNCONNECTED	-
+4026531840	gdbus	723	727	6	0x9ccd45b85400	AF_UNIX	STREAM	-	-	24760	/run/dbus/system_bus_socket	23740	ESTABLISHED	-
+4026531840	gdbus	723	727	10	0x9ccd4433d000	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	723	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	gdbus	723	727	11	0x9ccd4433c000	AF_NETLINK	RAW	NETLINK_GENERIC	-	723	group:0x00000000	0	UNCONNECTED	-
+4026531840	gdbus	723	727	12	0x9ccd4433c800	AF_NETLINK	RAW	NETLINK_GENERIC	groups:0x00008000	3257321527	group:0x00000000	0	UNCONNECTED	-
+4026531840	gdbus	723	727	13	0x9ccd4433d800	AF_NETLINK	RAW	NETLINK_ROUTE	groups:0x000405d1	723	group:0x00000000	0	UNCONNECTED	-
+4026531840	gdbus	723	727	16	0x9ccd440d8800	AF_NETLINK	RAW	NETLINK_KOBJECT_UEVENT	groups:0x00000002	3783988462	group:0x00000000	0	UNCONNECTED	filter_type=socket_filter,bpf_filter_type=cBPF
+4026531840	gdbus	723	727	18	0x9ccd74b6c000	AF_UNIX	STREAM	-	-	23904	/run/dbus/system_bus_socket	23905	ESTABLISHED	-
+4026531840	gdbus	723	727	22	0x9ccd45578000	AF_PACKET	DGRAM	ETH_P_ARP	ens160	-	-	-	UNCONNECTED	-
+4026531840	sshd	748	748	1	0x9ccd74b6ed00	AF_UNIX	STREAM	-	-	23924	/run/systemd/journal/stdout	23928	ESTABLISHED	-
+4026531840	sshd	748	748	2	0x9ccd74b6ed00	AF_UNIX	STREAM	-	-	23924	/run/systemd/journal/stdout	23928	ESTABLISHED	-
+4026531840	sshd	748	748	3	0x9ccd4559d000	AF_INET	STREAM	TCP	0.0.0.0	22	0.0.0.0	0	LISTEN	-
+4026531840	sshd	748	748	4	0x9ccd484eab00	AF_INET6	STREAM	TCP	::	22	::	0	LISTEN	-
+4026531840	crond	759	759	1	0x9ccd44806300	AF_UNIX	STREAM	-	-	25177	/run/systemd/journal/stdout	23951	ESTABLISHED	-
+4026531840	crond	759	759	2	0x9ccd44806300	AF_UNIX	STREAM	-	-	25177	/run/systemd/journal/stdout	23951	ESTABLISHED	-
+4026531840	crond	759	759	4	0x9ccd757eb200	AF_UNIX	DGRAM	-	-	25184	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+4026531840	nginx	832	832	3	0x9ccd44805900	AF_UNIX	STREAM	-	-	25392	-	25393	ESTABLISHED	-
+4026531840	nginx	832	832	6	0x9ccd74a2e400	AF_INET	STREAM	TCP	0.0.0.0	443	0.0.0.0	0	LISTEN	-
+4026531840	nginx	832	832	7	0x9ccd74a2da00	AF_INET	STREAM	TCP	0.0.0.0	80	0.0.0.0	0	LISTEN	-
+4026531840	nginx	832	832	8	0x9ccd74a35600	AF_INET6	STREAM	TCP	::	80	::	0	LISTEN	-
+4026531840	nginx	832	832	9	0x9ccd44804000	AF_UNIX	STREAM	-	-	25393	-	25392	ESTABLISHED	-
+4026531840	nginx	832	832	10	0x9ccd44806800	AF_UNIX	STREAM	-	-	25394	-	25395	ESTABLISHED	-
+4026531840	nginx	832	832	11	0x9ccd44805400	AF_UNIX	STREAM	-	-	25395	-	25394	ESTABLISHED	-
+4026531840	nginx	833	833	3	0x9ccd44806800	AF_UNIX	STREAM	-	-	25394	-	25395	ESTABLISHED	-
+4026531840	nginx	833	833	6	0x9ccd74a2e400	AF_INET	STREAM	TCP	0.0.0.0	443	0.0.0.0	0	LISTEN	-
+4026531840	nginx	833	833	7	0x9ccd74a2da00	AF_INET	STREAM	TCP	0.0.0.0	80	0.0.0.0	0	LISTEN	-
+4026531840	nginx	833	833	8	0x9ccd74a35600	AF_INET6	STREAM	TCP	::	80	::	0	LISTEN	-
+4026531840	nginx	833	833	9	0x9ccd44804000	AF_UNIX	STREAM	-	-	25393	-	25392	ESTABLISHED	-
+4026531840	nginx	834	834	3	0x9ccd44805900	AF_UNIX	STREAM	-	-	25392	-	25393	ESTABLISHED	-
+4026531840	nginx	834	834	6	0x9ccd74a2e400	AF_INET	STREAM	TCP	0.0.0.0	443	0.0.0.0	0	LISTEN	-
+4026531840	nginx	834	834	7	0x9ccd74a2da00	AF_INET	STREAM	TCP	0.0.0.0	80	0.0.0.0	0	LISTEN	-
+4026531840	nginx	834	834	8	0x9ccd74a35600	AF_INET6	STREAM	TCP	::	80	::	0	LISTEN	-
+4026531840	nginx	834	834	11	0x9ccd44805400	AF_UNIX	STREAM	-	-	25395	-	25394	ESTABLISHED	-
+4026531840	wazuh-execd	37025	37025	3	0x9ccd73bd5900	AF_UNIX	DGRAM	-	queue/alerts/execq	2381192	-	-	UNCONNECTED	-
+4026531840	wazuh-execd	37025	37025	4	0x9ccd74af9900	AF_UNIX	STREAM	-	queue/sockets/com	2381193	-	-	LISTEN	-
+4026531840	wazuh-execd	37025	37027	3	0x9ccd73bd5900	AF_UNIX	DGRAM	-	queue/alerts/execq	2381192	-	-	UNCONNECTED	-
+4026531840	wazuh-execd	37025	37027	4	0x9ccd74af9900	AF_UNIX	STREAM	-	queue/sockets/com	2381193	-	-	LISTEN	-
+4026531840	wazuh-agentd	37034	37034	4	0x9ccd73bd4f00	AF_UNIX	DGRAM	-	queue/sockets/queue	2381216	-	-	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37034	5	0x9ccd73bd6300	AF_UNIX	DGRAM	-	-	2381217	queue/alerts/execq	2381192	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37034	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-agentd	37034	37037	4	0x9ccd73bd4f00	AF_UNIX	DGRAM	-	queue/sockets/queue	2381216	-	-	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37037	5	0x9ccd73bd6300	AF_UNIX	DGRAM	-	-	2381217	queue/alerts/execq	2381192	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37037	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-agentd	37034	37038	4	0x9ccd73bd4f00	AF_UNIX	DGRAM	-	queue/sockets/queue	2381216	-	-	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37038	5	0x9ccd73bd6300	AF_UNIX	DGRAM	-	-	2381217	queue/alerts/execq	2381192	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37038	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-agentd	37034	37039	4	0x9ccd73bd4f00	AF_UNIX	DGRAM	-	queue/sockets/queue	2381216	-	-	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37039	5	0x9ccd73bd6300	AF_UNIX	DGRAM	-	-	2381217	queue/alerts/execq	2381192	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37039	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-agentd	37034	37040	4	0x9ccd73bd4f00	AF_UNIX	DGRAM	-	queue/sockets/queue	2381216	-	-	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37040	5	0x9ccd73bd6300	AF_UNIX	DGRAM	-	-	2381217	queue/alerts/execq	2381192	UNCONNECTED	-
+4026531840	wazuh-agentd	37034	37040	7	0x9ccd4559a800	AF_INET	STREAM	TCP	10.10.0.5	58519	10.10.0.10	1514	ESTABLISHED	-
+4026531840	wazuh-syscheckd	37081	37081	3	0x9ccd73bd4a00	AF_UNIX	DGRAM	-	-	2381258	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37081	4	0x9ccd73bd5400	AF_UNIX	DGRAM	-	-	2381259	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37081	5	0x9ccd74af8a00	AF_UNIX	STREAM	-	queue/sockets/syscheck	2381263	-	-	LISTEN	-
+4026531840	wazuh-syscheckd	37081	37082	3	0x9ccd73bd4a00	AF_UNIX	DGRAM	-	-	2381258	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37082	4	0x9ccd73bd5400	AF_UNIX	DGRAM	-	-	2381259	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37082	5	0x9ccd74af8a00	AF_UNIX	STREAM	-	queue/sockets/syscheck	2381263	-	-	LISTEN	-
+4026531840	wazuh-syscheckd	37081	37085	3	0x9ccd73bd4a00	AF_UNIX	DGRAM	-	-	2381258	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37085	4	0x9ccd73bd5400	AF_UNIX	DGRAM	-	-	2381259	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37085	5	0x9ccd74af8a00	AF_UNIX	STREAM	-	queue/sockets/syscheck	2381263	-	-	LISTEN	-
+4026531840	wazuh-syscheckd	37081	37086	3	0x9ccd73bd4a00	AF_UNIX	DGRAM	-	-	2381258	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37086	4	0x9ccd73bd5400	AF_UNIX	DGRAM	-	-	2381259	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37086	5	0x9ccd74af8a00	AF_UNIX	STREAM	-	queue/sockets/syscheck	2381263	-	-	LISTEN	-
+4026531840	wazuh-syscheckd	37081	37669	3	0x9ccd73bd4a00	AF_UNIX	DGRAM	-	-	2381258	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37669	4	0x9ccd73bd5400	AF_UNIX	DGRAM	-	-	2381259	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37669	5	0x9ccd74af8a00	AF_UNIX	STREAM	-	queue/sockets/syscheck	2381263	-	-	LISTEN	-
+4026531840	wazuh-syscheckd	37081	37671	3	0x9ccd73bd4a00	AF_UNIX	DGRAM	-	-	2381258	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37671	4	0x9ccd73bd5400	AF_UNIX	DGRAM	-	-	2381259	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37671	5	0x9ccd74af8a00	AF_UNIX	STREAM	-	queue/sockets/syscheck	2381263	-	-	LISTEN	-
+4026531840	wazuh-syscheckd	37081	37672	3	0x9ccd73bd4a00	AF_UNIX	DGRAM	-	-	2381258	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37672	4	0x9ccd73bd5400	AF_UNIX	DGRAM	-	-	2381259	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-syscheckd	37081	37672	5	0x9ccd74af8a00	AF_UNIX	STREAM	-	queue/sockets/syscheck	2381263	-	-	LISTEN	-
+4026531840	wazuh-logcollec	37106	37106	4	0x9ccd47d01900	AF_UNIX	DGRAM	-	-	2381915	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-logcollec	37106	37106	12	0x9ccd74afad00	AF_UNIX	STREAM	-	queue/sockets/logcollector	2383007	-	-	LISTEN	-
+4026531840	wazuh-logcollec	37106	37110	4	0x9ccd47d01900	AF_UNIX	DGRAM	-	-	2381915	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-logcollec	37106	37110	12	0x9ccd74afad00	AF_UNIX	STREAM	-	queue/sockets/logcollector	2383007	-	-	LISTEN	-
+4026531840	wazuh-logcollec	37106	37111	4	0x9ccd47d01900	AF_UNIX	DGRAM	-	-	2381915	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-logcollec	37106	37111	12	0x9ccd74afad00	AF_UNIX	STREAM	-	queue/sockets/logcollector	2383007	-	-	LISTEN	-
+4026531840	wazuh-logcollec	37106	37112	4	0x9ccd47d01900	AF_UNIX	DGRAM	-	-	2381915	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-logcollec	37106	37112	12	0x9ccd74afad00	AF_UNIX	STREAM	-	queue/sockets/logcollector	2383007	-	-	LISTEN	-
+4026531840	wazuh-logcollec	37106	37113	4	0x9ccd47d01900	AF_UNIX	DGRAM	-	-	2381915	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-logcollec	37106	37113	12	0x9ccd74afad00	AF_UNIX	STREAM	-	queue/sockets/logcollector	2383007	-	-	LISTEN	-
+4026531840	wazuh-logcollec	37106	37114	4	0x9ccd47d01900	AF_UNIX	DGRAM	-	-	2381915	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-logcollec	37106	37114	12	0x9ccd74afad00	AF_UNIX	STREAM	-	queue/sockets/logcollector	2383007	-	-	LISTEN	-
+4026531840	wazuh-logcollec	37106	37115	4	0x9ccd47d01900	AF_UNIX	DGRAM	-	-	2381915	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-logcollec	37106	37115	12	0x9ccd74afad00	AF_UNIX	STREAM	-	queue/sockets/logcollector	2383007	-	-	LISTEN	-
+4026531840	wazuh-logcollec	37106	37116	4	0x9ccd47d01900	AF_UNIX	DGRAM	-	-	2381915	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-logcollec	37106	37116	12	0x9ccd74afad00	AF_UNIX	STREAM	-	queue/sockets/logcollector	2383007	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37154	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37154	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37154	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37154	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37154	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37154	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37157	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37157	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37157	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37157	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37157	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37157	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37159	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37159	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37159	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37159	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37159	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37159	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37160	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37160	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37160	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37160	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37160	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37160	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37161	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37161	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37161	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37161	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37161	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37161	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37162	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37162	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37162	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37162	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37162	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37162	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37164	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37164	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37164	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37164	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37164	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37164	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37165	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37165	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37165	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37165	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37165	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37165	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37166	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37166	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37166	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37166	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37166	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37166	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37167	3	0x9ccd47d03700	AF_UNIX	DGRAM	-	queue/alerts/cfgaq	2382088	-	-	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37167	5	0x9ccd74afb700	AF_UNIX	STREAM	-	queue/sockets/upgrade	2383175	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37167	6	0x9ccd74af9e00	AF_UNIX	STREAM	-	queue/sockets/wmodules	2383179	-	-	LISTEN	-
+4026531840	wazuh-modulesd	37154	37167	7	0x9ccd47d00000	AF_UNIX	DGRAM	-	-	2382087	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37167	9	0x9ccd73bd4000	AF_UNIX	DGRAM	-	-	2383178	queue/sockets/queue	2381216	UNCONNECTED	-
+4026531840	wazuh-modulesd	37154	37167	12	0x9ccd74afa300	AF_UNIX	STREAM	-	queue/sockets/control	2383180	-	-	LISTEN	-
+4026531840	rsyslogd	39235	39235	4	0x9ccd73bd7700	AF_UNIX	DGRAM	-	-	2597846	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+4026531840	in:imjournal	39235	39237	4	0x9ccd73bd7700	AF_UNIX	DGRAM	-	-	2597846	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+4026531840	rs:main Q:Reg	39235	39239	4	0x9ccd73bd7700	AF_UNIX	DGRAM	-	-	2597846	/run/systemd/journal/dev-log	14945	UNCONNECTED	-
+
+### 6. Historique bash en memoire (linux.bash)
+$ vol -q -s ~/evidence/work/symbols -f Server-ceh-blue-fe3591f9.vmem linux.bash
+Volatility 3 Framework 2.28.2
+
+PID	Process	CommandTime	Command
+
+
+### 7. Modules noyau charges (linux.lsmod)
+$ vol -q -s ~/evidence/work/symbols -f Server-ceh-blue-fe3591f9.vmem linux.lsmod
+Volatility 3 Framework 2.28.2
+
+Offset	Module Name	Code Size	Taints	Load Arguments	File Output
+
+0xffffc0cee080	nft_fib_inet	0x3000			N/A
+0xffffc0ce40c0	nft_fib_ipv4	0x3000			N/A
+0xffffc0cdc0c0	nft_fib_ipv6	0x3000			N/A
+0xffffc0ccd040	nft_fib	0x3000			N/A
+0xffffc0cd20c0	nft_reject_inet	0x3000			N/A
+0xffffc0cc8080	nf_reject_ipv4	0x4000			N/A
+0xffffc0cbe1c0	nf_reject_ipv6	0x6000			N/A
+0xffffc0cb5040	nft_reject	0x3000			N/A
+0xffffc0ca72c0	nft_ct	0x6000			N/A
+0xffffc0cae040	nft_chain_nat	0x3000			N/A
+0xffffc0c98680	nf_nat	0x10000			N/A
+0xffffc0c6f6c0	nf_conntrack	0x38000		enable_hooks=None, expect_hashsize=None, nf_conntrack_helper=None, hashsize=None, acct=None, tstamp=None	N/A
+0xffffc0c515c0	nf_defrag_ipv6	0x6000			N/A
+0xffffc0b47100	nf_defrag_ipv4	0x3000			N/A
+0xffffc0c41680	rfkill	0xa000		default_state=None, master_switch_mode=None	N/A
+0xffffc0c2e8c0	ip_set	0x11000		max_sets=None	N/A
+0xffffc0bfbc80	nf_tables	0x57000			N/A
+0xffffc0bc8140	nfnetlink	0x5000			N/A
+0xffffc0b7a300	vmwgfx	0x6e000		assume_16bpp=None, restrict_dma_mask=None, force_coherent=None, restrict_iommu=None	N/A
+0xffffc0bbe540	intel_rapl_msr	0x5000			N/A
+0xffffc0b073c0	snd_ens1371	0x9000		lineio=None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None, spdif=None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None, enable=None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None, id=None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None, index=None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None	N/A
+0xffffc0b1ec00	snd_ac97_codec	0x31000		power_save=None, enable_loopback=None	N/A
+0xffffc0af8c00	intel_rapl_common	0xb000			N/A
+0xffffc0aec200	vmw_balloon	0x7000		vmwballoon_shrinker_enable=None	N/A
+0xffffc0ae70c0	intel_uncore_frequency_common	0x4000			N/A
+0xffffc0aa4b00	intel_pmc_core	0x1e000		warn_on_s0ix_failures=None	N/A
+0xffffc0a9b040	ac97_bus	0x3000			N/A
+0xffffc0acc2c0	intel_vsec	0x5000			N/A
+0xffffc0ab5140	pcspkr	0x3000			N/A
+0xffffc0aba200	pmt_telemetry	0x4000			N/A
+0xffffc0aae180	pmt_class	0x4000			N/A
+0xffffc0a79d80	snd_pcm	0x2f000		max_alloc_per_card=None, maximum_substreams=None, preallocate_dma=None	N/A
+0xffffc0a71bc0	rapl	0x6000			N/A
+0xffffc0a54480	i2c_piix4	0x7000		force_addr=None, force=None	N/A
+0xffffc0a46300	snd_timer	0xd000		timer_tstamp_monotonic=None, timer_limit=None	N/A
+0xffffc0a3c040	drm_ttm_helper	0x3000			N/A
+0xffffc0a1d700	ttm	0x1a000		dma32_pages_limit=None, pages_limit=None, page_pool_size=None	N/A
+0xffffc09c1400	snd_rawmidi	0xe000		amidi_map=None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None, midi_map=None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None	N/A
+0xffffc0a33100	snd_seq_device	0x4000			N/A
+0xffffc09e2000	drm_kms_helper	0x43000		poll=None, drm_fbdev_overalloc=None, fbdev_emulation=None	N/A
+0xffffc099dac0	snd	0x27000		cards_limit=None, major=None, slots=None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None, max_user_ctl_alloc_size=None	N/A
+0xffffc098b0c0	soundcore	0x4000		preclaim_oss=None	N/A
+0xffffc0970dc0	vmw_vmci	0x20000		disable_guest=None, disable_host=None, disable_msix=None, disable_msi=None	N/A
+0xffffc095d180	joydev	0x7000			N/A
+0xffffc08d7e40	drm	0xbf000		edid_fixup=None, debug=None, timestamp_precision_usec=None, vblankoffdelay=None, edid_firmware=	N/A
+0xffffc087c380	fuse	0x34000		max_user_congthresh=None, max_user_bgreq=None	N/A
+0xffffc071c540	xfs	0x277000			N/A
+0xffffc05d5040	libcrc32c	0x3000			N/A
+0xffffc05e0240	sr_mod	0x7000		xa_test=None	N/A
+0xffffc05aebc0	cdrom	0x16000		mrw_format_restart=None, check_media_type=None, lockdoor=None, autoeject=None, autoclose=None, debug=None	N/A
+0xffffc0533300	sg	0xd000		allow_dio=None, def_reserved_size=None, scatter_elem_sz=None	N/A
+0xffffc05397c0	ata_generic	0x4000		all_generic_ide=None	N/A
+0xffffc052f240	crct10dif_pclmul	0x3000			N/A
+0xffffc05cc300	ata_piix	0xb000		prefer_ms_hyperv=None	N/A
+0xffffc04a7280	crc32_pclmul	0x3000			N/A
+0xffffc05b9280	crc32c_intel	0x6000			N/A
+0xffffc05a0640	nvme	0x10000		noacpi=None, poll_queues=None, write_queues=None, io_queue_depth=None, sgl_threshold=None, max_host_mem_size_mb=None, use_cmb_sqes=None, use_threaded_interrupts=None	N/A
+0xffffc05725c0	nvme_core	0x3a000		apst_secondary_latency_tol_us=None, apst_primary_latency_tol_us=None, apst_secondary_timeout_ms=None, apst_primary_timeout_ms=None, force_apst=None, default_ps_max_latency_us=None, max_retries=None, shutdown_timeout=None, io_timeout=None, admin_timeout=None, iopolicy=None, multipath=None	N/A
+0xffffc04db540	libata	0x7f000		atapi_an=None, allow_tpm=None, noacpi=None, ata_probe_timeout=None, dma=None, ignore_hpa=None, fua=None, atapi_passthru16=None, atapi_dmadir=None, atapi_enabled=None, force=, acpi_gtf_filter=None	N/A
+0xffffc04a0480	ghash_clmulni_intel	0x4000			N/A
+0xffffc048fa40	vmxnet3	0x18000			N/A
+0xffffc0479340	nvme_auth	0x7000			N/A
+0xffffc0472100	t10_pi	0x5000			N/A
+0xffffc0463240	serio_raw	0x4000			N/A
+0xffffc0465400	dm_mirror	0x7000		raid1_resync_throttle=None	N/A
+0xffffc045a140	dm_region_hash	0x7000			N/A
+0xffffc044c300	dm_log	0x6000			N/A
+0xffffc0420d80	dm_mod	0x3d000		swap_bios=None, dm_numa_node=None, reserved_bio_based_ios=None, major=None, kcopyd_subjob_size_kb=None, stats_current_allocated_bytes=None, dm_mq_queue_depth=None, dm_mq_nr_hw_queues=None, use_blk_mq=None, reserved_rq_based_ios=None	N/A

@@ -1,0 +1,165 @@
+## Timeline Plaso (log2timeline/psort) - image disque Server (AlmaLinux 9.5) - 2026-12-30T02:48:51Z
+
+## Image analysee : ~/evidence/work/INC-2026-001/server/server-disk.raw (20 Gio)
+##   partition 1 XFS (/boot) + partition 2 LVM almalinux/root XFS (/), convertie depuis AlmaLinux-cl2-000001.vmdk + chaine parente
+## Outils : plaso 20260119 (log2timeline.py, psort.py, pinfo.py) - format de sortie l2tcsv
+$ log2timeline.py --status_view none --partitions all --volumes all --parsers linux --storage_file server-timeline.plaso server/server-disk.raw
+$ psort.py --status_view none -o l2tcsv -w FOR-004_full.csv server-timeline.plaso
+## Sortie complete : ~/evidence/work/FOR-004_full.csv (107 Mio, 257 178 lignes) - conservee sur SIFT (hors Git)
+## Extrait CSV incident : captures/FORENSIC/FOR-004_plaso_extrait_incident_20261230.csv (meme schema de colonnes)
+
+### 1. Statistiques de la timeline (257178 evenements exploitables)
+
+| source | sourcetype | evenements |
+|--------|-----------|------------|
+| FILE | File stat | 134987 |
+| LOG | Log File | 120930 |
+| LOG | UTMP session | 1245 |
+| LOG | vsftpd log | 6 |
+| LOG | SSH Log | 2 |
+
+Sources : FILE = 134987 evenements ; LOG = 122183 evenements (fichiers journaux + wtmp/btmp).
+Hote principal : server (238603 evenements).
+
+### 2. Journaux et fichiers indexes (sourcetype Log File)
+
+  58847  XFS:/var/log/messages
+  58847  GZIP:/var/ossec/queue/diff/file/a328f06cf450befad02fb4754d2945c7434b5e99/last-entry.gz
+   1606  GZIP:/var/ossec/queue/diff/file/d4c143e2a129e6894a5951b3341e1f16e87bf458/last-entry.gz
+   1606  XFS:/var/log/cron
+    164  XFS:/var/log/wtmp
+     73  XZ:/usr/lib/firmware/i915/glk_guc_70.1.1.bin.xz
+     73  XZ:/usr/lib/firmware/i915/bxt_guc_70.1.1.bin.xz
+     73  XZ:/usr/lib/firmware/i915/kbl_guc_70.1.1.bin.xz
+     73  XZ:/usr/lib/firmware/i915/skl_guc_70.1.1.bin.xz
+     73  XZ:/usr/lib/firmware/i915/cml_guc_70.1.1.bin.xz
+     64  XFS:/var/log/btmp
+     32  XZ:/usr/lib/firmware/i915/glk_guc_69.0.3.bin.xz
+
+### 3. Repartition des dates produites par Plaso (top 12)
+
+  70414  01/29/1999
+  39428  11/02/1999
+  31024  12/26/1999
+  14258  12/25/1999
+  13878  02/10/1999
+  10755  02/06/1999
+  10153  08/05/1998
+   7480  12/23/1999
+   4748  00/00/0000
+   4543  08/14/1998
+   4360  12/24/1999
+   4038  12/08/1999
+
+### 4. Avertissements
+
+log2timeline : 58 avertissements pendant l extraction (cf. pinfo.py) ; aucun echec bloquant.
+
+### 5. LIMITES CONSTATATES (a lire avant d exploiter les dates)
+
+1. Horodatages XFS : dfvfs/plaso 20260119 decode mal les timestamps XFS bigtime des inodes ;
+   les evenements File stat sont dates en 1999 (ex. cmd.php : 02/11/1999 03:35:30 dans Plaso
+   alors que ls -la sur la copie montee (FOR-005) donne 2026-12-26 21:28). L ordre chronologique
+   relatif est conserve ; les dates de reference sont celles de FOR-005 (stat XFS monte).
+2. Journaux syslog sans annee (/var/log/messages, /var/log/cron, /var/log/secure) : Plaso
+   attribue l annee 1999 (annee par defaut). Les heures/jours/mois (ex. 12/26 22:54) restent
+   ceux des journaux sources ; l annee reelle est 2026 (cf. FOR-005/ATT-008).
+3. Les evenements LOG sont comptes deux fois pour certains journaux (original + copie
+   /var/ossec/queue/diff/file/.../last-entry.gz) ; les extraits ci-dessous sont dedoublonnes.
+
+### 6. Extrait A - Active Response YARA (journal /var/log/messages)
+
+$ grep YARA_MATCH /var/log/messages (issu de la timeline)
+12/26/1999 19:03:26 | last-entry.gz          | [yara-ar  pid: 32303] YARA_MATCH file=/var/ossec/quarantine/test_shell.php_.dac371a9c5377e99.quarantined sha256=dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3 rules=error: warning: warning: warning: warning: original=/usr/share/nginx/html/test_shell.php rule_id=100202
+12/26/1999 21:24:27 | messages               | [yara-ar  pid: 34725] YARA_MATCH file=/var/ossec/quarantine/cmd.php_.459b7f2cdca96711.quarantined sha256=459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183 rules=error: warning: warning: warning: warning: original=/usr/share/nginx/html/cmd.php rule_id=100202
+12/26/1999 21:35:25 | last-entry.gz          | [yara-ar  pid: 35947] YARA_MATCH file=/var/ossec/quarantine/test.sha256 sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa rules=eicar_test_file original=/usr/share/nginx/html/test_shell.php rule_id=100203
+12/26/1999 21:44:56 | last-entry.gz          | [yara-ar  pid: 37070] YARA_MATCH file=/var/ossec/quarantine/cmd.php_.dac371a9c5377e99.quarantined sha256=dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3 rules=error: warning: warning: warning: warning: original=/usr/share/nginx/html/cmd.php rule_id=100202
+12/26/1999 22:58:56 | secure                 | [sudo  pid: 39301] louki : PWD=/home/louki ; USER=root ; COMMAND=/bin/bash -c 'echo "# Quarantaine Active Response YARA (server) - 2026-12-26T22:58:56Z"; ls -la /var/ossec/quarantine/; echo; echo "# Journal Active Response (extraits)"; tail -12 /var/ossec/logs/active-responses.log; echo; echo "# Lignes YARA_MATCH (syslog)"; grep YARA_MATCH /var/log/messages* 2>/dev/null | tail -3'
+
+### 7. Extrait B - /var/log/secure et SSH Log (fin de l intervention, 22:54-22:58)
+
+12/26/1999 22:54:49 | secure                 | [sudo  pid: 39212] louki : PWD=/home/louki ; USER=root ; COMMAND=/bin/bash -c 'systemctl restart rsyslog; sleep 2; ls -la /var/log/secure; rm -f /tmp/depot-cmd-decoy.sh /tmp/del-decoy.sh /tmp/retrigger-fim.sh /tmp/retrigger-ar.sh /tmp/retrigger-shell.sh /tmp/final-triggers.sh /tmp/web-php.sh /tmp/del-secure.sh /tmp/enroll-server.sh /tmp/enroll-sift.sh /tmp/active-response-yara.sh /tmp/secucorp_malware.yar /tmp/yara-4.5.2.el9.x86_64.rpm /tmp/protobuf-c.el9.x86_64.rpm /tmp/eicar_test.com /tmp/repo-ceh.tar.gz 2>/dev/null; echo NETTOYAGE_OK'
+12/26/1999 22:54:49 | secure                 | [sudo  pid: 39212] pam_unix(sudo:session): session opened for user root(uid=0) by louki(uid=1000)
+12/26/1999 22:54:52 | secure                 | [sudo  pid: 39212] pam_unix(sudo:session): session closed for user root
+12/26/1999 22:54:52 | secure                 | [sshd  pid: 39196] pam_unix(sshd:session): session closed for user louki
+12/26/1999 22:55:01 | secure                 | [systemd  pid: 39251] pam_unix(systemd-user:session): session opened for user root(uid=0) by root(uid=0)
+12/26/1999 22:58:55 | secure                 | Successful login of user: louki from 10.10.0.1:60718 using authentication method: password ssh pid: 39285
+12/26/1999 22:58:56 | secure                 | [sudo  pid: 39301] pam_unix(sudo:session): session closed for user root
+12/26/1999 22:58:56 | secure                 | [sudo  pid: 39301] pam_unix(sudo:session): session opened for user root(uid=0) by louki(uid=1000)
+12/26/1999 22:58:56 | secure                 | [sshd  pid: 39285] pam_unix(sshd:session): session opened for user louki(uid=1000) by louki(uid=0)
+12/26/1999 22:58:56 | secure                 | [sshd  pid: 39285] pam_unix(sshd:session): session closed for user louki
+12/26/1999 22:58:56 | secure                 | [systemd  pid: 39290] pam_unix(systemd-user:session): session opened for user louki(uid=1000) by louki(uid=0)
+12/26/1999 23:00:01 | secure                 | [systemd  pid: 39340] pam_unix(systemd-user:session): session opened for user root(uid=0) by root(uid=0)
+
+### 8. Extrait C - /var/log/cron : execution recurrente de /tmp/test.sh
+
+Occurrences /var/log/cron contenant /tmp/test.sh (toutes lignes, doublons mirror inclus) : 960
+Extrait (6 premieres lignes dedoublonnees) :
+12/25/1999 20:55:02 | cron                   | [CROND  pid: 1276] (root) CMD (/tmp/test.sh)
+12/25/1999 20:55:02 | cron                   | [CROND  pid: 1264] (root) CMDOUT (/bin/sh: line 1: /tmp/test.sh: No such file or directory)
+12/25/1999 20:55:02 | cron                   | [CROND  pid: 1264] (root) CMDEND (/tmp/test.sh)
+12/25/1999 21:00:01 | cron                   | [CROND  pid: 1292] (root) CMD (/tmp/test.sh)
+12/25/1999 21:00:01 | cron                   | [CROND  pid: 1279] (root) CMDOUT (/bin/sh: line 1: /tmp/test.sh: No such file or directory)
+12/25/1999 21:00:01 | cron                   | [CROND  pid: 1279] (root) CMDEND (/tmp/test.sh)
+
+### 9. Extrait D - wtmp / btmp (sessions et echecs de connexion, compteurs)
+
+   43  btmp user=louki            status=LOGIN_PROCESS
+   42  wtmp user=louki            status=USER_PROCESS
+   25  wtmp user=reboot           status=BOOT_TIME
+   22  wtmp user=runlevel         status=RUN_LVL
+   22  wtmp user=LOGIN            status=LOGIN_PROCESS
+    8  wtmp user=shutdown         status=RUN_LVL
+    8  btmp user=a-louki-adm      status=LOGIN_PROCESS
+    8  btmp user=sansforensics    status=LOGIN_PROCESS
+    5  btmp user=louki-abdelhamid status=LOGIN_PROCESS
+
+(btmp = echecs de connexion, wtmp = sessions ; voir detail complet dans FOR-004_full.csv sur SIFT)
+
+### 10. Extrait E - fichiers suspects (File stat)
+
+02/10/1999 21:41:29 | Creation Time; Last Access Time                            | XFS:/home/testuser_ceh Type: directory Owner identifier: 1001 Group identifier: 1001 Mode: 0o700 Number of links: 2 | XFS:/home/testuser_ceh
+02/10/1999 21:41:29 | Content Modification Time; Metadata Modification Time      | XFS:/home/testuser_ceh Type: directory Owner identifier: 1001 Group identifier: 1001 Mode: 0o700 Number of links: 2 | XFS:/home/testuser_ceh
+02/10/1999 21:41:30 | Creation Time                                              | XFS:/root/.ssh/authorized_keys Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o600 Number of links: 1 | XFS:/root/.ssh/authorized_keys
+02/10/1999 21:41:30 | Creation Time                                              | XFS:/var/spool/cron/root Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/var/spool/cron/root
+02/10/1999 21:41:30 | Content Modification Time; Metadata Modification Time      | XFS:/var/spool/cron/root Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/var/spool/cron/root
+02/11/1999 01:05:10 | Content Modification Time                                  | XFS:/root/.ssh/authorized_keys Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o600 Number of links: 1 | XFS:/root/.ssh/authorized_keys
+02/11/1999 01:05:10 | Metadata Modification Time                                 | XFS:/root/.ssh/authorized_keys Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o600 Number of links: 1 | XFS:/root/.ssh/authorized_keys
+02/11/1999 01:05:10 | Last Access Time                                           | XFS:/root/.ssh/authorized_keys Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o600 Number of links: 1 | XFS:/root/.ssh/authorized_keys
+02/11/1999 01:05:12 | Content Modification Time; Creation Time; Metadata Modification Time | XFS:/etc/passwd Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/etc/passwd
+02/11/1999 01:05:12 | Last Access Time                                           | XFS:/etc/passwd Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/etc/passwd
+02/11/1999 01:05:12 | Content Modification Time; Creation Time; Metadata Modification Time | XFS:/etc/shadow Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o000 Number of links: 1 | XFS:/etc/shadow
+02/11/1999 01:05:12 | Last Access Time                                           | XFS:/etc/shadow Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o000 Number of links: 1 | XFS:/etc/shadow
+02/11/1999 01:05:12 | Creation Time; Last Access Time                            | XFS:/home/backdoor Type: directory Owner identifier: 1002 Group identifier: 1002 Mode: 0o700 Number of links: 2 | XFS:/home/backdoor
+02/11/1999 01:05:12 | Content Modification Time; Metadata Modification Time      | XFS:/home/backdoor Type: directory Owner identifier: 1002 Group identifier: 1002 Mode: 0o700 Number of links: 2 | XFS:/home/backdoor
+02/11/1999 01:05:13 | Content Modification Time; Creation Time                   | XFS:/var/spool/cron/louki Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o600 Number of links: 1 | XFS:/var/spool/cron/louki
+02/11/1999 01:05:13 | Metadata Modification Time                                 | XFS:/var/spool/cron/louki Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o600 Number of links: 1 | XFS:/var/spool/cron/louki
+02/11/1999 01:05:13 | Last Access Time                                           | XFS:/var/spool/cron/louki Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o600 Number of links: 1 | XFS:/var/spool/cron/louki
+02/11/1999 01:47:45 | Creation Time                                              | XFS:/usr/share/nginx/html/eicar_test.com Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/eicar_test.com
+02/11/1999 03:16:56 | Last Access Time                                           | XFS:/var/spool/cron/root Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/var/spool/cron/root
+02/11/1999 03:35:30 | Content Modification Time; Creation Time                   | XFS:/usr/share/nginx/html/cmd.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/cmd.php
+02/11/1999 03:35:30 | Metadata Modification Time                                 | XFS:/usr/share/nginx/html/cmd.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/cmd.php
+02/11/1999 03:35:30 | Last Access Time                                           | XFS:/usr/share/nginx/html/cmd.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/cmd.php
+02/11/1999 03:35:32 | Content Modification Time; Creation Time                   | XFS:/usr/share/nginx/html/info.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/info.php
+02/11/1999 03:35:32 | Metadata Modification Time                                 | XFS:/usr/share/nginx/html/info.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/info.php
+02/11/1999 03:35:32 | Last Access Time                                           | XFS:/usr/share/nginx/html/info.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/info.php
+02/11/1999 03:41:12 | Content Modification Time; Creation Time                   | XFS:/usr/share/nginx/html/web.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/web.php
+02/11/1999 03:41:12 | Metadata Modification Time                                 | XFS:/usr/share/nginx/html/web.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/web.php
+02/11/1999 03:41:12 | Last Access Time                                           | XFS:/usr/share/nginx/html/web.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/web.php
+02/11/1999 03:43:48 | Content Modification Time; Metadata Modification Time      | XFS:/usr/share/nginx/html/eicar_test.com Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/eicar_test.com
+02/11/1999 03:43:48 | Last Access Time                                           | XFS:/usr/share/nginx/html/eicar_test.com Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/eicar_test.com
+02/11/1999 03:46:23 | Content Modification Time; Creation Time                   | XFS:/usr/share/nginx/html/test_shell.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/test_shell.php
+02/11/1999 03:46:23 | Metadata Modification Time                                 | XFS:/usr/share/nginx/html/test_shell.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/test_shell.php
+02/11/1999 03:46:23 | Last Access Time                                           | XFS:/usr/share/nginx/html/test_shell.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/test_shell.php
+02/11/1999 03:50:47 | Content Modification Time; Creation Time                   | XFS:/usr/share/nginx/html/info2.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/info2.php
+02/11/1999 03:50:47 | Metadata Modification Time                                 | XFS:/usr/share/nginx/html/info2.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/info2.php
+02/11/1999 03:50:47 | Last Access Time                                           | XFS:/usr/share/nginx/html/info2.php Type: file Owner identifier: 0 Group identifier: 0 Mode: 0o644 Number of links: 1 | XFS:/usr/share/nginx/html/info2.php
+
+### 11. Conclusion
+
+La timeline Plaso confirme, sur l image disque du Server : les depots de webshell dans
+/usr/share/nginx/html (cmd.php, info.php, info2.php, web.php, test_shell.php) et eicar_test.com,
+la creation de /home/backdoor, la modification de /root/.ssh/authorized_keys et /etc/passwd,
+la cron root /var/spool/cron/root et la cron louki, les executions /tmp/test.sh toutes les 5 min,
+les matches YARA de l Active Response et la session SSH de louki depuis 10.10.0.1.
+(annee 1999 = artefact de decodage Plaso, cf. section 5 ; dates reelles 2026-12-26)

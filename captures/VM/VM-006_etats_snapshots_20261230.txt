@@ -1,0 +1,32 @@
+## Etats des VM et snapshots (vmrun) - 2026-12-30T02:17:21Z
+
+$ vmrun list
+Total running VMs: 3
+C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\siem-secucorp-ceh-blue\siem-secucorp-ceh-blue.vmx
+C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\sift-secucorp-ceh-blue\sift-secucorp-ceh-blue.vmx
+C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\Server-ceh-blue\Server-ceh-blue.vmx
+
+## Snapshots par VM
+
+### Server-ceh-blue
+$ vmrun listSnapshots "C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\Server-ceh-blue\Server-ceh-blue.vmx"
+Total snapshots: 1
+J0-reference
+
+### kali-ceh-blue
+$ vmrun listSnapshots "C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\kali-ceh-blue\kali-ceh-blue.vmx"
+Total snapshots: 1
+J0-reference
+
+### Metasploitable2-Linux-ceh-blue
+$ vmrun listSnapshots "C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\Metasploitable2-Linux-ceh-blue\Metasploitable2-Linux-ceh-blue.vmx"
+Total snapshots: 1
+J0-reference
+
+### siem-secucorp-ceh-blue
+$ vmrun listSnapshots "C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\siem-secucorp-ceh-blue\siem-secucorp-ceh-blue.vmx"
+Total snapshots: 0
+
+### sift-secucorp-ceh-blue
+$ vmrun listSnapshots "C:\Users\amlou\Documents\Virtual Machines\SecuCorp-Clones\sift-secucorp-ceh-blue\sift-secucorp-ceh-blue.vmx"
+Total snapshots: 0

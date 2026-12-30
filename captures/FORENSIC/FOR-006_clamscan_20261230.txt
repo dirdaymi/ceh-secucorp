@@ -1,0 +1,30 @@
+## ClamAV sur les quarantaines (SIFT) - 2026-12-30T01:48:02Z
+
+$ clamscan --infected --detect-pua=no -r ~/evidence/original/INC-2026-001/forensics-bundle/quarantine/
+LibClamAV Warning: **************************************************
+LibClamAV Warning: ***  The virus database is older than 7 days!  ***
+LibClamAV Warning: ***   Please update it as soon as possible.    ***
+LibClamAV Warning: **************************************************
+/home/sansforensics/evidence/original/INC-2026-001/forensics-bundle/quarantine/eicar_test.com_.275a021bbfb6489e.quarantined: Eicar-Test-Signature FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3627837
+Engine version: 1.4.3
+Scanned directories: 1
+Scanned files: 4
+Infected files: 1
+Data scanned: 0.00 MB
+Data read: 0.00 MB (ratio 0.00:1)
+Time: 39.145 sec (0 m 39 s)
+Start Date: 2026:12:30 01:48:02
+End Date:   2026:12:30 01:48:42
+
+## Empreintes SHA-256 des fichiers analyses
+459b7f2cdca9671174bf37f8c3723804b7404bcae78841008567c07e0e812183  cmd.php_.459b7f2cdca96711.quarantined
+dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3  cmd.php_.dac371a9c5377e99.quarantined
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f  eicar_test.com_.275a021bbfb6489e.quarantined
+dac371a9c5377e996e0819955a01986b94fca3d20af99333b88291c13253b1a3  test_shell.php_.dac371a9c5377e99.quarantined
+
+## Signatures YARA (bundle original)
+$ yara -r ~/evidence/original/INC-2026-001/forensics-bundle/secucorp_malware.yar ~/evidence/original/INC-2026-001/forensics-bundle/quarantine/
+eicar_test_file /home/sansforensics/evidence/original/INC-2026-001/forensics-bundle/quarantine//eicar_test.com_.275a021bbfb6489e.quarantined
